@@ -118,7 +118,7 @@ function kv(keys, t, base) {
 function newPose() { return { bx: 0, by: 0, lean: 0, sx: 1, sy: 1, hx: 0, hy: 0, hrot: 0, aF: 0.3, aB: 0.3, ix: 0, iy: 0, glow: 0, lunge: 0, bird: 0, t: 0, ap: 1 }; }
 function computePose(p, D, t, ph, ap, sil) {
   const I = D.idle || {}, tm = t * (I.tempo || 1) + ph;
-  p.t = t; p.ap = ap;
+  p.t = t; p.ap = ap; p.ph = ph;
   p.bx = 0; p.hx = 0; p.hy = 0; p.ix = 0; p.iy = 0; p.glow = 0; p.lunge = 0; p.bird = 0; p.sx = 1;
   p.by = -Math.abs(Math.sin(tm * PI)) * (I.bob || 0);
   p.lean = (I.lean || 0) + Math.sin(tm * PI * 0.5) * (I.sway || 0);
@@ -148,6 +148,40 @@ function atkCurve(ap) {
   const t = (ap - 0.45) / 0.55, ee = (1 - t) * (1 - t);
   return { x: 10 * ee, y: -3 * ee, r: 0.14 * ee, sx: 1 + 0.08 * ee, sy: 0.94 + 0.06 * (1 - ee), s: 1 + t };
 }
+/* a picture that moves like a body, not like a card being slid around.
+   it is drawn in thin horizontal bands, each sheared a little more than the one below, so the feet stay planted
+   while the chest and head bend. two small springs give the upper body weight: when the feet lunge, hop or get
+   dragged, the head lags behind and catches up with a little overshoot, and every hop or turn lands with a squash */
+const WARP_N = 9;
+function warpStep(pose, k, h, bxW, byW, bT, sT, face, rigid) {
+  let W = pose.W;
+  if (!W) { W = pose.W = { b: bT, bv: 0, s: sT, sv: 0, px: bxW, py: byW, f: face }; return W; }
+  const dt = Math.min(0.05, R.dtv || 0);
+  let ix = (bxW - W.px) / k, iy = (byW - W.py) / k;
+  W.px = bxW; W.py = byW;
+  if (Math.abs(ix) > h * 0.8 || Math.abs(iy) > h * 0.8) { ix = 0; iy = 0; }
+  if ((face < 0) !== (W.f < 0)) W.sv -= rigid ? 0.4 : 1.2;
+  W.f = face;
+  if (!dt) return W;
+  /* stone statues barely give: they tip as one block and hardly squash */
+  W.b -= ix * (rigid ? 0.12 : 0.28); W.s += iy / h * (rigid ? 0.12 : 0.4);
+  W.b = clamp(W.b, -h * 0.26, h * 0.26); W.s = clamp(W.s, -0.12, 0.12);
+  W.bv += (170 * (bT - W.b) - 12 * W.bv) * dt; W.b += W.bv * dt;
+  W.sv += (240 * (sT - W.s) - 17 * W.sv) * dt; W.s += W.sv * dt;
+  return W;
+}
+function drawWarped(g, S, left, h, w, bend, swell, rigid) {
+  const N = R.fxLite ? 5 : WARP_N, sw = S.naturalWidth || S.width, sh = S.naturalHeight || S.height, ov = 0.014;
+  for (let i = 0; i < N; i++) {
+    const fT = 1 - i / N, fB = 1 - (i + 1) / N, yT = -h * fT, yB = -h * fB;
+    const ex = rigid ? 1 : 1.6, oT = bend * Math.pow(fT, ex), oB = bend * Math.pow(fB, ex), cc = (oT - oB) / (yT - yB);
+    const wsc = 1 + swell * Math.sin(PI * (fT + fB) * 0.5);
+    const more = i < N - 1 ? ov : 0;
+    g.save(); g.transform(wsc, 0, cc, 1, oB - cc * yB, 0);
+    g.drawImage(S, 0, sh * i / N, sw, sh * (1 / N + more), left, yT, w, h * (1 / N + more));
+    g.restore();
+  }
+}
 function drawSprite(g, id, x, y, k, pose, face, alpha) {
   const ap = pose.ap == null ? 1 : pose.ap, c = atkCurve(ap), I = SPRITES[id];
   const aid = id + '_atk', useA = !!c && ap < 0.75 && spriteReady(aid);
@@ -161,24 +195,31 @@ function drawSprite(g, id, x, y, k, pose, face, alpha) {
     const fx = left + (SI.ax == null ? 0.5 : SI.ax) * w;
     h = S.naturalHeight * r; w = S.naturalWidth * r; left = fx - (SA.ax == null ? 0.5 : SA.ax) * w;
   }
-  g.save(); g.imageSmoothingQuality = 'high'; g.translate(x, y); g.scale(face * k, k);
-  if (alpha < 1) g.globalAlpha *= alpha;
+  const fs = face < 0 ? -1 : 1;
   /* with a real attack picture the body motion stays small: the picture does the work */
-  const m = useA ? 0.35 : 1;
-  const br = pose.br || 0;
-  g.translate(pose.bx + (c ? c.x * m : 0), pose.by * 0.35 + (c ? c.y * m : 0)); g.rotate(pose.lean * 0.16 + (c ? c.r * m : 0));
-  g.scale((c ? 1 + (c.sx - 1) * m : 1) * (1 - br * 0.012), (c ? 1 + (c.sy - 1) * m : 1) * (1 + br * 0.022));
-  g.drawImage(S, left, -h, w, h);
+  const m = useA ? 0.35 : 1, br = pose.br || 0;
+  const lx = pose.bx + (c ? c.x * m : 0), ly = pose.by * 0.35 + (c ? c.y * m : 0);
+  /* where the upper body wants to be: leaning back to wind up, thrown forward on the strike, a slow sway at rest */
+  const sway = Math.sin((pose.t || 0) * 1.3 + (pose.ph || 0)) * h * 0.012;
+  const bT = ((pose.lean * 0.16 + (c ? c.r * m : 0)) * h * 0.95 + sway) * fs;
+  const sT = (c ? (c.sy - 1) * m : 0) + br * 0.018;
+  const rigid = !!(PUP[id] && PUP[id].static);
+  const W = warpStep(pose, k, h, x + fs * k * lx, y + k * ly, rigid ? bT * 0.6 : bT, rigid ? sT * 0.3 : sT, fs, rigid);
+  const st = W.s, sx = (c ? 1 + (c.sx - 1) * m : 1) * (1 - st * 0.5), sy = 1 + st;
+  g.save(); g.imageSmoothingQuality = 'high'; g.translate(x, y); g.scale(fs * k, k);
+  if (alpha < 1) g.globalAlpha *= alpha;
+  g.translate(lx, ly); g.scale(sx, sy);
+  drawWarped(g, S, left, h, w, W.b * fs, rigid ? 0 : Math.max(0, br) * 0.012, rigid);
   /* melee companions leave a short white swing arc in front of them */
   if (c && c.s > 0.15 && c.s < 1.5) {
     const T = TYPES[TYPE_IX[id]];
     if (T && SWING_KIND[T.kind]) {
-      const a = Math.max(0, 1 - Math.abs(c.s - 0.7) / 0.8), sweep = Math.min(1, c.s) * 2.4, R0 = h * 0.42;
+      const a = Math.max(0, 1 - Math.abs(c.s - 0.7) / 0.8), sweep = Math.min(1, c.s) * 2.4, R0 = h * 0.42, ox = W.b * fs * 0.5;
       g.lineCap = 'round';
       g.strokeStyle = `rgba(255,255,255,${0.75 * a})`; g.lineWidth = 6;
-      g.beginPath(); g.arc(w * 0.12, -h * 0.5, R0, -2.1, -2.1 + sweep); g.stroke();
+      g.beginPath(); g.arc(w * 0.12 + ox, -h * 0.5, R0, -2.1, -2.1 + sweep); g.stroke();
       g.strokeStyle = `rgba(255,236,170,${0.5 * a})`; g.lineWidth = 2.5;
-      g.beginPath(); g.arc(w * 0.12, -h * 0.5, R0 * 0.82, -1.9, -1.9 + sweep * 0.9); g.stroke();
+      g.beginPath(); g.arc(w * 0.12 + ox, -h * 0.5, R0 * 0.82, -1.9, -1.9 + sweep * 0.9); g.stroke();
     }
   }
   g.restore();
@@ -312,6 +353,12 @@ function portraitURL(id, css, silhouette) {
   if (D.group && !(typeof spriteReady === 'function' && spriteReady(id))) {
     const k = css / 150 * (D.groupK ? D.groupK / 0.62 : 1);
     for (const [sid, ox, oy] of D.group.slice().sort((a, b) => a[2] - b[2])) { const sp = newPose(); computePose(sp, PUP[sid], 0.3, ox, 1, false); drawPuppet(g, sid, css / 2 + ox * css * 0.42, css * (D.groupK ? 0.8 : 0.66) + oy * css * 0.3, k, sp, ox < 0 ? 1 : -1); }
+  } else if (typeof spriteReady === 'function' && spriteReady(id)) {
+    /* a picture: same scale for everyone so sizes still compare, but a tall 돌하르방 or a long 해태 shrinks to fit the frame */
+    const I = SPRITES[id], hm = (SPRITE_SRC[id] && SPRITE_SRC[id].h) || 1;
+    let h = SPRITE_H * hm, w = h * I.naturalWidth / I.naturalHeight; const maxW = SPRITE_H * 1.15; if (w > maxW) { h *= maxW / w; w = maxW; }
+    const k = Math.min(css / 118, css * 0.9 / h, css * 0.94 / w);
+    drawPuppet(g, id, css / 2, css * 0.96, k, pose, 1);
   } else {
     const k = css / (D.pdiv || (D.static ? 128 : D.quad ? 96 : D.boxes && D.boxes.inst && D.boxes.inst[1] < -150 ? 168 : 118));
     const fy = D.pfy ? css * D.pfy : D.static ? css * 0.97 : D.quad ? css * 0.86 : css * 0.98;
@@ -627,10 +674,8 @@ const MOTION = { dx: 0, dy: 0, lift: 0, face: 1 };
 function unitMotion(v, u, T, ap, x, y) {
   const dt = Math.min(0.05, R.dtv || 0.016), M = MOTION;
   M.dx = 0; M.dy = 0; M.lift = 0;
-  if (v.faceS == null) v.faceS = v.face;
-  v.faceS += (v.face - v.faceS) * Math.min(1, dt * 14);
-  M.face = (v.faceS < 0 ? -1 : 1) * Math.max(0.16, Math.abs(v.faceS));
-  if (v.leap || reduceMotion || PIXEL) { M.face = v.face; return M; }
+  M.face = v.face < 0 ? -1 : 1;
+  if (v.leap || reduceMotion || PIXEL) return M;
   if (ap < 1 && u.tx != null) {
     let dx = u.tx - x, dy = u.ty - y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
     if (MELEE_KIND[T.kind]) {

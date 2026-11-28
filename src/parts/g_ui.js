@@ -246,7 +246,7 @@ $('cClose').addEventListener('click', closeChal);
 const GUT_LOOK = ['linear-gradient(#3fae8a,#2a8a6a)', 'linear-gradient(#6a90e0,#4a6fc0)', 'linear-gradient(#e0a63a,#b8801c)'];
 function renderGut(force) {
   if (el.gsheet.hidden) return;
-  const room = emptyCells().length > 0, ct = Math.ceil(G.charmT || 0), pity = G.pity || 0;
+  const full26 = popFull(), room = emptyCells().length > 0 && !full26, ct = Math.ceil(G.charmT || 0), pity = G.pity || 0;
   const sig = G.hon + ':' + ct + ':' + room + ':' + pity + ':' + G.up[LUCK] + ':' + (G.rel ? G.rel.gut : 0);
   if (!force && sig === cache.gsig) return;
   cache.gsig = sig;
@@ -257,7 +257,7 @@ function renderGut(force) {
   el.glist.innerHTML = `<div class="pity${full ? ' is-full' : ''}"><div class="pt"><b>지성이면 감천</b><small>${full ? '정성이 가득 찼어요. 다음 굿은 꼭 돼요 · 별신굿이면 전설이 나와요' : `꽝이 날 때마다 정성이 쌓여요 · ${pity}/${PITY_MAX}`}</small></div><div class="bar"><i style="width:${Math.min(100, pity / PITY_MAX * 100)}%"></i></div></div>` +
     GUTS.map((Gd, k) => `<div class="gut"><span class="gi" style="background:${GUT_LOOK[k]}">${esc(Gd.name[0])}</span><div><div class="nm">${esc(Gd.name)}<small>혼 ${Gd.cost}</small></div><p>${esc(Gd.note)} · ${TIERS[Gd.tier].name} 동료 하나</p><div class="odds"><span style="box-shadow:inset 3px 0 0 ${TIERS[Gd.tier].color}">${full ? '꼭 나와요' : `${TIERS[Gd.tier].name} ${Math.round(gutP(Gd) * 100)}%`}</span><span>꽝이면 정성 +${Gd.pity}</span></div></div>${btn(`data-gut="${k}"`, Gd.cost, '벌이기', room)}</div>`).join('') + `
     <div class="gut${ct > 0 ? ' is-on' : ''}"><span class="gi" style="background:linear-gradient(#e6b24a,#c08a1c)">符</span><div><div class="nm">신명 부적<small>혼 ${CHARM.cost}</small></div><p>${ct > 0 ? `붙어 있어요 · ${ct}초 남음. 다시 붙이면 ${CHARM.t}초로 돌아가요` : `${CHARM.t}초 동안 모든 동료가 ${Math.round((CHARM.spd - 1) * 100)}% 빨리 때려요. 보스 잡을 때 붙이세요`}</p></div>${btn('data-charm="1"', CHARM.cost, '붙이기', true)}</div>
-    <p class="gnote">소환 운 ${lv}/${LUCK_MAX}단계 · 6단계부터는 혼으로 올려요 · ${lnext}${room ? '' : '<br>굿은 빈 칸이 하나 있어야 벌일 수 있어요'}</p>`;
+    <p class="gnote">소환 운 ${lv}/${LUCK_MAX}단계 · 6단계부터는 혼으로 올려요 · ${lnext}${room ? '' : full26 ? `<br>동료가 ${BAL.unitCap}명이라 굿은 자리가 나야 벌일 수 있어요` : '<br>굿은 빈 칸이 하나 있어야 벌일 수 있어요'}</p>`;
 }
 el.glist.addEventListener('click', e => {
   const b = e.target.closest('[data-gut]'); if (b) { auInit(); gamble(+b.dataset.gut); renderGut(true); return; }
@@ -719,14 +719,16 @@ const cxOv = $('cxOv'), cxCard = $('cxCard');
 function openCx(kind, id) { cxOv.dataset.k = kind; cxOv.dataset.id = id; renderCx(); cxOv.hidden = false; sfx('click'); }
 function renderCx() {
   const k = cxOv.dataset.k, id = cxOv.dataset.id;
-  const T = k === 'foe' ? null : TYPES[TYPE_IX[id]];
+  const T = k === 'foe' || k === 'relic' ? null : TYPES[TYPE_IX[id]];
   const more = T && T.tier >= 4 && !isHiddenMyth(MYTH_BY[id]) ? `<button class="btn-sm" type="button" data-myth="${id}">조합 자세히</button>` : '';
-  cxCard.innerHTML = `<div class="cxbody">${k === 'foe' ? foeCardHTML(id) : cxCardHTML(id, !!R.lobby)}</div><div class="cxfoot">${more}<button class="btn-sm" type="button" id="cxClose">닫기</button></div>`;
+  cxCard.innerHTML = `<div class="cxbody">${k === 'relic' ? relicPopHTML(id) : k === 'foe' ? foeCardHTML(id) : cxCardHTML(id, !!R.lobby)}</div><div class="cxfoot">${more}<button class="btn-sm" type="button" id="cxClose">닫기</button></div>`;
 }
 cxOv.addEventListener('click', e => {
   if (e.target === cxOv || e.target.closest('#cxClose')) { cxOv.hidden = true; return; }
   const m = e.target.closest('[data-myth]'); if (m) { cxOv.hidden = true; openMythCard(m.dataset.myth); return; }
   const l = e.target.closest('[data-lv]'); if (l) { doLevelUp(l.dataset.lv); renderCx(); }
+  const ru = e.target.closest('[data-rup]');
+  if (ru) { const id = ru.dataset.rup; if (relicUp(id)) { const r = RELICS[RELIC_IX[id]]; sfx('merge', 3); toast(`${r.name} Lv ${relicLv(id)} · ${relicText(r, relicLv(id))}`); const bd = $('body-relic'), sc = bd ? bd.scrollTop : 0; if (R.lobby) { renderTab(); if (bd) bd.scrollTop = sc; tweenSilver(false); } renderCx(); } }
 });
 el.codexBody.addEventListener('click', e => {
   const cx = e.target.closest('[data-cx]'); if (cx) { openCx('unit', cx.dataset.cx); return; }
@@ -813,6 +815,17 @@ function relicCardHTML(r) {
   const up = n ? `<div class="pc"><span class="num">조각 ${sp}/${n.pcs}</span><div class="bar" style="width:46px"><i style="width:${Math.min(100, sp / n.pcs * 100)}%"></i></div></div><button class="btn-sm rup${ok ? ' is-go' : ''}" type="button" data-rup="${r.id}" ${ok ? '' : 'disabled'}>Lv ${lv + 1} <i class="silver-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${fmtC(n.silver)}</button>` : '';
   return `<div class="relic${lv ? '' : ' is-none'}${r.core ? ' is-core' : ''}" style="--rg:${Gr.color}"><div class="ri">${relicIcon(r.id, 46, !lv)}${lv ? `<span class="rlv">Lv ${lv}</span>` : ''}</div><div class="rt"><b>${esc(r.name)}</b><small>${r.core ? '<span class="rgr core">핵심</span> · ' : ''}<span class="rgr">${Gr.name}</span> · ${esc(r.era)}</small><p>${lv ? esc(relicText(r, lv)) : r.core ? `아직 못 찾았어요 · ${esc(r.desc)}. 국보가 나오면 이것부터 나와요` : '아직 못 찾았어요'}</p>${lv ? (n ? `<p class="rn">다음 · ${esc(relicText(r, lv + 1))}</p>${up}` : '<p class="rn">최고 레벨</p>') : ''}</div></div>`;
 }
+/* 유물 tab: icons only. tap one for what it does and to level it */
+function relicTile(r) {
+  const lv = relicLv(r.id), Gr = RELIC_GRADE[r.g || 0], ok = lv && canRelicUp(r.id);
+  return `<button class="cxt rlt${lv ? '' : ' is-locked'}${r.core ? ' is-core' : ''}" type="button" data-rl="${r.id}" style="--c:${Gr.color}">${relicIcon(r.id, 50, !lv)}<span class="cxn">${esc(r.name)}</span>${lv ? `<span class="cxl num">${lv}</span>` : ''}${ok ? '<i class="cxup" aria-label="올릴 수 있어요"></i>' : ''}</button>`;
+}
+function relicPopHTML(id) {
+  const r = RELICS[RELIC_IX[id]], lv = relicLv(id), sp = relicCopies(id), n = relicNeed(id), Gr = RELIC_GRADE[r.g || 0], ok = canRelicUp(id);
+  const now = lv ? `<p class="rnow">${esc(relicText(r, lv))}</p>` : `<p class="rnow is-none">아직 못 찾았어요. 유물 상자에서 나와요${r.core ? '. 국보가 나오면 이것부터 나와요' : ''}</p><p class="rn">찾으면 · ${esc(relicText(r, 1))}</p>`;
+  const next = lv ? (n ? `<p class="rn">다음 Lv ${lv + 1} · ${esc(relicText(r, lv + 1))}</p><div class="rpc"><span class="num">조각 ${sp}/${n.pcs}</span><div class="bar"><i style="width:${Math.min(100, sp / n.pcs * 100)}%"></i></div></div><button class="btn-sm rup${ok ? ' is-go' : ''}" type="button" data-rup="${id}" ${ok ? '' : 'disabled'}>Lv ${lv + 1}로 올리기 <i class="silver-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${fmtC(n.silver)}</button>` : '<p class="rn">최고 레벨이에요</p>') : '';
+  return `<div class="rpop" style="--rg:${Gr.color}"><div class="rbig">${relicIcon(id, 88, !lv)}${lv ? `<span class="rlv">Lv ${lv}</span>` : ''}</div><b class="rnm">${esc(r.name)}</b><small class="rmeta">${r.core ? '<span class="rgr core">핵심</span> · ' : ''}<span class="rgr">${Gr.name}</span> · ${esc(r.era)}</small>${now}${next}</div>`;
+}
 function relicSummary() {
   const b = relicBonuses(), parts = [];
   if (b.safe) parts.push(`돈궤 이자 ${(b.safe * 100).toFixed(1)}%`);
@@ -866,10 +879,11 @@ function renderTab() {
       ${Object.entries(JADE_SHOP).map(([k, J]) => { const ok = (SAVE.jade || 0) >= J.jade; return `<div class="offer"><div class="jicon">${k === 'reroll' ? '↻' : k === 'scroll' ? '📜' : '✦'}</div><div><div class="nm">${J.name}${k === 'scroll' ? ` <small class="num">가진 것 ${SAVE.scroll || 0}</small>` : ''}</div><div class="qr">${k === 'reroll' ? '오늘의 장터 물건 세 개를 새로 들여요' : k === 'scroll' ? '잠긴 신화를 여는 데 써요. 신화 하나, 신수 둘, 전래동화 셋이 들어요' : '일반부터 전설까지 아무 동료 조각 하나로 쓸 수 있어요. 레벨 올릴 때 모자란 만큼 알아서 채워요'}</div></div><button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-jade="${k}" ${ok ? '' : 'disabled'}><i class="jade-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${J.jade}</button></div>`; }).join('')}
       <div class="qrow"><div><div class="qt">동료 레벨 올리기</div><div class="qr">동료는 조각과 은전으로 12레벨까지, 신화는 향과 은전으로 15레벨까지 올려요. 3·6·9·12레벨마다 능력이 열려요. 지금 ${nl}명 올릴 수 있어요</div></div><button class="btn-sm${nl ? ' is-go' : ''}" type="button" data-goto="lv">도감으로</button></div>`;
   } else if (curTab === 'relic') {
+    const rs = RELICS.slice().sort((a, b) => (b.core ? 1 : 0) - (a.core ? 1 : 0) || (b.g || 0) - (a.g || 0));
     b.innerHTML = `<div class="qhead"><h3 class="sect" style="--g:#e8b84a"><i></i>유물 <span class="num">${relicCount()}/${RELICS.length}</span></h3>${curHTML()}</div>
-      <div class="sumcard"><p>옛 보물이 모든 판을 조금씩 세게 해 줘요. 상자를 열면 등급부터 정해져요. 보통 62% · 귀함 30% · 국보 8%, 열 번 안에 국보 하나는 꼭 나와요${SAVE.rpity ? ` (국보까지 최대 ${RELIC_PITY - SAVE.rpity}번)` : ''}. 처음 찾으면 Lv 1이고, 또 나오면 조각이 돼요. 조각과 은전으로 직접 올려요</p><p style="color:var(--dan-gold)">${esc(relicSummary())}</p></div>
       <div class="boxes">${Object.entries(RELIC_BOX).map(([k, B]) => { const ok = (SAVE.jade || 0) >= B.jade; return `<div class="pouchcard relicbox"><div class="pm">${pouchSVG('relic')}</div><div class="pt"><b>${B.name}</b><small>유물 ${B.n}개</small></div><button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-box="${k}" ${ok ? '' : 'disabled'}><i class="jade-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${B.jade}</button></div>`; }).join('')}</div>
-      <div class="relics">${RELICS.map(relicCardHTML).join('')}</div>`;
+      <details class="cxhelp"><summary>지금 받는 효과</summary><p class="meta" style="color:var(--dan-gold)">${esc(relicSummary())}</p><p class="meta">상자를 열면 등급부터 정해져요. 보통 62% · 귀함 30% · 국보 8%, 열 번 안에 국보 하나는 꼭 나와요${SAVE.rpity ? ` (국보까지 최대 ${RELIC_PITY - SAVE.rpity}번)` : ''}. 처음 찾으면 Lv 1이고, 또 나오면 조각이 돼요. 유물을 누르면 자세히 나오고 거기서 올려요</p></details>
+      <div class="cxgrid">${rs.map(relicTile).join('')}</div>`;
   } else if (curTab === 'codex') {
     const cc = codexCount(), fc = foeCount();
     b.innerHTML = `<div class="sumcard"><div class="qhead"><h3 class="sect" style="--g:var(--dan-gold)"><i></i>도감 <span class="num">${cc}/${LIVE.length}</span> <small>도깨비 ${fc}/${FOE_KEYS.length}</small></h3>${curHTML(true)}</div><div class="bar"><i style="width:${Math.round((cc + fc) / (LIVE.length + FOE_KEYS.length) * 100)}%"></i></div>
@@ -963,6 +977,7 @@ el.lobby.addEventListener('click', e => {
   if (l) { doLevelUp(l.dataset.lv); return; }
   const cx = e.target.closest('[data-cx]'); if (cx) { openCx('unit', cx.dataset.cx); return; }
   const cf = e.target.closest('[data-cf]'); if (cf) { openCx('foe', cf.dataset.cf); return; }
+  const rl = e.target.closest('[data-rl]'); if (rl) { openCx('relic', rl.dataset.rl); return; }
 });
 
 /* ---------- end of game ---------- */
@@ -1121,7 +1136,7 @@ function uiTick(dt) {
   if (full && !G.fullTold) { G.fullTold = true; toast(FULL_MSG()); }
   setText(el.gutCost, 'gc', G.charmT > 0 ? `부적 ${Math.ceil(G.charmT)}초` : (G.pity || 0) >= PITY_MAX ? `${G.hon} 감천` : String(G.hon));
   renderGut(false);
-  setClass(el.gutBtn, 'gb', 'is-short', G.hon < 1 || full);
+  setClass(el.gutBtn, 'gb', 'is-short', G.hon < 1);
   cache.mt = (cache.mt || 0) + dt;
   if (cache.mt > 0.25) {
     cache.mt = 0;
