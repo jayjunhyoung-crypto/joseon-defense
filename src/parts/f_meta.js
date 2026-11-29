@@ -320,7 +320,7 @@ const POUCHES = {
   silk: { name: '비단 복주머니', jade: 30, min: 12, max: 20, guarantee: 3 },
 };
 const JACKPOT = 0.08;
-const POUCH_HYANG = { small: 2, big: 5, silk: 10 };
+const POUCH_HYANG = { small: 1, big: 3, silk: 6 };
 function pouchCount(P) { return P.min + Math.round((Math.random() + Math.random()) / 2 * (P.max - P.min)); }
 function rollPouch(kind) {
   const P = POUCHES[kind], jackpot = Math.random() < JACKPOT, n = Math.min(32, pouchCount(P) * (jackpot ? 2 : 1)), cards = [];

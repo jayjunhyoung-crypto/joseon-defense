@@ -217,6 +217,8 @@ COOP.sync = () => {
   if (p.lost && !CO.lost) { CO.lost = true; endGame('partner'); }
 };
 const NET_SYNC = COOP.sync;
+/* the friend's 도깨비 count toward the shared limit. if they drop out, their yard counts as empty */
+netCrowd = () => { const p = CO.partner; return p && p.rd === CO.rd && p.ph === 'play' && typeof p.fn === 'number' ? p.fn : 0; };
 COOP.onEnd = reason => {
   jointReset(); closeJoint();
   if (reason !== 'win' && reason !== 'partner') CO.lost = true;
@@ -522,7 +524,7 @@ function renderCoop() {
     return;
   }
   if (!NET.link) {
-    body = `<p class="sub">각자 자기 마당을 지키고, 보스는 체력 하나를 둘이 같이 깎아요. 엽전도 보내줄 수 있어요. 둘 중 한 명이라도 무너지면 같이 끝나요</p>
+    body = `<p class="sub">각자 자기 마당을 지키고, 보스는 체력 하나를 둘이 같이 깎아요. 도깨비 수는 둘을 합쳐 세요. 엽전도 보내줄 수 있어요. 합쳐서 넘치면 같이 끝나요</p>
       <label class="co-row"><span>내 이름</span><input id="coNick" maxlength="12" placeholder="친구에게 보일 이름" value="${esc(CO.nick)}"></label>
       <button class="btn-main" id="coMake" type="button">방 만들기</button>
       <div class="co-row"><input id="coCode" maxlength="4" placeholder="코드 네 글자" autocapitalize="characters"><button class="btn-sub" id="coJoin" type="button">들어가기</button></div>`;

@@ -89,7 +89,7 @@ const TYPES = [
   { id: 'imae', name: '이매', tier: 0, old: 1, fam: 'tal', origin: '하회별신굿탈놀이', skill: '헛웃음 밀치기', desc: '맞은 도깨비를 뒤로 밀어내요', dmg: 10, cd: 0.95, range: 3.0, kind: 'shot', shot: 'gust', kb: 0.6 },
   { id: 'halmi', name: '할미', tier: 0, fam: 'tal', origin: '하회별신굿탈놀이', skill: '실타래', desc: '맞은 도깨비가 한참 느려져요', dmg: 7, cd: 0.85, range: 3.2, kind: 'shot', shot: 'yarn', slow: 0.35, slowT: 1.8 },
   { id: 'kkwaenggwari', name: '꽹과리', tier: 0, fam: 'samul', origin: '사물놀이', skill: '쇳소리', desc: '쨍한 소리가 한 마리 더 튕겨 가요', dmg: 6, cd: 0.6, range: 3.0, kind: 'chain', chain: 2 },
-  { id: 'buk', name: '북', tier: 0, fam: 'samul', origin: '사물놀이', skill: '둥둥', desc: '맞은 자리 둘레를 한꺼번에 울려요', dmg: 13, cd: 1.35, range: 3.0, kind: 'thump', aoe: 0.8 },
+  { id: 'buk', name: '북', tier: 0, old: 1, fam: 'samul', origin: '사물놀이', skill: '둥둥', desc: '맞은 자리 둘레를 한꺼번에 울려요', dmg: 13, cd: 1.35, range: 3.0, kind: 'thump', aoe: 0.8 },
   { id: 'sotdae', name: '솟대', tier: 0, old: 1, fam: 'suho', origin: '마을 수호', skill: '높이 본 새', desc: '둘레 여덟 칸 동료의 사거리가 0.5 늘어나요. 나무새도 날려요', dmg: 8, cd: 1.0, range: 4.2, kind: 'shot', shot: 'bird', rngAura: 0.5 },
   { id: 'dolhareubang', name: '돌하르방', tier: 0, fam: 'suho', origin: '제주 수호석', skill: '수호석', desc: '마을 어귀를 지키는 수호석이에요. 둘레 여덟 칸 동료가 보스와 도전 귀신에게 주는 피해가 15% 늘어요. 다가온 도깨비는 돌주먹으로 쳐요', dmg: 15, cd: 1.3, range: 2.5, kind: 'thump', aoe: 0.55, stunT: 0.3, bossAura: 0.15 },
   { id: 'uibyeong', name: '의병', tier: 0, old: 1, fam: 'jang', origin: '조선 의병', skill: '죽창 찌르기', desc: '긴 죽창으로 찔러 뒤에 선 도깨비까지 꿰뚫어요', dmg: 9, cd: 0.8, range: 2.4, kind: 'beam', beamW: 0.26 },
@@ -98,9 +98,9 @@ const TYPES = [
   { id: 'bune', name: '부네', tier: 1, old: 1, fam: 'tal', origin: '하회별신굿탈놀이', skill: '홀림 꽃잎', desc: '네 번에 한 번꼴로 도깨비를 홀려 멈춰 세워요', dmg: 22, cd: 0.8, range: 3.2, kind: 'shot', shot: 'petal', stunP: 0.25, stunT: 0.7 },
   { id: 'baekjeong', name: '백정', tier: 1, old: 1, fam: 'tal', origin: '하회별신굿탈놀이', skill: '식칼 던지기', desc: '묵직한 칼이 맞은 자리 둘레까지 베어요', dmg: 46, cd: 1.45, range: 3.0, kind: 'shot', shot: 'cleaver', splash: 1.0 },
   { id: 'janggu', name: '장구', tier: 1, fam: 'samul', origin: '사물놀이', skill: '덩더쿵', desc: '한 번에 두 번씩 두드려요', dmg: 15, cd: 0.9, range: 3.1, kind: 'double' },
-  { id: 'jing', name: '징', tier: 1, fam: 'samul', origin: '사물놀이', skill: '징 울림', desc: '넓게 울려서 둘레 도깨비를 느리게 해요', dmg: 22, cd: 1.6, range: 3.0, kind: 'thump', aoe: 1.3, slow: 0.25, slowT: 1.2 },
-  { id: 'jangseung', name: '장승', tier: 1, old: 1, fam: 'suho', origin: '마을 수호', skill: '길목 호통', desc: '둘레를 지나는 도깨비를 늦추고 받는 피해를 20% 늘려요. 길가에 두세요', dmg: 12, cd: 1.2, range: 2.3, kind: 'pulse', slow: 0.3, slowT: 1.4, mark: 0.2, markT: 1.6 },
-  { id: 'sapsal', name: '삽살개', tier: 1, fam: 'suho', origin: '귀신 쫓는 개', skill: '귀신 쫓기', desc: '도깨비 무리에 달려들어 물고 잠깐 멈춰 세워요', dmg: 40, cd: 1.15, range: 3.0, kind: 'pounce', aoe: 0.6, stunT: 0.35 },
+  { id: 'jing', name: '징', tier: 1, old: 1, fam: 'samul', origin: '사물놀이', skill: '징 울림', desc: '넓게 울려서 둘레 도깨비를 느리게 해요', dmg: 22, cd: 1.6, range: 3.0, kind: 'thump', aoe: 1.3, slow: 0.25, slowT: 1.2 },
+  { id: 'jangseung', name: '장승', tier: 1, fam: 'suho', origin: '마을 수호', skill: '길목 호통', desc: '둘레를 지나는 도깨비를 늦추고 받는 피해를 20% 늘려요. 길가에 두세요', dmg: 12, cd: 1.2, range: 2.3, kind: 'pulse', slow: 0.3, slowT: 1.4, mark: 0.2, markT: 1.6 },
+  { id: 'sapsal', name: '삽살개', tier: 0, fam: 'suho', origin: '귀신 쫓는 개', skill: '귀신 쫓기', desc: '도깨비 무리에 달려들어 물고 잠깐 멈춰 세워요', dmg: 13, cd: 1.15, range: 3.0, kind: 'pounce', aoe: 0.6, stunT: 0.25 },
   { id: 'seungbyeong', name: '승병', tier: 1, old: 1, fam: 'jang', origin: '조선 승병', skill: '육모방망이', desc: '방망이를 크게 휘둘러 둘레 도깨비를 치고 잠깐 멈춰 세워요', dmg: 20, cd: 1.2, range: 2.1, kind: 'pulse', stunT: 0.2 },
   { id: 'singijeon', name: '신기전 화차', tier: 1, fam: 'jang', origin: '조선 화약 무기', skill: '신기전', desc: '불화살 다섯 발을 한꺼번에 쏘아 여러 도깨비를 맞혀요', dmg: 9, cd: 1.7, range: 4.0, kind: 'bolts', bolts: 5, shot: 'rocket' },
   { id: 'yangban', name: '양반', tier: 1, fam: 'tal', origin: '하회별신굿탈놀이', skill: '엽전 뿌리기', desc: '맞힐 때 셋에 한 번꼴로 엽전을 챙겨요', dmg: 24, cd: 0.95, range: 3.1, kind: 'shot', shot: 'coin', coinP: 0.35 },
@@ -109,10 +109,10 @@ const TYPES = [
   { id: 'jung', name: '중', tier: 2, old: 1, fam: 'tal', origin: '하회별신굿탈놀이', skill: '염주 번개', desc: '염주 번개가 다섯 마리까지 튕겨요', dmg: 30, cd: 1.05, range: 3.1, kind: 'chain', chain: 5 },
   { id: 'gaksi', name: '각시', tier: 2, fam: 'tal', origin: '하회별신굿탈놀이', skill: '서낭빛', desc: '한 줄로 꿰뚫는 빛줄기를 쏴요', dmg: 90, cd: 1.5, range: 4.2, kind: 'beam' },
   { id: 'malttugi', name: '말뚝이', tier: 2, old: 1, fam: 'tal', origin: '봉산탈춤', skill: '채찍 조롱', desc: '채찍 맞은 도깨비는 3초 동안 피해를 35% 더 받아요', dmg: 34, cd: 0.55, range: 3.2, kind: 'whip', mark: 0.35 },
-  { id: 'sangmo', name: '상모꾼', tier: 2, fam: 'samul', origin: '풍물놀이', skill: '열두 발 상모', desc: '긴 상모 끈을 돌려 둘레를 모두 휩쓸어요', dmg: 40, cd: 1.0, range: 2.1, kind: 'pulse' },
+  { id: 'sangmo', name: '상모꾼', tier: 2, old: 1, fam: 'samul', origin: '풍물놀이', skill: '열두 발 상모', desc: '긴 상모 끈을 돌려 둘레를 모두 휩쓸어요', dmg: 40, cd: 1.0, range: 2.1, kind: 'pulse' },
   { id: 'chwibari', name: '취발이', tier: 2, old: 1, fam: 'tal', origin: '봉산탈춤', skill: '술불 뿜기', desc: '앞쪽 부채꼴로 불을 뿜어 3초 동안 태워요', dmg: 44, cd: 1.3, range: 3.0, kind: 'cone', cone: 0.62, burn: 0.5 },
   { id: 'mudong', name: '무동', tier: 2, old: 1, fam: 'samul', origin: '농악 무동놀이', skill: '어깨 위 소고', desc: '어깨 위 아이가 소고를 울려 둘레 여덟 칸 동료의 공격력을 20% 올려요. 소고도 던져요', dmg: 30, cd: 0.9, range: 3.2, kind: 'shot', shot: 'sogo', dmgAura: 0.2 },
-  { id: 'sansin', name: '산신령', tier: 2, old: 1, fam: 'suho', origin: '산신 신앙', skill: '산신 벼락', desc: '지팡이로 벼락을 내려 맞은 자리 둘레를 치고, 셋에 한 번꼴로 기절시켜요', dmg: 62, cd: 1.3, range: 3.6, kind: 'thump', aoe: 0.9, stunP: 0.33, stunT: 0.6 },
+  { id: 'sansin', name: '산신령', tier: 2, fam: 'suho', origin: '산신 신앙', skill: '산신 벼락', desc: '지팡이로 벼락을 내려 맞은 자리 둘레를 치고, 셋에 한 번꼴로 기절시켜요', dmg: 62, cd: 1.3, range: 3.6, kind: 'thump', aoe: 0.9, stunP: 0.33, stunT: 0.6 },
   { id: 'samjogo', name: '삼족오', tier: 2, old: 1, fam: 'suho', origin: '고구려 해 신화', skill: '해불', desc: '해처럼 타오르는 불덩이를 날려 맞은 도깨비를 3초 동안 태워요', dmg: 46, cd: 1.0, range: 3.8, kind: 'shot', shot: 'sunfire', burn: 0.45 },
   { id: 'gwakjaewoo', name: '곽재우', tier: 2, fam: 'jang', origin: '홍의장군', skill: '홍의 돌격', desc: '붉은 옷을 휘날리며 도깨비 무리에 뛰어들어 둘레를 베고 잠깐 멈춰 세워요', dmg: 105, cd: 1.5, range: 3.4, kind: 'pounce', aoe: 0.95, stunT: 0.35 },
   { id: 'gwonyul', name: '권율', tier: 2, old: 1, fam: 'jang', origin: '행주대첩', skill: '행주 돌팔매', desc: '행주산성의 돌을 날려 맞은 자리 둘레를 크게 치고 느리게 해요', dmg: 58, cd: 1.35, range: 3.6, kind: 'thump', aoe: 1.1, slow: 0.3, slowT: 1.2 },
@@ -135,7 +135,7 @@ const TYPES = [
   { id: 'seolmundae', name: '설문대할망', tier: 4, fam: 'suho', role: 'ctrl', origin: '제주 창세 신화', skill: '흙치마', desc: '치마폭에 담은 바위를 마당 어디든 떨어뜨려 둘레를 크게 치고 한참 느리게 해요', dmg: 400, cd: 1.8, range: 99, kind: 'drop', aoe: 1.4, slow: 0.5, slowT: 2.2, global: true },
   // 새 동료는 꼭 맨 뒤에 붙여요. 저장된 판이 동료를 순번으로 기억해서 중간에 끼우면 바뀌어요
   { id: 'nongmin', name: '농민', tier: 0, old: 1, fam: 'samul', origin: '두레 농사', skill: '풍년 농사', desc: '공격은 약하지만 5초마다 엽전 10을 거둬요. 쌓인 만큼 더 거둬요', dmg: 6, cd: 1.1, range: 3.0, kind: 'shot', shot: 'stone', income: 10, incCd: 5 },
-  { id: 'bobusang', name: '보부상', tier: 1, old: 1, fam: 'tal', origin: '조선 장돌뱅이', skill: '장사 수완', desc: '공격은 약하지만 6초마다 엽전 30을 벌어요. 쌓인 만큼 더 벌어요', dmg: 12, cd: 1.0, range: 3.1, kind: 'shot', shot: 'coin', income: 30, incCd: 6 },
+  { id: 'bobusang', name: '보부상', tier: 1, fam: 'tal', origin: '조선 장돌뱅이', skill: '장사 수완', desc: '공격은 약하지만 6초마다 엽전 30을 벌어요. 쌓인 만큼 더 벌어요', dmg: 12, cd: 1.0, range: 3.1, kind: 'shot', shot: 'coin', income: 30, incCd: 6 },
   { id: 'mudang', name: '무당', tier: 2, fam: 'suho', origin: '굿', skill: '부정 저주', desc: '도깨비 무리에 부정을 씌워요. 4초 동안 받는 피해가 20% 늘고 되살아나거나 갈라지거나 체력이 차오르지 못해요', dmg: 16, cd: 2.0, range: 3.4, kind: 'curse', aoe: 1.4, curse: 0.2, curseT: 4 },
   { id: 'honggildong', name: '홍길동', tier: 4, fam: 'jang', role: 'eco', origin: '홍길동전', skill: '분신술', desc: '동에 번쩍 서에 번쩍하는 의적이에요. 분신 둘과 함께 세 번 베어요. 작은 도깨비에게선 가끔 엽전을, 보스를 벨 때는 일곱 번에 한 번꼴로 엽전 꾸러미를 훔쳐 와요', dmg: 130, cd: 1.0, range: 3.6, kind: 'clone', clones: 3, coinP: 0.12, steal: 0.15 },
   // 전래동화: 신화를 재료로 깨워요
@@ -163,28 +163,28 @@ const TIER_POOL = TIERS.map(() => []); TYPES.forEach((T, i) => TIER_POOL[T.tier]
 /* every 고을 summons the same 19 companions, so every recipe works everywhere.
    recipes follow the old stories: 바리공주 is the first shaman, 처용 dances away the plague spirit from his wife, and so on */
 const MYTHS = [
-  { id: 'samulpae', parts: ['kkwaenggwari', 'janggu', 'jing', 'buk', 'sangmo'] },
+  { id: 'samulpae', parts: ['kkwaenggwari', 'janggu', 'mudang'] },
   { id: 'uibyeongdae', parts: ['gwakjaewoo', 'seonbi', 'halmi', 'singijeon'] },
   { id: 'geobukseon', parts: ['yisunsin', 'sugun', 'singijeon'] },
-  { id: 'choimuseon', parts: ['yisunsin', 'singijeon', 'buk'] },
+  { id: 'choimuseon', parts: ['yisunsin', 'singijeon', 'bobusang'] },
   { id: 'bari', parts: ['mudang', 'halmi', 'bangsangsi'] },
   { id: 'cheoyong', parts: ['yangban', 'gaksi', 'bangsangsi'] },
   { id: 'yeongno', parts: ['yangban', 'kkwaenggwari', 'haetae'] },
   { id: 'gangrim', parts: ['gaksi', 'mudang', 'haetae'] },
-  { id: 'saja', parts: ['haetae', 'sapsal', 'buk'] },
-  { id: 'daejanggun', parts: ['dolhareubang', 'sapsal', 'seonbi'] },
+  { id: 'saja', parts: ['haetae', 'sapsal', 'janggu'] },
+  { id: 'daejanggun', parts: ['jangseung', 'dolhareubang', 'seonbi'] },
   { id: 'yongwang', parts: ['mudang', 'kkwaenggwari', 'yisunsin'] },
-  { id: 'kkokdusoe', parts: ['gaksi', 'sangmo', 'janggu'] },
+  { id: 'kkokdusoe', parts: ['gaksi', 'kkwaenggwari', 'janggu'] },
   { id: 'gimseondal', parts: ['seonbi', 'yangban', 'sugun'] },
-  { id: 'jangbogo', parts: ['sugun', 'gwakjaewoo', 'jing'] },
+  { id: 'jangbogo', parts: ['sugun', 'gwakjaewoo', 'bobusang'] },
   { id: 'honggildong', parts: ['yangban', 'gwakjaewoo', 'euljimundeok'] },
   { id: 'seolmundae', parts: ['halmi', 'dolhareubang', 'euljimundeok'], secret: true },
-  { id: 'bihyeong', parts: ['bangsangsi', 'sangmo', 'dolhareubang'], secret: true },
+  { id: 'bihyeong', parts: ['bangsangsi', 'sansin', 'dolhareubang'], secret: true },
   // 신수: one named 전설, any 전설 ('*3'), and one more. spare legends become 신수 instead of sitting on a cell
   { id: 'cheongryong', parts: ['euljimundeok', '*3', 'mudang'], beast: true },
   { id: 'jujak', parts: ['bangsangsi', '*3', 'singijeon'], beast: true },
   { id: 'baekho', parts: ['euljimundeok', '*3', 'gwakjaewoo'], beast: true },
-  { id: 'hyeonmu', parts: ['yisunsin', '*3', 'jing'], beast: true },
+  { id: 'hyeonmu', parts: ['yisunsin', '*3', 'jangseung'], beast: true },
   { id: 'hwangryong', parts: ['seonbi', '*3', '*3'], beast: true },
   // 전래동화: other mythics are the parts
   { id: 'haedal', parts: ['baekho', 'bari', 'halmi'], tale: true },
@@ -230,7 +230,10 @@ const PERKS = {
   yangban: { 6: ['둘에 한 번꼴로 엽전', pSet('coinP', 0.5)], 12: ['치명타 확률 20%', pSet('crit', 0.2)] },
   janggu: { 6: ['더 빨리 두드려요 · 0.8초마다', pSet('cd', 0.8)], 12: ['치명타 확률 20% · 2.5배', T => { T.crit = 0.2; T.critMul = 2.5; }] },
   jing: { 6: ['느려짐 35%', pSet('slow', 0.35)], 12: ['울림 둘레 1.6칸', pSet('aoe', 1.6)] },
-  sapsal: { 6: ['기절 0.55초', pSet('stunT', 0.55)], 12: ['덮치는 둘레 0.85칸', pSet('aoe', 0.85)] },
+  sapsal: { 6: ['기절 0.4초', pSet('stunT', 0.4)], 12: ['덮치는 둘레 0.85칸', pSet('aoe', 0.85)] },
+  sansin: { 6: ['셋에 둘꼴로 기절', pSet('stunP', 0.66)], 12: ['벼락 둘레 1.2칸', pSet('aoe', 1.2)] },
+  jangseung: { 6: ['받는 피해 30% 늘림', pSet('mark', 0.3)], 12: ['느려짐 45%', pSet('slow', 0.45)] },
+  bobusang: { 6: ['6초마다 엽전 45', pSet('income', 45)], 12: ['4초마다 벌어요', pSet('incCd', 4)] },
   singijeon: { 6: ['불화살 일곱 발', pSet('bolts', 7)], 12: ['맞은 둘레를 태워요', pSet('burn', 0.3)] },
   seonbi: { 6: ['둘레 공속 +32%', pSet('aura', 0.32)], 12: ['둘레 공속 +40%', pSet('aura', 0.4)] },
   gaksi: { 6: ['빛줄기가 굵어져요', pSet('beamW', 0.5)], 12: ['치명타 확률 25%', pSet('crit', 0.25)] },
@@ -315,7 +318,7 @@ const STAGES = [
   { id: 'jeoseung', name: '저승길', theme: 'underworld', hp: 2.3, bossF: 1.6, spd: 1.05, special: 7, bosses: { 10: 'geumdwaeji', 20: 'daejeok', 30: 'heukryong', 40: 'gumiho', 50: 'imugi', 60: 'bulgasari', 70: 'daejeok', 80: 'yeomra' }, rule: '망령이 쓰러지면 작은 망령 둘로 나뉘어요', reward: 2.5 },
 ];
 /* the same companions in every 고을: 일반·희귀·영웅 five each, 전설 four */
-const ROSTER = ['halmi', 'kkwaenggwari', 'buk', 'dolhareubang', 'sugun', 'yangban', 'janggu', 'jing', 'sapsal', 'singijeon', 'seonbi', 'gaksi', 'sangmo', 'mudang', 'gwakjaewoo', 'bangsangsi', 'haetae', 'yisunsin', 'euljimundeok'];
+const ROSTER = ['halmi', 'kkwaenggwari', 'sapsal', 'dolhareubang', 'sugun', 'yangban', 'janggu', 'jangseung', 'bobusang', 'singijeon', 'seonbi', 'gaksi', 'sansin', 'mudang', 'gwakjaewoo', 'bangsangsi', 'haetae', 'yisunsin', 'euljimundeok'];
 const LIVE = TYPES.filter(T => !T.old);
 STAGES.forEach(S => {
   S.myths = MYTHS.map(M => M.id);
@@ -472,7 +475,11 @@ const killCoins = w => BAL.coinUnit * (1 + BAL.coinsPer * Math.floor((w - 1) / B
 /* the first twenty calls are cheap so the yard grows fast early; from the fortieth on it is the old price again */
 const summonCost = () => { const n = G.summons, b = BAL.summonBase, st = BAL.summonStep, c = n < 20 ? b + st * 0.5 * n : n < 40 ? b + st * 10 + st * 1.5 * (n - 20) : b + st * n; return G.sea && G.sea.sum !== 1 ? Math.round(c * G.sea.sum / 10) * 10 : c; };
 const luckByHon = () => G.up[LUCK] >= LUCK_COIN;
-const upCost = g => g === LUCK ? (luckByHon() ? LUCK_HON[Math.min(G.up[LUCK] - LUCK_COIN, LUCK_HON.length - 1)] : BAL.luckCost[G.up[LUCK]]) : Math.round((BAL.upBase[g] + BAL.upStep[g] * G.up[g]) * (G.sea ? G.sea.up : 1) / 10) * 10;
+/* 전설 강화는 운빨존많겜처럼 혼으로만 올려요. 1혼부터, 네 단계마다 1혼씩 비싸져요.
+   굿을 못 벌이는 후반에 혼이 쌓이기만 하지 않게 하는 곳이기도 해요 */
+const LEG_UP = 2;
+const upByHon = g => g === LEG_UP || (g === LUCK && luckByHon());
+const upCost = g => g === LUCK ? (luckByHon() ? LUCK_HON[Math.min(G.up[LUCK] - LUCK_COIN, LUCK_HON.length - 1)] : BAL.luckCost[G.up[LUCK]]) : g === LEG_UP ? 1 + Math.floor(G.up[LEG_UP] / 4) : Math.round((BAL.upBase[g] + BAL.upStep[g] * G.up[g]) * (G.sea ? G.sea.up : 1) / 10) * 10;
 function summonOdds() {
   const L1 = Math.min(G.up[LUCK], LUCK_COIN), L2 = Math.max(0, G.up[LUCK] - LUCK_COIN), o = SUMMON_BASE.map((p, i) => Math.max(0, p + SUMMON_LUCK[i] * L1 + SUMMON_LUCK2[i] * L2));
   const s = o.reduce((a, b) => a + b, 0); return o.map(p => p / s);
@@ -855,8 +862,8 @@ function charm() {
 function upgrade(g) {
   if (G.phase !== 'play') return false;
   if (g === LUCK ? G.up[LUCK] >= LUCK_MAX : G.up[g] >= UP_MAX) { toast(`${UP_NAMES[g]} 강화는 끝까지 했어요`); return false; }
-  const cost = upCost(g), byHon = g === LUCK && luckByHon();
-  if (byHon ? G.hon < cost : G.coins < cost) { toast(byHon ? `소환 운 ${G.up[LUCK] + 1}단계부터는 혼으로 올려요. 혼이 모자라요` : '엽전이 모자라요'); return false; }
+  const cost = upCost(g), byHon = upByHon(g);
+  if (byHon ? G.hon < cost : G.coins < cost) { toast(!byHon ? '엽전이 모자라요' : g === LEG_UP ? '전설 강화는 혼으로 올려요. 혼이 모자라요' : `소환 운 ${G.up[LUCK] + 1}단계부터는 혼으로 올려요. 혼이 모자라요`); return false; }
   if (byHon) G.hon -= cost; else G.coins -= cost;
   G.up[g]++;
   emit({ k: 'upgrade', g });
@@ -1873,12 +1880,21 @@ function update(dt) {
   G.foes = G.foes.filter(f => !f.dead);
   if (G.addQ.length) { for (const f of G.addQ) { placeFoe(f); G.foes.push(f); } G.addQ.length = 0; }
   G.shots = G.shots.filter(s => !s.dead);
-  if (G.foes.length >= BAL.cap) { endGame('cap'); return; }
+  if (G.foes.length + Math.max(0, partnerCrowd()) >= crowdCap()) { endGame('cap'); return; }
   if (G.waveT <= 0) {
     if (G.boss && !G.boss.dead) { endGame('boss'); return; }
     nextWave();
   }
 }
+/* 둘이서 하면 도깨비 수는 두 마당을 합쳐 세요. 한도도 둘 몫이고, 합쳐서 넘치면 둘 다 져요.
+   잘하는 쪽이 힘든 쪽을 받쳐 줄 수 있고, 혼자 남아서 계속하는 일은 없어요 */
+let netCrowd = () => 0;
+function partnerCrowd() {
+  if (!COOP.on) return -1;
+  if (AI.on && AI.G && !AI.out) return G === AI.G ? (AI.meN || 0) : AI.G.foes.length;
+  return netCrowd();
+}
+const crowdCap = () => (COOP.on ? BAL.cap * 2 : BAL.cap);
 function endGame(reason) {
   if (G.phase !== 'play') return;
   G.phase = reason === 'win' ? 'win' : 'over';
@@ -1923,6 +1939,7 @@ function aiStep(dt) {
   if (!AI.on || AI.out || !AI.G || AI.G.phase !== 'play') return;
   AI.me = { bd: COOP.bossDmg, bw: COOP.bossW, wave: G.wave, waveT: G.waveT, coins: G.coins, myth: G.units.filter(u => u && TYPES[u.t].tier >= 4).length };
   const me = G, mine = { bossW: COOP.bossW, bossDmg: COOP.bossDmg, pApplied: COOP.pApplied, sync: COOP.sync }, t0 = toast, e0 = onEnd, fx = FX_ON;
+  AI.meN = me.foes.length;
   let fell = false;
   G = AI.G; COOP.bossW = AI.co.bossW; COOP.bossDmg = AI.co.bossDmg; COOP.pApplied = AI.co.pApplied; COOP.sync = aiSyncAi;
   toast = noop; onEnd = noop; FX_ON = false;
@@ -1940,7 +1957,8 @@ function aiStep(dt) {
     G = me; COOP.bossW = mine.bossW; COOP.bossDmg = mine.bossDmg; COOP.pApplied = mine.pApplied; COOP.sync = mine.sync;
     toast = t0; onEnd = e0; FX_ON = fx;
   }
-  if (fell) { aiFall(); return; }
+  /* the AI's yard going under is the team going under: you lose together */
+  if (fell) { if (G.phase === 'play') endGame(AI.G.endReason === 'boss' ? 'boss' : 'cap'); return; }
   syncGhosts(AI.G.foes);
   if (AI.G.outHits.length) { applyHits(AI.G.outHits); AI.G.outHits.length = 0; }
 }
@@ -1986,7 +2004,8 @@ function aiThink() {
   }
   const pw = [0, 0, 0, 0];
   G.units.forEach((u, i) => { if (u) { const T = TYPES[u.t]; pw[upGroup(T)] += dmgOf(u.t, i) * (u.c || 1) / T.cd; } });
-  let best = 0; for (let g = 1; g < 4; g++) if (pw[g] > pw[best]) best = g;
+  if (pw[LEG_UP] > 0) for (let n = 0; n < 4 && G.up[LEG_UP] < UP_MAX && G.hon - keep >= upCost(LEG_UP); n++) upgrade(LEG_UP);
+  let best = 0; for (let g = 1; g < 4; g++) if (g !== LEG_UP && pw[g] > pw[best]) best = g;
   for (let guard = 0; guard < 30; guard++) {
     const sc = summonCost(), uc = G.up[best] < UP_MAX ? upCost(best) : Infinity;
     if (G.up[LUCK] < 5 && !luckByHon() && G.wave >= 8 && G.coins >= upCost(LUCK) + sc) { upgrade(LUCK); continue; }

@@ -184,14 +184,17 @@ function drawWarped(g, S, left, h, w, bend, swell, rigid) {
 }
 function drawSprite(g, id, x, y, k, pose, face, alpha) {
   const ap = pose.ap == null ? 1 : pose.ap, c = atkCurve(ap), I = SPRITES[id];
-  const aid = id + '_atk', useA = !!c && ap < 0.75 && spriteReady(aid);
-  const S = useA ? SPRITES[aid] : I;
+  /* drawn frames, when a companion has them: a wind-up picture while it pulls back, then the strike picture.
+     without a wind-up picture the strike picture covers both */
+  const wid = id + '_wind', aid = id + '_atk', hasW = !!c && ap < 0.18 && spriteReady(wid);
+  const useA = hasW || (!!c && ap < 0.75 && spriteReady(aid));
+  const fid = hasW ? wid : aid, S = useA ? SPRITES[fid] : I;
   let h = SPRITE_H * ((SPRITE_SRC[id] && SPRITE_SRC[id].h) || 1), w = h * I.naturalWidth / I.naturalHeight;
   const maxW = SPRITE_H * 1.15; if (w > maxW) { h *= maxW / w; w = maxW; }
   /* the attack picture keeps the idle picture's scale, so an outstretched arm makes it wider, not the body smaller */
   let left = -w / 2;
   if (useA) {
-    const r = h / I.naturalHeight, SA = SPRITE_SRC[aid] || {}, SI = SPRITE_SRC[id] || {};
+    const r = h / I.naturalHeight, SA = SPRITE_SRC[fid] || {}, SI = SPRITE_SRC[id] || {};
     const fx = left + (SI.ax == null ? 0.5 : SI.ax) * w;
     h = S.naturalHeight * r; w = S.naturalWidth * r; left = fx - (SA.ax == null ? 0.5 : SA.ax) * w;
   }

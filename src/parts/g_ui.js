@@ -153,10 +153,10 @@ function refreshUps() {
     setText(B.pct, 'up' + g, '');
     setText(B.cost, 'uc' + g, done ? '끝' : fmtC(cost));
     setText(B.cnt, 'un' + g, g === LUCK ? '' : String(famN[g]));
-    const byHon = g === LUCK && luckByHon() && !done;
-    if (g === LUCK && cache.lico !== byHon) { cache.lico = byHon; B.ico.className = byHon ? 'hon-ico' : 'coin-ico'; }
+    const byHon = upByHon(g) && !done;
+    if (cache['lico' + g] !== byHon) { cache['lico' + g] = byHon; B.ico.className = byHon ? 'hon-ico' : 'coin-ico'; }
     setClass(B.b, 'ub' + g, 'is-short', done || (byHon ? G.hon < cost : G.coins < cost));
-    const label = g === LUCK ? `소환 운 ${lv}단계, 높은 등급이 더 잘 나와요. 다음 비용 ${byHon ? '혼' : '엽전'} ${cost}` : `${UP_NAMES[g]} 동료 공격력 강화 ${lv}단계로 공격력 +${Math.round(BAL.upBonus * 100 * lv)}%, 지금 마당에 ${famN[g]}명, 다음 비용 엽전 ${cost}`;
+    const label = g === LUCK ? `소환 운 ${lv}단계, 높은 등급이 더 잘 나와요. 다음 비용 ${byHon ? '혼' : '엽전'} ${cost}` : `${UP_NAMES[g]} 동료 공격력 강화 ${lv}단계로 공격력 +${Math.round(BAL.upBonus * 100 * lv)}%, 지금 마당에 ${famN[g]}명, 다음 비용 ${byHon ? '혼' : '엽전'} ${cost}`;
     if (cache['ua' + g] !== label) { cache['ua' + g] = label; B.b.setAttribute('aria-label', label); }
   });
 }
@@ -704,22 +704,30 @@ function cxCardHTML(id, interactive) {
   if (T.tier >= 4) {
     const M = MYTH_BY[id], made = SAVE.made[M.id] || 0;
     if (isHiddenMyth(M)) return `<div class="recipe is-secret"><img class="mi" alt="" src="${portraitURL(T.id, 52, true)}"><div><div class="nm">숨은 신화${roleChip(T)}<small>아직 아무도 몰라요</small></div><p style="margin:2px 0 0;font-size:12px;line-height:1.4">재료 ${M.parts.length}가지를 우연히 모으면 신화 버튼에 조합이 떠요</p><div class="ings">${M.parts.map(() => '<span class="ing">?</span>').join('')}</div></div><div class="lvb"></div></div>`;
-    const known = made > 0, grp = T.grp ? `${GRP[T.grp]} · ` : '';
-    return `<div class="recipe${known ? '' : ' is-unmade'}"><img class="mi" alt="" src="${portraitURL(T.id, 52, !known)}"><div><div class="nm">${known ? esc(T.name) : '???'}${roleChip(T)}<small>${grp}${known ? `${esc(T.origin)} · ${made}번 조합` : '아직 못 만듦'}</small></div>${known ? `<div class="unit-sk" data-tip="${T.id}" style="font-size:12px;color:var(--dan-gold)">${esc(T.skill)}</div><p style="margin:2px 0 0;font-size:12px;line-height:1.4">${esc(T.desc)}</p>${ULTS[T.id] ? `<p class="ultline">궁극기 ${esc(ULTS[T.id].name)} · ${esc(ULTS[T.id].desc)} · ${ULTS[T.id].t}초마다</p>` : ''}${perksHTML(T)}` : '<p style="margin:2px 0 0;font-size:12px;line-height:1.4">처음 조합하면 정체가 밝혀져요</p>'}<div class="ings">${M.parts.map(p => WILD[p] ? wildHTML(p, false) : TYPES[TYPE_IX[p]].tier >= 4 ? (SAVE.made[p] ? ingHTML(p, false) : `<span class="ing" style="border-left:3px solid ${TIERS[4].color}">${isHiddenMyth(MYTH_BY[p]) ? '숨은 신화' : '???'}</span>`) : ingMasked(p)).join('')}</div>${mythOpenNote(M)}</div>${unitLvHTML(T, interactive)}</div>`;
+    const known = made > 0 || (!M.secret && mythOpenSelf(M.id)), grp = T.grp ? `${GRP[T.grp]} · ` : '';
+    return `<div class="recipe${known ? '' : ' is-unmade'}"><img class="mi" alt="" src="${portraitURL(T.id, 52, !known)}"><div><div class="nm">${known ? esc(T.name) : '???'}${roleChip(T)}<small>${grp}${known ? `${esc(T.origin)} · ${made ? `${made}번 조합` : '아직 안 만들어 봤어요'}` : '아직 못 만듦'}</small></div>${known ? `<div class="unit-sk" data-tip="${T.id}" style="font-size:12px;color:var(--dan-gold)">${esc(T.skill)}</div><p style="margin:2px 0 0;font-size:12px;line-height:1.4">${esc(T.desc)}</p>${ULTS[T.id] ? `<p class="ultline">궁극기 ${esc(ULTS[T.id].name)} · ${esc(ULTS[T.id].desc)} · ${ULTS[T.id].t}초마다</p>` : ''}${perksHTML(T)}` : `<p style="margin:2px 0 0;font-size:12px;line-height:1.4">${M.secret ? '조합법이 숨어 있어요. 판에서 재료가 우연히 맞으면 나타나요' : `신화 두루마리 ${scrollCost(M)}개로 열면 바로 정체가 보이고 판에서 만들 수 있어요. 두루마리는 고을 길 보상, 업적, 장터(옥)에서 얻어요`}</p>`}<div class="ings">${M.parts.map(p => WILD[p] ? wildHTML(p, false) : TYPES[TYPE_IX[p]].tier >= 4 ? (SAVE.made[p] ? ingHTML(p, false) : `<span class="ing" style="border-left:3px solid ${TIERS[4].color}">${isHiddenMyth(MYTH_BY[p]) ? '숨은 신화' : '???'}</span>`) : ingMasked(p)).join('')}</div>${mythOpenNote(M)}</div>${unitLvHTML(T, interactive)}</div>`;
   }
   const seen = seenNow(T.id);
-  if (!seen) return `<div class="unit is-new"><img alt="" src="${portraitURL(T.id, 52, true)}"><div><div class="nm">???<small style="color:${FAMS[T.fam].color}">${esc(FAMS[T.fam].name)}</small></div><p>아직 못 만났어요. 판에서 만나면 정체가 밝혀져요</p></div>${unitLvHTML(T, false)}</div>`;
+  if (!seen) return `<div class="unit is-new"><img alt="" src="${portraitURL(T.id, 52, true)}"><div><div class="nm">???<small style="color:${FAMS[T.fam].color}">${esc(FAMS[T.fam].name)}</small></div><p>아직 못 만났어요. 판에서 ${TIERS[T.tier].name} 동료로 소환되거나 복주머니에서 조각이 나오면 정체가 밝혀져요</p></div>${unitLvHTML(T, false)}</div>`;
   const pn = partsNote(T);
   return `<div class="unit"><img alt="" src="${portraitURL(T.id, 52)}"><div><div class="nm">${esc(T.name)}<small style="color:${FAMS[T.fam].color}">${esc(FAMS[T.fam].name)}</small><small>${esc(T.origin)}</small></div><div class="sk" data-tip="${T.id}">${esc(T.skill)}</div><p>${esc(T.desc)}</p>${perksHTML(T)}${pn ? `<div class="pc">${esc(pn)}</div>` : ''}</div>${unitLvHTML(T, interactive)}</div>`;
 }
-function cxTile(T, known, hidden) {
+/* the bar under each picture: how close it is to the next level. cards for companions, 향 for mythics */
+function cxGauge(T) {
+  const n = needFor(T.id);
+  if (!n) return '<span class="cxg is-max"><i style="width:100%"></i><b>최고</b></span>';
+  const have = n.hyang ? (SAVE.hyang || 0) : pcsOf(T.id), need = n.hyang || n.pcs, ok = canLevel(T.id);
+  return `<span class="cxg${ok ? ' is-ok' : ''}"><i style="width:${Math.min(100, have / need * 100).toFixed(0)}%"></i><b class="num">${n.hyang ? '향 ' : ''}${fmtC(have)}/${need}</b></span>`;
+}
+function cxTile(T, known, hidden, unmade) {
   const lv = lvOf(T.id), up = known && canLevel(T.id), col = T.tier >= 4 ? (T.role ? ROLES[T.role].color : TIERS[4].color) : TIERS[T.tier].color;
-  return `<button class="cxt${known ? '' : ' is-locked'}${up ? ' can-lv' : ''}" type="button" data-cx="${T.id}" style="--c:${col}"><img alt="" src="${portraitURL(T.id, 64, !known)}"><span class="cxn">${known ? esc(T.name) : hidden ? '숨은 신화' : '???'}</span>${known && lv > 1 ? `<span class="cxl num">${lv}</span>` : ''}${up ? '<i class="cxup" aria-label="올릴 수 있어요"></i>' : ''}</button>`;
+  return `<button class="cxt${known ? '' : ' is-locked'}${unmade ? ' is-unmade' : ''}${up ? ' can-lv' : ''}" type="button" data-cx="${T.id}" style="--c:${col}"><img alt="" src="${portraitURL(T.id, 64, !known)}"><span class="cxn">${known ? esc(T.name) : hidden ? '숨은 신화' : '???'}</span>${known ? `<span class="cxl num">Lv${lv}</span>${cxGauge(T)}` : ''}${up ? '<i class="cxup" aria-label="올릴 수 있어요"></i>' : ''}</button>`;
 }
 function codexHTML(interactive) {
   const onlyLv = interactive && codexFilter === 'lv', out = [];
-  const madeN = MYTHS.filter(M => SAVE.made[M.id]).length;
-  const myth = MYTHS.filter(M => !onlyLv || (canLevel(TYPES[M.ix].id) && !isHiddenMyth(M))).map(M => cxTile(TYPES[M.ix], (SAVE.made[M.id] || 0) > 0, isHiddenMyth(M)));
+  const mKnown = M => (SAVE.made[M.id] || 0) > 0 || (!M.secret && mythOpenSelf(M.id));
+  const madeN = MYTHS.filter(mKnown).length;
+  const myth = MYTHS.filter(M => !onlyLv || (canLevel(TYPES[M.ix].id) && !isHiddenMyth(M))).map(M => cxTile(TYPES[M.ix], mKnown(M), isHiddenMyth(M), mKnown(M) && !SAVE.made[M.id]));
   if (myth.length) out.push(`<h3 class="sect" style="--g:${TIERS[4].color}"><i></i>신화 <small>${madeN}/${MYTHS.length}</small></h3><div class="cxgrid">${myth.join('')}</div>`);
   for (let t = 3; t >= 0; t--) {
     const L = ROSTER.map(id => TYPES[TYPE_IX[id]]).filter(T => T.tier === t && (!onlyLv || (canLevel(T.id) && seenNow(T.id))));
@@ -1010,7 +1018,7 @@ onEnd = reason => {
   musicMode('off'); sfx(reason === 'win' ? 'win' : 'lose');
   const B = bossAt(G.wave);
   $('endTitle').textContent = reason === 'win' ? '대동놀이 대성공!' : '판이 끝났소';
-  $('endReason').textContent = reason === 'win' ? `${josa(S.name, '을', '를')} 지켜냈어요` : reason === 'boss' ? `${josa(B ? B.name : '보스', '을', '를')} 시간 안에 잡지 못했어요` : reason === 'partner' ? `${pname()}의 마당이 무너졌어요. 같이 하면 같이 끝나요` : '도깨비가 마당을 가득 메웠어요';
+  $('endReason').textContent = reason === 'win' ? `${josa(S.name, '을', '를')} 지켜냈어요` : reason === 'boss' ? `${josa(B ? B.name : '보스', '을', '를')} 시간 안에 잡지 못했어요` : reason === 'partner' ? `${pname()}의 마당이 무너졌어요. 같이 하면 같이 끝나요` : COOP.on ? '두 마당을 합친 도깨비가 한도를 넘었어요. 같이 하면 같이 끝나요' : '도깨비가 마당을 가득 메웠어요';
   $('endStats').innerHTML = [S.name, `제 ${r.wave} 마당`, `도깨비 ${fmtC(G.stats.kills)}마리`, `합성 ${G.stats.merges}번`, `신화 ${G.stats.crafts}번`, `도전 ${G.stats.chalWins}번`].map(s => `<span>${s}</span>`).join('');
   $('endRewards').innerHTML = `<span class="rw silver-rw big"><i class="silver-ico"></i>은전 +<span class="num" id="endSilver">0</span></span>` + (r.jade ? `<span class="rw jade-rw big"><i class="jade-ico"></i>옥 +${r.jade}</span>` : '') + (r.hyang ? `<span class="rw hyang-rw big"><i class="hyang-ico"></i>향 +${r.hyang}</span>` : '') + pcsHTML(r.pieces);
   const notes = [];
@@ -1080,7 +1088,7 @@ const HELP = [
 function openHelp() {
   closeRecipes(); closeChal(); closeSide(); el.gsheet.hidden = true; msheet.hidden = true;
   const sea = seasonOf(), S = STAGES[G.stage || 0];
-  hlist.innerHTML = (S.rule ? `<div class="hduo"><b>${esc(S.name)}</b>${esc(S.rule)}</div>` : '') + (sea ? `<div class="hduo sea"><b>절기 · ${sea.name}</b>${esc(sea.line)} · ${esc(sea.desc)}. 판마다 24절기 중 하나가 걸려요. 둘이서 하면 둘 다 같은 절기예요</div>` : '') + `<div class="hduo">${R.duo ? '<b>둘이서</b> 위가 동료 마당, 아래가 내 마당이에요. 도깨비는 각자 바깥 모서리에서 나와 옆길을 타고 가운데 길로 들어와요. 가운데 길은 둘이 같이 쓰는 곳이라 동료 쪽 도깨비도 내 동료가 때릴 수 있어요. 보스는 둘이 같이 잡아요' : '<b>혼자 하기</b> 둘이서 하면 가운데 길을 같이 쓰고 보스도 같이 잡아요'}</div>` +
+  hlist.innerHTML = (S.rule ? `<div class="hduo"><b>${esc(S.name)}</b>${esc(S.rule)}</div>` : '') + (sea ? `<div class="hduo sea"><b>절기 · ${sea.name}</b>${esc(sea.line)} · ${esc(sea.desc)}. 판마다 24절기 중 하나가 걸려요. 둘이서 하면 둘 다 같은 절기예요</div>` : '') + `<div class="hduo">${R.duo ? '<b>둘이서</b> 위가 동료 마당, 아래가 내 마당이에요. 도깨비는 각자 바깥 모서리에서 나와 옆길을 타고 가운데 길로 들어와요. 가운데 길은 둘이 같이 쓰는 곳이라 동료 쪽 도깨비도 내 동료가 때릴 수 있어요. 보스는 둘이 같이 잡아요. 도깨비 수는 두 마당을 합쳐 세고 한도도 둘 몫이에요. 합쳐서 넘치면 둘 다 져요' : '<b>혼자 하기</b> 둘이서 하면 가운데 길을 같이 쓰고 보스도 같이 잡아요'}</div>` +
     HELP.map(([name, ix]) => `<details${name === '기본' ? ' open' : ''}><summary>${name}</summary><ul>${ix.filter(i => HINTS[i]).map(i => `<li>${esc(HINTS[i])}</li>`).join('')}</ul></details>`).join('') +
     `<details><summary>화면 읽기</summary><ul><li>왼쪽 위 동그라미는 지금 마당이고, 테두리가 줄어드는 게 남은 시간이에요. 누르면 고을, 절기, 다음 보스가 나와요</li><li>그 옆 막대는 마당 위 도깨비 수예요. 100이 되면 져요</li><li>강화는 아래 강화 단추를 눌러 창을 열어서 해요</li><li>칸을 누르면 아래에 그 동료가 나오고, 이름을 누르면 자세한 설명이 열려요</li><li>아래 작은 단추는 차례로 임무 장부, 도움말, 화려한 효과 켜고 끄기, 도감이에요</li><li>피해 숫자나 안내 글씨를 보고 싶으면 설정에서 맵 위 글자를 켜요</li></ul></details>`;
   hsheet.hidden = false; sfx('click');
@@ -1127,11 +1135,14 @@ function uiTick(dt) {
     if (mg.textContent !== txt) { mg.textContent = txt; mg.hidden = !txt; mg.classList.toggle('is-safe', !!ss); }
   }
   setText(el.hon, 'hon', String(G.hon));
-  const n = G.foes.length, p = Math.min(1, n / BAL.cap), w = `${(p * 100).toFixed(1)}%`;
-  if (cache.gw !== w) { cache.gw = w; el.gaugeFill.style.width = w; el.gauge.setAttribute('aria-valuenow', String(n)); }
+  /* 둘이서 하면 두 마당을 합친 수. 진한 쪽이 내 도깨비, 옅은 쪽이 동료 도깨비 */
+  const pn = Math.max(0, partnerCrowd()), cap = crowdCap(), mine = G.foes.length, n = mine + pn, p = Math.min(1, n / cap), w = `${(p * 100).toFixed(1)}%`;
+  const mw = `${(Math.min(1, mine / cap) / Math.max(p, 1e-6) * 100).toFixed(1)}%`;
+  if (cache.gw !== w + mw) { cache.gw = w + mw; el.gaugeFill.style.width = w; el.gaugeFill.style.setProperty('--mine', mw); el.gauge.setAttribute('aria-valuenow', String(n)); el.gauge.setAttribute('aria-valuemax', String(cap)); }
   setClass(el.gaugeFill, 'g', 'is-warn', p >= 0.5 && p < 0.8);
   setClass(el.gaugeFill, 'g', 'is-danger', p >= 0.8);
-  setText(el.gaugeText, 'gt', `${n}/${BAL.cap}`);
+  setClass(el.gaugeFill, 'g2', 'is-duo', pn > 0 || COOP.on);
+  setText(el.gaugeText, 'gt', `${n}/${cap}`);
   if (G.boss && !G.boss.dead) {
     setClass(el.bossRow, 'br', 'is-on', true);
     setText(el.bossName, 'bn', G.boss.name);
@@ -1202,7 +1213,7 @@ function uiTick(dt) {
 }
 
 /* ---------- game flow ---------- */
-const SHOWCASE = ['seonbi', 'gaksi', 'sangmo', 'mudang', 'gwakjaewoo', 'halmi', 'yisunsin', 'yangban', 'kkwaenggwari', 'janggu', 'jing', 'saja', 'bangsangsi', 'haetae', 'euljimundeok', 'cheoyong', 'samulpae', 'bari', 'sugun', 'yeongno', 'geobukseon', 'daejanggun', 'honggildong', 'buk', 'sapsal', 'singijeon', 'dolhareubang', 'gimseondal', 'jangbogo', 'gangrim', 'choimuseon', 'uibyeongdae'];
+const SHOWCASE = ['seonbi', 'gaksi', 'sansin', 'mudang', 'gwakjaewoo', 'halmi', 'yisunsin', 'yangban', 'kkwaenggwari', 'janggu', 'jangseung', 'saja', 'bangsangsi', 'haetae', 'euljimundeok', 'cheoyong', 'samulpae', 'bari', 'sugun', 'yeongno', 'geobukseon', 'daejanggun', 'honggildong', 'bobusang', 'sapsal', 'singijeon', 'dolhareubang', 'gimseondal', 'jangbogo', 'gangrim', 'choimuseon', 'uibyeongdae'];
 function setupTitle() {
   G = makeState('title', G ? G.speed : 1); G.stage = SAVE.stageSel || 0;
   SHOWCASE.slice(0, NCELL).forEach((id, i) => { G.units[i] = newUnit(TYPE_IX[id]); });
