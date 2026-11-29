@@ -645,7 +645,7 @@ function renderJoint(force) {
   b.classList.toggle('is-call', !a && o > 0); b.classList.toggle('is-on', a > 0);
   if (jsheet.hidden) return;
   const key = [a, o, both ? sec : -1, Math.floor(G.hon), JOINT.n].join(':');
-  if (!force && key === cache.jgKey) return;
+  if (!force && (key === cache.jgKey || uiHeld())) return;
   cache.jgKey = key;
   const T = a + o, [pr, ph, pl] = jointOdds(Math.max(2, T)), dots = n => Array.from({ length: JOINT.MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
   const state = both ? `${sec}초 뒤에 굿을 벌여요 · 더 올릴 수 있어요` : a ? `${pname()}를 기다려요` : o ? `${pname()}가 기다려요 · 혼을 올리면 같이 벌여요` : '먼저 혼을 올려 보세요';

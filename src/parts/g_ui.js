@@ -64,13 +64,20 @@ const HINTS = [
   '핵심 유물 돈궤는 마당이 끝날 때 가진 엽전을 불려 주고, 엽전검은 가진 엽전 100마다 모든 동료를 세게 해요. 둘 다 있으면 초반엔 아껴 모으고 끝에 몰아 쓰는 게 강해요',
 ];
 
+/* a panel that redraws itself under a finger eats the tap. the button you pressed is swapped for a new copy
+   before the finger lifts, and on iPhone that means no click at all, so it takes a second try.
+   while a finger is down on the page (not on the yard), and a moment after, live panels hold still */
+const PRESS = { on: false, up: 0 };
+document.addEventListener('pointerdown', e => { if (e.target && e.target.id !== 'cv') PRESS.on = true; }, { capture: true, passive: true });
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => { if (PRESS.on) { PRESS.on = false; PRESS.up = performance.now(); } }, { capture: true, passive: true });
+const uiHeld = () => PRESS.on || performance.now() - PRESS.up < 160;
 /* ---------- info bar ---------- */
 function refreshInfo() {
   if (G.phase === 'play' && R.pickExp) {
     if (el.info.hidden) el.info.hidden = false;
     R.pickSel = R.pickSel.filter(c => G.units[c]);
     const F = caveFloor(), sel = R.pickSel, q = partyRatio(sel), pct = Math.round(q * 100), key = 'pick' + F.n + ':' + sel.join(',') + ':' + pct;
-    if (cache.infoKey === key) return;
+    if (cache.infoKey === key || uiHeld()) return;
     cache.infoKey = key;
     const verdict = !sel.length ? `동료를 눌러 고르세요. 최대 ${EXP_MAX}칸` : q >= 1.3 ? `합계 ${pct}% · 넉넉해요` : q >= 1 ? `합계 ${pct}% · 빠듯해요` : `합계 ${pct}% · 아직 모자라요`;
     const B = partyBuffs(sel), bl = [];
@@ -91,7 +98,7 @@ function refreshInfo() {
   const r = G.exp && G.exp.run;
   if (G.phase === 'play' && R.expInfo && r && r.cells && G.sel < 0) {
     const key = 'exp' + r.floor + ':' + Math.ceil(r.t) + ':' + Math.ceil(r.hp / r.max * 100);
-    if (cache.infoKey === key) return;
+    if (cache.infoKey === key || uiHeld()) return;
     cache.infoKey = key;
     const T = TYPES[r.units[0].t], names = r.units.map(u => TYPES[u.t].name + (u.c > 1 ? '×' + u.c : ''));
     el.info.innerHTML = `<img alt="" src="${portraitURL(T.id, 40)}"><div class="it"><span class="l1"><b>${r.units.length > 1 ? `${r.units.length}명 출정 중` : `${esc(names[0])} 출정 중`}</b></span><small>굴 ${r.floor}층 ${esc(r.name)} · 남은 체력 ${Math.max(0, Math.ceil(r.hp / r.max * 100))}% · ${Math.ceil(r.t)}초 남음</small><small>${r.units.length > 1 ? esc(names.join(', ')) : '이기든 지든 이 칸으로 돌아와요'}</small></div>`;
@@ -108,12 +115,15 @@ function refreshInfo() {
   if (el.info.hidden) el.info.hidden = false;
   const T = TYPES[u.t], Tr = TIERS[T.tier], cap = capOf(u.t), canM = canMergeAt(G.sel);
   const armed = !!cache.sellArm && cache.sellArm.id === u.id && performance.now() < cache.sellArm.until;
-  const key = u.id + ':' + u.c + ':' + killsOf(u) + ':' + earnOf(u) + ':' + G.up.join(',') + ':' + G.spd[G.sel] + ':' + G.dmgN[G.sel] + ':' + gradeMulOf(T) + ':' + armed + ':' + !!R.ucOpen + ':' + (G.mb || []).join(',');
-  if (cache.infoKey === key) return;
+  const key = u.id + ':' + u.c + ':' + (earnOf(u) > 0) + ':' + G.up.join(',') + ':' + G.spd[G.sel] + ':' + G.dmgN[G.sel] + ':' + gradeMulOf(T) + ':' + armed + ':' + !!R.ucOpen + ':' + (G.mb || []).join(',') + ':' + canM;
+  if (cache.infoKey === key || uiHeld()) {
+    if (cache.infoKey === key) { const k = $('iKills'), m = $('iEarn'); if (k) { const t = fmtC(killsOf(u)); if (k.textContent !== t) k.textContent = t; } if (m) { const t = '+' + fmtC(earnOf(u)); if (m.textContent !== t) m.textContent = t; } }
+    return;
+  }
   cache.infoKey = key;
   const dmg = dmgOf(u.t, G.sel);
   const lvN = lvOf(T.id);
-  el.info.innerHTML = `<button class="ucopen" type="button" data-open="uc" aria-label="${esc(T.name)} 자세히 보기"><img alt="" src="${portraitURL(T.id, 40)}"><span class="it"><span class="l1"><b>${esc(T.name)}</b>${cap > 1 ? `<span class="tchip stackchip">${u.c}/${cap}</span>` : ''}<span class="tchip" style="--g:${Tr.color}">${Tr.name}</span>${roleChip(T)}</span><small><span data-tip="${T.id}">${esc(T.skill)}</span> · Lv ${lvN}${lvTag(T, lvN)} · ${fmtC(killsOf(u))}마리 잡음${earnOf(u) ? ` · <span style="color:#f2c94a">엽전 +${fmtC(earnOf(u))}</span>` : ''}</small><small>공격력 ${fmt(dmg)} ${upTag(dmg, T)} · ${unitInterval(u, G.sel).toFixed(2)}초마다</small></span><span class="more" aria-hidden="true">${R.ucOpen ? '‹' : '›'}</span></button><div class="ibtns">${canM ? '<button class="mergebtn" type="button" id="mergeBtn">합성</button>' : ''}<button class="sell${armed ? ' is-arm' : ''}" type="button" id="sellBtn">${armed ? '정말 팔까요? 한 번 더' : `${u.c > 1 ? '1명 ' : ''}팔기 <i class="coin-ico"></i>${fmtC(Tr.sell)}`}</button></div>`;
+  el.info.innerHTML = `<button class="ucopen" type="button" data-open="uc" aria-label="${esc(T.name)} 자세히 보기"><img alt="" src="${portraitURL(T.id, 40)}"><span class="it"><span class="l1"><b>${esc(T.name)}</b>${cap > 1 ? `<span class="tchip stackchip">${u.c}/${cap}</span>` : ''}<span class="tchip" style="--g:${Tr.color}">${Tr.name}</span>${roleChip(T)}</span><small><span data-tip="${T.id}">${esc(T.skill)}</span> · Lv ${lvN}${lvTag(T, lvN)} · <span id="iKills">${fmtC(killsOf(u))}</span>마리 잡음${earnOf(u) ? ` · <span style="color:#f2c94a">엽전 <span id="iEarn">+${fmtC(earnOf(u))}</span></span>` : ''}</small><small>공격력 ${fmt(dmg)} ${upTag(dmg, T)} · ${unitInterval(u, G.sel).toFixed(2)}초마다</small></span><span class="more" aria-hidden="true">${R.ucOpen ? '‹' : '›'}</span></button><div class="ibtns">${canM ? '<button class="mergebtn" type="button" id="mergeBtn">합성</button>' : ''}<button class="sell${armed ? ' is-arm' : ''}" type="button" id="sellBtn">${armed ? '정말 팔까요? 한 번 더' : `${u.c > 1 ? '1명 ' : ''}팔기 <i class="coin-ico"></i>${fmtC(Tr.sell)}`}</button></div>`;
   /* 전설 and above are hard to get back: the first tap only arms the button */
   $('sellBtn').addEventListener('click', () => {
     const v = G.units[G.sel]; if (!v) return;
@@ -173,7 +183,7 @@ function renderRecipes(force) {
   if (el.rsheet.hidden) return;
   const rows = MYTHS.filter(M => recipeRole === 'all' || TYPES[M.ix].role === recipeRole).map(M => ({ M, st: recipeState(M), op: mythOpen(M.id) })).sort((a, b) => (b.op - a.op) || ((b.st.ready && b.op) - (a.st.ready && a.op)) || (b.st.have / b.M.parts.length - a.st.have / a.M.parts.length));
   const sig = recipeRole + rows.map(r => r.M.id + (r.op ? '' : 'L') + r.st.cells.join('.')).join('|') + (R.recipeHi ? R.recipeHi.id : '');
-  if (!force && sig === cache.rsig) return;
+  if (!force && (sig === cache.rsig || uiHeld())) return;
   cache.rsig = sig;
   const nOpen = MYTHS.filter(M => mythOpen(M.id)).length;
   const chips = `<div class="chips rchips">${[['all', `전체 ${nOpen}/${MYTHS.length}`], ...Object.entries(ROLES).map(([k, Ro]) => [k, Ro.name])].map(([k, nm]) => `<button class="chipbtn" type="button" data-role="${k}" aria-pressed="${recipeRole === k}">${nm}</button>`).join('')}</div>`;
@@ -211,29 +221,40 @@ function caveRewardText(n) {
 }
 function renderChal(force) {
   if (el.csheet.hidden) return;
-  const r = G.exp.run;
-  const sig = CHALS.map((C, i) => Math.ceil(G.chalCd[i]) + (G.foes.some(f => f.chal === C.id && !f.dead) ? 'a' : '')).join('|') + G.wave + '|' + G.exp.floor + (r ? 'r' + Math.ceil(r.t) + ':' + Math.ceil(r.hp / r.max * 50) : 'c' + Math.ceil(G.exp.cd));
-  if (!force && sig === cache.csig) return;
-  cache.csig = sig;
-  const F = caveFloor(), eready = expReady();
-  let ex;
-  if (r) {
-    const lead = TYPES[r.units[0].t];
-    ex = `<div class="recipe exp is-run"><img class="mi" alt="" src="${portraitURL(lead.id, 52)}"><div><div class="nm">${destOf().label(r.floor)}에서 싸우는 중<small>${esc(lead.name)}${r.units.length > 1 ? ` 외 ${r.units.length - 1}명` : ''}</small></div><p class="exl">${esc(r.name)} 남은 체력 ${Math.max(0, Math.ceil(r.hp / r.max * 100))}%</p><div class="pc exs"><div class="bar red" style="width:90px"><i style="width:${Math.max(0, r.hp / r.max * 100).toFixed(1)}%"></i></div>${Math.ceil(r.t)}초 남음</div></div><span class="exn num">${Math.ceil(r.t)}</span></div>`;
-  } else {
-    const best = G.units.reduce((m, u, i) => (u ? Math.max(m, expRatio(i)) : m), 0);
-    const hint = best >= 1.3 ? '혼자서도 넉넉히 이길 동료가 있어요' : best >= 1 ? '혼자서 빠듯하게 이길 동료가 있어요' : `여러 명을 함께 보내 보세요. 최대 ${EXP_MAX}칸`;
-    const status = eready ? hint : `${Math.ceil(G.exp.cd)}초 뒤 다시 보낼 수 있어요`;
-    ex = `<div class="recipe exp"><img class="mi" alt="" src="${foePortraitURL(F.key, 52)}"><div><div class="nm">${destOf().label(F.n)} · ${esc(F.name)}<small>체력 ${fmt(F.hp)} · ${CAVE_TIME}초</small></div><p class="exl">${esc(destOf().why)}. 싸우는 동안 보낸 칸은 비어요</p><div class="pc exr">${caveRewardText(F.n)}</div><div class="pc exs">${status}</div></div><button class="btn-sm${eready ? ' is-go' : ''}" type="button" data-exp="1" ${eready ? '' : 'disabled'}>보내기</button></div>`;
+  const r = G.exp.run, F = caveFloor(), eready = expReady();
+  const best = r ? 0 : G.units.reduce((m, u, i) => (u ? Math.max(m, expRatio(i)) : m), 0);
+  const hint = best >= 1.3 ? '혼자서도 넉넉히 이길 동료가 있어요' : best >= 1 ? '혼자서 빠듯하게 이길 동료가 있어요' : `여러 명을 함께 보내 보세요. 최대 ${EXP_MAX}칸`;
+  const st = CHALS.map((C, i) => { const active = G.foes.some(f => f.chal === C.id && !f.dead); return { active, ready: !active && G.chalCd[i] <= 0, early: G.wave < C.rec }; });
+  /* what decides the layout: who is ready or out on the yard, the expedition state. seconds and bars are not in here */
+  const sig = st.map(o => (o.active ? 'a' : o.ready ? 'r' : 'c') + (o.early ? 'e' : '')).join('|') + '|' + G.exp.floor + '|' + (r ? 'run' + r.floor + r.units.length : 'cave' + F.n + eready + hint);
+  if (force || (sig !== cache.csig && !uiHeld())) {
+    cache.csig = sig;
+    let ex;
+    if (r) {
+      const lead = TYPES[r.units[0].t];
+      ex = `<div class="recipe exp is-run"><img class="mi" alt="" src="${portraitURL(lead.id, 52)}"><div><div class="nm">${destOf().label(r.floor)}에서 싸우는 중<small>${esc(lead.name)}${r.units.length > 1 ? ` 외 ${r.units.length - 1}명` : ''}</small></div><p class="exl">${esc(r.name)} 남은 체력 <span data-x="hp"></span>%</p><div class="pc exs"><div class="bar red" style="width:90px"><i data-x="hpb"></i></div><span data-x="t"></span>초 남음</div></div><span class="exn num" data-x="t2"></span></div>`;
+    } else {
+      ex = `<div class="recipe exp"><img class="mi" alt="" src="${foePortraitURL(F.key, 52)}"><div><div class="nm">${destOf().label(F.n)} · ${esc(F.name)}<small>체력 ${fmt(F.hp)} · ${CAVE_TIME}초</small></div><p class="exl">${esc(destOf().why)}. 싸우는 동안 보낸 칸은 비어요</p><div class="pc exr">${caveRewardText(F.n)}</div><div class="pc exs" data-x="es"></div></div><button class="btn-sm${eready ? ' is-go' : ''}" type="button" data-exp="1" ${eready ? '' : 'disabled'}>보내기</button></div>`;
+    }
+    const list = CHALS.map((C, i) => {
+      const o = st[i];
+      const rw = [`엽전 +${fmtC(C.coins)}`].concat(C.hon ? [`혼 +${C.hon}`] : [], C.silver ? [`은전 +${fmtC(C.silver)}`] : [], C.unit ? [`${TIERS[C.unit].name} 동료`] : []).join(' · ');
+      return `<div class="recipe${o.early ? ' is-early' : ''}"><img class="mi" alt="" src="${chalPortraitURL(C.id, 52)}"><div><div class="nm">${esc(C.name)}<small>${C.level} · 체력 ${fmt(C.hp * STAGES[G.stage].hp)} · ${C.time}초</small></div><p style="margin:2px 0 0;font-size:12px;line-height:1.4">${esc(C.desc)}</p><div class="pc" style="font-size:12px;color:var(--dan-gold);margin-top:3px">${rw}</div><div class="pc" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--hanji-dim)"><div class="bar" style="width:70px"><i data-cbar="${i}"></i></div><span data-cst="${i}"></span></div></div><button class="btn-sm${o.ready ? ' is-go' : ''}" type="button" data-call="${i}" ${o.ready ? '' : 'disabled'}>부르기</button></div>`;
+    }).join('');
+    el.clist.innerHTML = `<div class="csect">${destOf().place} 출정 <small>단계마다 세지고 보상도 커져요</small></div>${ex}<div class="csect">도전 귀신 <small>뒤로 갈수록 세고 보상도 커요</small></div>${list}`;
   }
-  const list = CHALS.map((C, i) => {
-    const active = G.foes.some(f => f.chal === C.id && !f.dead), cd = G.chalCd[i], ready = !active && cd <= 0;
-    const rw = [`엽전 +${fmtC(C.coins)}`].concat(C.hon ? [`혼 +${C.hon}`] : [], C.silver ? [`은전 +${fmtC(C.silver)}`] : [], C.unit ? [`${TIERS[C.unit].name} 동료`] : []).join(' · ');
-    const status = active ? '마당에 있어요' : cd > 0 ? `${Math.ceil(cd)}초 뒤 부를 수 있어요` : G.wave < C.rec ? `제 ${C.rec} 마당쯤부터 추천` : '지금 부를 수 있어요';
-    const pct = active ? 0 : Math.round((1 - cd / C.cd) * 100);
-    return `<div class="recipe${G.wave < C.rec ? ' is-early' : ''}"><img class="mi" alt="" src="${chalPortraitURL(C.id, 52)}"><div><div class="nm">${esc(C.name)}<small>${C.level} · 체력 ${fmt(C.hp * STAGES[G.stage].hp)} · ${C.time}초</small></div><p style="margin:2px 0 0;font-size:12px;line-height:1.4">${esc(C.desc)}</p><div class="pc" style="font-size:12px;color:var(--dan-gold);margin-top:3px">${rw}</div><div class="pc" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--hanji-dim)"><div class="bar" style="width:70px"><i style="width:${pct}%"></i></div>${status}</div></div><button class="btn-sm${ready ? ' is-go' : ''}" type="button" data-call="${i}" ${ready ? '' : 'disabled'}>부르기</button></div>`;
-  }).join('');
-  el.clist.innerHTML = `<div class="csect">${destOf().place} 출정 <small>단계마다 세지고 보상도 커져요</small></div>${ex}<div class="csect">도전 귀신 <small>뒤로 갈수록 세고 보상도 커요</small></div>${list}`;
+  /* the moving parts, changed in place so nothing under a finger is replaced */
+  const put = (n, t) => { if (n && n.textContent !== t) n.textContent = t; }, q = s => el.clist.querySelector(s);
+  if (r) {
+    const hp = Math.max(0, r.hp / r.max * 100);
+    put(q('[data-x="hp"]'), String(Math.ceil(hp))); put(q('[data-x="t"]'), String(Math.ceil(r.t))); put(q('[data-x="t2"]'), String(Math.ceil(r.t)));
+    const b = q('[data-x="hpb"]'); if (b) b.style.width = hp.toFixed(1) + '%';
+  } else put(q('[data-x="es"]'), eready ? hint : `${Math.ceil(G.exp.cd)}초 뒤 다시 보낼 수 있어요`);
+  CHALS.forEach((C, i) => {
+    const o = st[i], cd = G.chalCd[i];
+    put(q(`[data-cst="${i}"]`), o.active ? '마당에 있어요' : cd > 0 ? `${Math.ceil(cd)}초 뒤 부를 수 있어요` : o.early ? `제 ${C.rec} 마당쯤부터 추천` : '지금 부를 수 있어요');
+    const b = q(`[data-cbar="${i}"]`); if (b) b.style.width = (o.active ? 0 : Math.round((1 - cd / C.cd) * 100)) + '%';
+  });
 }
 el.clist.addEventListener('click', e => {
   const b = e.target.closest('[data-call]'); if (b && callChallenge(+b.dataset.call)) { closeChal(); return; }
@@ -248,7 +269,7 @@ function renderGut(force) {
   if (el.gsheet.hidden) return;
   const full26 = popFull(), room = emptyCells().length > 0 && !full26, ct = Math.ceil(G.charmT || 0), pity = G.pity || 0;
   const sig = G.hon + ':' + ct + ':' + room + ':' + pity + ':' + G.up[LUCK] + ':' + (G.rel ? G.rel.gut : 0);
-  if (!force && sig === cache.gsig) return;
+  if (!force && (sig === cache.gsig || uiHeld())) return;
   cache.gsig = sig;
   setText(el.gHon, 'gh', String(G.hon));
   const btn = (attr, cost, label, need) => { const ok = G.hon >= cost && need; return `<button class="btn-sm${ok ? ' is-go' : ''}" type="button" ${attr} ${ok ? '' : 'disabled'}><i class="hon-ico"></i>${cost} ${label}</button>`; };
@@ -1022,7 +1043,7 @@ const msheet = $('msheet'), mlist = $('mlist'), hsheet = $('hsheet'), hlist = $(
 function renderMissSheet(force) {
   if (msheet.hidden || !G.miss) return;
   const sig = MISSIONS.map(D => (G.miss.done[D.id] ? 'd' : missProg(D))).join(',') + (R.duo ? 'D' : '');
-  if (!force && sig === cache.msSig) return;
+  if (!force && (sig === cache.msSig || uiHeld())) return;
   cache.msSig = sig;
   const mb = G.mb || [0, 0, 0, 0, 0], buf = mb.map((v, i) => (v ? `${BUF_NAME[i]} +${Math.round(v * 100)}%` : '')).filter(Boolean);
   $('mSub').textContent = `${missDoneN()}/${missAllN()} 끝냄${buf.length ? ` · 받은 힘 ${buf.join(' · ')}` : ' · 끝내면 이번 판이 쉬워져요'}`;
