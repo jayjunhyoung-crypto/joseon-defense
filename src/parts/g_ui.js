@@ -512,7 +512,7 @@ function foeInfoBar(f) {
 }
 /* ---------- silver count-up and flying coins ---------- */
 let silverShown = null, silverRAF = 0;
-function silverHTML() { if (silverShown == null) silverShown = SAVE.silver; return `<span class="silver"><i class="silver-ico"></i><span class="num">${fmtC(silverShown)}</span> 은전</span>`; }
+function silverHTML() { if (silverShown == null) silverShown = SAVE.silver; return `<span class="silver"><i class="silver-ico"></i><span class="num">${fmtC(silverShown)}</span></span>`; }
 function setSilverText(v) { document.querySelectorAll('.silver .num').forEach(n => { n.textContent = fmtC(v); }); }
 function flyDom(target, kind, from, n = 9) {
   if (reduceMotion || !target) return;
@@ -550,8 +550,9 @@ function countUp(node, to, dur = 1000) {
 onFlyArrive = () => { const now = performance.now(); if (!cache.bumpT || now - cache.bumpT > 120) { cache.bumpT = now; bump(el.coins.parentElement); } };
 
 /* ---------- reward popup ---------- */
-function jadeHTML() { return `<span class="jade"><i class="jade-ico"></i><span class="num">${fmtC(SAVE.jade || 0)}</span> 옥</span>`; }
-function hyangHTML() { return `<span class="jade hyang" title="향 · 신화 레벨에 써요"><i class="hyang-ico"></i><span class="num">${fmtC(SAVE.hyang || 0)}</span> 향</span>`; }
+function jadeHTML() { return `<span class="jade" title="옥"><i class="jade-ico"></i><span class="num">${fmtC(SAVE.jade || 0)}</span></span>`; }
+function hyangHTML() { return `<span class="jade hyang" title="향 · 신화 레벨에 써요"><i class="hyang-ico"></i><span class="num">${fmtC(SAVE.hyang || 0)}</span></span>`; }
+const clockHTML = t => `<small class="clk" title="바뀌기까지">⏱ ${t}</small>`;
 function curHTML(withHyang) { return `<span class="curs">${silverHTML()}${jadeHTML()}${withHyang ? hyangHTML() : ''}</span>`; }
 function pcsHTML(pcs) { return Object.entries(pcs || {}).map(([id, n]) => `<span class="rw" style="border-left:3px solid ${TIERS[TYPES[TYPE_IX[id]].tier].color}"><img alt="" src="${portraitURL(id, 28)}">${esc(TYPES[TYPE_IX[id]].name)} 조각 ×${n}</span>`).join(''); }
 function relicChipsHTML(list) { return (list || []).map(g => g.id ? `<span class="rw relic-rw">${relicIcon(g.id, 26)}${esc(RELICS[RELIC_IX[g.id]].name)}${g.isNew ? ' · 새 유물!' : ' · 조각 +1'}</span>` : `<span class="rw jade-rw"><i class="jade-ico"></i>옥 +${g.jade}</span>`).join(''); }
@@ -721,7 +722,7 @@ function cxGauge(T) {
 }
 function cxTile(T, known, hidden, unmade) {
   const lv = lvOf(T.id), up = known && canLevel(T.id), col = T.tier >= 4 ? (T.role ? ROLES[T.role].color : TIERS[4].color) : TIERS[T.tier].color;
-  return `<button class="cxt${known ? '' : ' is-locked'}${unmade ? ' is-unmade' : ''}${up ? ' can-lv' : ''}" type="button" data-cx="${T.id}" style="--c:${col}"><img alt="" src="${portraitURL(T.id, 64, !known)}"><span class="cxn">${known ? esc(T.name) : hidden ? '숨은 신화' : '???'}</span>${known ? `<span class="cxl num">Lv${lv}</span>${cxGauge(T)}` : ''}${up ? '<i class="cxup" aria-label="올릴 수 있어요"></i>' : ''}</button>`;
+  return `<button class="cxt${known ? '' : ' is-locked'}${unmade ? ' is-unmade' : ''}${up ? ' can-lv' : ''}" type="button" data-cx="${T.id}" style="--c:${col}"><span class="cxf"><img alt="" src="${portraitURL(T.id, 64, !known)}">${known ? `<span class="cxl num">Lv.${lv}</span>${cxGauge(T)}` : ''}</span><span class="cxn">${known ? esc(T.name) : hidden ? '숨은 신화' : '???'}</span>${up ? '<i class="cxup" aria-label="올릴 수 있어요"></i>' : ''}</button>`;
 }
 function codexHTML(interactive) {
   const onlyLv = interactive && codexFilter === 'lv', out = [];
@@ -745,15 +746,24 @@ function doLevelUp(id) {
 }
 /* the full card behind a tile, for companions and 도깨비 alike */
 const cxOv = $('cxOv'), cxCard = $('cxCard');
-function openCx(kind, id) { cxOv.dataset.k = kind; cxOv.dataset.id = id; renderCx(); cxOv.hidden = false; sfx('click'); }
+/* the popup can step to the card beside it, in the order the grid shows them */
+let cxList = [];
+function openCx(kind, id) {
+  const box = kind === 'relic' ? '#body-relic' : R.lobby ? '#body-codex' : '#codexBody', key = kind === 'relic' ? 'rl' : kind === 'foe' ? 'cf' : 'cx';
+  cxList = [...document.querySelectorAll(`${box} [data-${key}]`)].map(n => n.dataset[key]);
+  cxOv.dataset.k = kind; cxOv.dataset.id = id; renderCx(); cxOv.hidden = false; sfx('click');
+}
 function renderCx() {
   const k = cxOv.dataset.k, id = cxOv.dataset.id;
   const T = k === 'foe' || k === 'relic' ? null : TYPES[TYPE_IX[id]];
   const more = T && T.tier >= 4 && !isHiddenMyth(MYTH_BY[id]) ? `<button class="btn-sm" type="button" data-myth="${id}">조합 자세히</button>` : '';
-  cxCard.innerHTML = `<div class="cxbody">${k === 'relic' ? relicPopHTML(id) : k === 'foe' ? foeCardHTML(id) : cxCardHTML(id, !!R.lobby)}</div><div class="cxfoot">${more}<button class="btn-sm" type="button" id="cxClose">닫기</button></div>`;
+  const nav = cxList.length > 1 ? '<button class="cxnav prev" type="button" id="cxPrev" aria-label="앞 카드">‹</button><button class="cxnav next" type="button" id="cxNext" aria-label="다음 카드">›</button>' : '';
+  cxCard.innerHTML = `<button class="cxx" type="button" id="cxClose" aria-label="닫기">✕</button>${nav}<div class="cxbody">${k === 'relic' ? relicPopHTML(id) : k === 'foe' ? foeCardHTML(id) : cxPopHTML(id)}</div>${more ? `<div class="cxfoot">${more}</div>` : ''}`;
 }
 cxOv.addEventListener('click', e => {
   if (e.target === cxOv || e.target.closest('#cxClose')) { cxOv.hidden = true; return; }
+  const nv = e.target.closest('#cxPrev, #cxNext');
+  if (nv) { const i = cxList.indexOf(cxOv.dataset.id), d = nv.id === 'cxNext' ? 1 : -1; cxOv.dataset.id = cxList[(i + d + cxList.length) % cxList.length]; renderCx(); sfx('click'); return; }
   const m = e.target.closest('[data-myth]'); if (m) { cxOv.hidden = true; openMythCard(m.dataset.myth); return; }
   const l = e.target.closest('[data-lv]'); if (l) { doLevelUp(l.dataset.lv); renderCx(); }
   const ru = e.target.closest('[data-rup]');
@@ -845,15 +855,48 @@ function relicCardHTML(r) {
   return `<div class="relic${lv ? '' : ' is-none'}${r.core ? ' is-core' : ''}" style="--rg:${Gr.color}"><div class="ri">${relicIcon(r.id, 46, !lv)}${lv ? `<span class="rlv">Lv ${lv}</span>` : ''}</div><div class="rt"><b>${esc(r.name)}</b><small>${r.core ? '<span class="rgr core">핵심</span> · ' : ''}<span class="rgr">${Gr.name}</span> · ${esc(r.era)}</small><p>${lv ? esc(relicText(r, lv)) : r.core ? `아직 못 찾았어요 · ${esc(r.desc)}. 국보가 나오면 이것부터 나와요` : '아직 못 찾았어요'}</p>${lv ? (n ? `<p class="rn">다음 · ${esc(relicText(r, lv + 1))}</p>${up}` : '<p class="rn">최고 레벨</p>') : ''}</div></div>`;
 }
 /* 유물 tab: icons only. tap one for what it does and to level it */
+function relicGauge(id) {
+  const n = relicNeed(id);
+  if (!n) return '<span class="cxg is-max"><i style="width:100%"></i><b>최고</b></span>';
+  const have = relicCopies(id);
+  return `<span class="cxg${canRelicUp(id) ? ' is-ok' : ''}"><i style="width:${Math.min(100, have / n.pcs * 100).toFixed(0)}%"></i><b class="num">${have}/${n.pcs}</b></span>`;
+}
 function relicTile(r) {
   const lv = relicLv(r.id), Gr = RELIC_GRADE[r.g || 0], ok = lv && canRelicUp(r.id);
-  return `<button class="cxt rlt${lv ? '' : ' is-locked'}${r.core ? ' is-core' : ''}" type="button" data-rl="${r.id}" style="--c:${Gr.color}">${relicIcon(r.id, 50, !lv)}<span class="cxn">${esc(r.name)}</span>${lv ? `<span class="cxl num">${lv}</span>` : ''}${ok ? '<i class="cxup" aria-label="올릴 수 있어요"></i>' : ''}</button>`;
+  return `<button class="cxt rlt${lv ? '' : ' is-locked'}${r.core ? ' is-core' : ''}" type="button" data-rl="${r.id}" style="--c:${Gr.color}"><span class="cxf">${relicIcon(r.id, 64, !lv)}${lv ? `<span class="cxl num">Lv.${lv}</span>${relicGauge(r.id)}` : ''}</span><span class="cxn">${esc(r.name)}</span>${ok ? '<i class="cxup" aria-label="올릴 수 있어요"></i>' : ''}</button>`;
+}
+/* the effect with the next level's step in green right after the number, like 5.5(+0.5) */
+function relicEffHTML(r, lv, withNext) {
+  const cur = relicText(r, lv);
+  if (!withNext) return esc(cur);
+  const nxt = relicText(r, lv + 1), re = /[\d,]+(\.\d+)?%?/g, a = [...cur.matchAll(re)], b = [...nxt.matchAll(re)];
+  for (let i = 0; i < a.length && i < b.length; i++) if (a[i][0] !== b[i][0]) {
+    const num = x => parseFloat(x.replace(/[,%]/g, '')), dec = (a[i][0].replace('%', '').split('.')[1] || '').length;
+    const d = (num(b[i][0]) - num(a[i][0])).toFixed(dec) + (a[i][0].endsWith('%') ? '%' : '');
+    const at = a[i].index + a[i][0].length;
+    return `${esc(cur.slice(0, a[i].index))}<b>${a[i][0]}</b><span class="lup">(+${d})</span>${esc(cur.slice(at))}`;
+  }
+  return esc(cur);
 }
 function relicPopHTML(id) {
-  const r = RELICS[RELIC_IX[id]], lv = relicLv(id), sp = relicCopies(id), n = relicNeed(id), Gr = RELIC_GRADE[r.g || 0], ok = canRelicUp(id);
-  const now = lv ? `<p class="rnow">${esc(relicText(r, lv))}</p>` : `<p class="rnow is-none">아직 못 찾았어요. 유물 상자에서 나와요${r.core ? '. 국보가 나오면 이것부터 나와요' : ''}</p><p class="rn">찾으면 · ${esc(relicText(r, 1))}</p>`;
-  const next = lv ? (n ? `<p class="rn">다음 Lv ${lv + 1} · ${esc(relicText(r, lv + 1))}</p><div class="rpc"><span class="num">조각 ${sp}/${n.pcs}</span><div class="bar"><i style="width:${Math.min(100, sp / n.pcs * 100)}%"></i></div></div><button class="btn-sm rup${ok ? ' is-go' : ''}" type="button" data-rup="${id}" ${ok ? '' : 'disabled'}>Lv ${lv + 1}로 올리기 <i class="silver-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${fmtC(n.silver)}</button>` : '<p class="rn">최고 레벨이에요</p>') : '';
-  return `<div class="rpop" style="--rg:${Gr.color}"><div class="rbig">${relicIcon(id, 88, !lv)}${lv ? `<span class="rlv">Lv ${lv}</span>` : ''}</div><b class="rnm">${esc(r.name)}</b><small class="rmeta">${r.core ? '<span class="rgr core">핵심</span> · ' : ''}<span class="rgr">${Gr.name}</span> · ${esc(r.era)}</small>${now}${next}</div>`;
+  const r = RELICS[RELIC_IX[id]], lv = relicLv(id), n = relicNeed(id), Gr = RELIC_GRADE[r.g || 0], ok = canRelicUp(id);
+  const btn = !lv ? '<p class="lfl">유물 상자에서 나와요</p>' : n ? `<button class="lbtn${ok ? ' is-go' : ''}" type="button" data-rup="${id}" ${ok ? '' : 'disabled'}>올리기 <i class="silver-ico"></i> ${fmtC(n.silver)}</button>` : '<p class="lfl">최고 레벨이에요</p>';
+  return `<div class="lpop" style="--c:${r.core ? '#ffcf4a' : Gr.color}"><div class="lbig">${relicIcon(id, 92, !lv)}</div><b class="lnm">${esc(r.name)}</b>${lv ? `<span class="llv num">Lv.${lv}</span>${relicGauge(id).replace('cxg', 'cxg lg')}` : ''}<p class="lfl">${r.core ? '핵심 · ' : ''}${Gr.name} · ${esc(r.era)}</p><div class="leff">${relicEffHTML(r, lv || 1, !!(lv && n))}</div>${btn}</div>`;
+}
+/* a companion's card in the same shape: big picture, level, cards toward the next, what it does, one button */
+function cxPopHTML(id) {
+  const T = TYPES[TYPE_IX[id]], myth = T.tier >= 4, M = myth ? MYTH_BY[id] : null;
+  const known = myth ? (SAVE.made[M.id] || 0) > 0 || (!M.secret && mythOpenSelf(M.id)) : seenNow(id);
+  if (myth && !known) return cxCardHTML(id, !!R.lobby);
+  const col = myth ? (T.role ? ROLES[T.role].color : TIERS[4].color) : TIERS[T.tier].color;
+  const big = `<div class="lbig"><img alt="" src="${portraitURL(id, 96, !known)}"></div>`;
+  if (!known) return `<div class="lpop" style="--c:${col}">${big}<b class="lnm">???</b><p class="lfl">${TIERS[T.tier].name}</p><div class="leff">판에서 소환되거나 복주머니에서 조각이 나오면 만나요</div></div>`;
+  const lv = lvOf(id), n = needFor(id), ok = canLevel(id);
+  const wu = n && !myth && pcsOf(id) < n.pcs && ok ? Math.min(wildUse(id), SAVE.wild || 0) : 0;
+  const uses = myth ? M.parts.map(p => p === '*3' ? null : p).filter(Boolean) : (PARTS_OF[id] || []).filter(x => !isHiddenMyth(MYTH_BY[x]));
+  const row = uses.length ? `<div class="lmy" title="${myth ? '재료' : '재료로 쓰이는 신화'}">${myth ? '<small>재료</small>' : '<small>신화 재료</small>'}${uses.map(x => `<img alt="" src="${portraitURL(x, 30)}">`).join('')}</div>` : '';
+  const btn = !R.lobby ? '' : n ? `<button class="lbtn${ok ? ' is-go' : ''}" type="button" data-lv="${id}" ${ok ? '' : 'disabled'}>레벨업 <i class="silver-ico"></i> ${fmtC(n.silver)}${wu ? ` <small>만능 ${wu}</small>` : ''}</button>` : '<p class="lfl">최고 레벨이에요</p>';
+  return `<div class="lpop" style="--c:${col}">${big}<b class="lnm">${esc(T.name)}</b><span class="llv num">Lv.${lv}</span>${cxGauge(T).replace('cxg', 'cxg lg')}<p class="lfl">${myth ? '신화' : TIERS[T.tier].name} · ${esc(T.origin)}</p><div class="leff"><b>${esc(T.skill)}</b> ${esc(T.desc)}</div>${perksHTML(T)}${row}${btn}</div>`;
 }
 function relicSummary() {
   const b = relicBonuses(), parts = [];
@@ -889,7 +932,7 @@ function renderTab() {
       ${guideHTML()}
       <div class="stages">${stageCardsHTML()}</div>
       ${roadReady(SAVE.stageSel || 0) ? roadHTML(SAVE.stageSel || 0) : `<details class="mythrow"><summary>${esc(S.name)} 자세히</summary><p class="meta">${esc(S.rule)} · 보스 ${esc(bosses)}${S.reward > 1 ? ` · 은전 보상 ×${S.reward}` : ''} · 권장 Lv ${STAGE_REC[SAVE.stageSel || 0]}+ · 출정 ${esc(destOf(SAVE.stageSel || 0).place)}</p>${roadHTML(SAVE.stageSel || 0)}</details>`}
-      <details class="mythrow"><summary>신화 ${MYTHS.filter(M => mythOpenSelf(M.id)).length}/${MYTHS.length} 열림 · <span class="scr-n">신화 두루마리 ${SAVE.scroll || 0}</span> · <span class="hy-n"><i class="hyang-ico"></i>향 ${fmtC(SAVE.hyang || 0)}</span></summary>${MYTHS.map(M => { const id = M.id; if (isHiddenMyth(M)) return `<span class="ing"><img alt="" src="${portraitURL(id, 22, true)}">숨은 신화</span>`; const open = mythOpenSelf(id), afford = !open && (SAVE.scroll || 0) >= scrollCost(M); return `<button class="ing mchip${open ? '' : ' is-lock'}${afford ? ' can' : ''}" type="button" data-myth="${id}"><img alt="" src="${portraitURL(id, 22, !SAVE.made[id])}">${SAVE.made[id] ? esc(TYPES[TYPE_IX[id]].name) : '???'}${open ? '' : '<i class="lk" aria-label="잠김">🔒</i>'}</button>`; }).join('')}<small>동료 19명은 모든 고을에서 똑같아요 · 🔒 누르면 두루마리로 열 수 있어요</small></details>
+      <details class="mythrow"><summary>신화 ${MYTHS.filter(M => mythOpenSelf(M.id)).length}/${MYTHS.length} · <span class="scr-n" title="신화 두루마리">📜 ${SAVE.scroll || 0}</span> · <span class="hy-n" title="향"><i class="hyang-ico"></i>${fmtC(SAVE.hyang || 0)}</span></summary>${MYTHS.map(M => { const id = M.id; if (isHiddenMyth(M)) return `<span class="ing"><img alt="" src="${portraitURL(id, 22, true)}">숨은 신화</span>`; const open = mythOpenSelf(id), afford = !open && (SAVE.scroll || 0) >= scrollCost(M); return `<button class="ing mchip${open ? '' : ' is-lock'}${afford ? ' can' : ''}" type="button" data-myth="${id}"><img alt="" src="${portraitURL(id, 22, !SAVE.made[id])}">${SAVE.made[id] ? esc(TYPES[TYPE_IX[id]].name) : '???'}${open ? '' : '<i class="lk" aria-label="잠김">🔒</i>'}</button>`; }).join('')}<small>동료 19명은 모든 고을에서 똑같아요 · 🔒 누르면 두루마리로 열 수 있어요</small></details>
       ${attReady() ? attHTML() : ''}
       <p class="meta" id="syncLine">${syncText()}</p>`;
     $('startBtn').addEventListener('click', () => aiBegin());
@@ -899,35 +942,34 @@ function renderTab() {
     if (run) $('resumeBtn').addEventListener('click', resumeRun);
   } else if (curTab === 'shop') {
     const M = ensureMarket();
-    b.innerHTML = `<div class="qhead"><h3 class="sect" style="--g:var(--dan-gold)"><i></i>장터</h3>${curHTML()}</div>
-      <div class="pouches">${Object.entries(POUCHES).map(([k, P]) => { const ok = canBuyPouch(k); return `<div class="pouchcard ${k}"><div class="pm">${pouchSVG(k)}</div><div class="pt"><b>${P.name}</b><small>조각 ${P.min}~${P.max}장${P.guarantee ? ` · ${TIERS[P.guarantee].name} 이상 하나` : ''}</small></div><button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-pouch="${k}" ${ok ? '' : 'disabled'}>${P.jade ? `<i class="jade-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${P.jade}` : `<i class="silver-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${fmtC(P.cost)}`}</button></div>`; }).join('')}</div>
-      <p class="meta">주머니마다 몇 장이 나올지 몰라요. 가끔 대박이 터지면 두 배로 나와요</p>
-      <h3 class="sect" style="--g:#3a8a4a"><i></i>오늘의 장터 <small>${untilMidnight()} 뒤 물건이 바뀌어요</small></h3>
-      ${M.offers.map((O, i) => { const T = TYPES[TYPE_IX[O.id]], n = needFor(O.id); return `<div class="offer${O.bought ? ' is-done' : ''}"><img alt="" src="${portraitURL(O.id, 48)}"><div><div class="nm">${esc(T.name)} 조각 ×${O.n}<small style="color:${TIERS[T.tier].color}">${TIERS[T.tier].name}</small></div><div class="qr">가진 조각 ${pcsOf(O.id)}${n ? ` · 다음 레벨에 ${n.pcs}개` : ' · 최고 레벨'}</div></div>${O.bought ? '<span class="meta">샀어요</span>' : `<button class="btn-sm${SAVE.silver >= O.price ? ' is-go' : ''}" type="button" data-buy="${i}" ${SAVE.silver >= O.price ? '' : 'disabled'}><i class="silver-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${fmtC(O.price)}</button>`}</div>`; }).join('')}
-      <h3 class="sect" style="--g:#3fae6a"><i></i>옥 상점 <small>만능 조각 ${fmtC(SAVE.wild || 0)}개 가짐</small></h3>
-      ${Object.entries(JADE_SHOP).map(([k, J]) => { const ok = (SAVE.jade || 0) >= J.jade; return `<div class="offer"><div class="jicon">${k === 'reroll' ? '↻' : k === 'scroll' ? '📜' : '✦'}</div><div><div class="nm">${J.name}${k === 'scroll' ? ` <small class="num">가진 것 ${SAVE.scroll || 0}</small>` : ''}</div><div class="qr">${k === 'reroll' ? '오늘의 장터 물건 세 개를 새로 들여요' : k === 'scroll' ? '잠긴 신화를 여는 데 써요. 신화 하나, 신수 둘, 전래동화 셋이 들어요' : '일반부터 전설까지 아무 동료 조각 하나로 쓸 수 있어요. 레벨 올릴 때 모자란 만큼 알아서 채워요'}</div></div><button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-jade="${k}" ${ok ? '' : 'disabled'}><i class="jade-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${J.jade}</button></div>`; }).join('')}
-      <div class="qrow"><div><div class="qt">동료 레벨 올리기</div><div class="qr">동료는 조각과 은전으로 12레벨까지, 신화는 향과 은전으로 15레벨까지 올려요. 3·6·9·12레벨마다 능력이 열려요. 지금 ${nl}명 올릴 수 있어요</div></div><button class="btn-sm${nl ? ' is-go' : ''}" type="button" data-goto="lv">도감으로</button></div>`;
+    b.innerHTML = `<div class="qhead qend">${curHTML()}</div>
+      <div class="pouches">${Object.entries(POUCHES).map(([k, P]) => { const ok = canBuyPouch(k); return `<div class="pouchcard ${k}"><div class="pm">${pouchSVG(k)}</div><div class="pt"><b>${P.name}</b></div><button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-pouch="${k}" ${ok ? '' : 'disabled'}>${P.jade ? `<i class="jade-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${P.jade}` : `<i class="silver-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${fmtC(P.cost)}`}</button></div>`; }).join('')}</div>
+      <h3 class="sect" style="--g:#3a8a4a"><i></i>오늘의 장터 ${clockHTML(untilMidnight())}</h3>
+      ${M.offers.map((O, i) => { const T = TYPES[TYPE_IX[O.id]], n = needFor(O.id); return `<div class="offer${O.bought ? ' is-done' : ''}"><img alt="" src="${portraitURL(O.id, 48)}"><div><div class="nm">${esc(T.name)} 조각 ×${O.n}<small style="color:${TIERS[T.tier].color}">${TIERS[T.tier].name}</small></div><div class="qr num">${n ? `${pcsOf(O.id)}/${n.pcs}` : '최고'}</div></div>${O.bought ? '<span class="meta">샀어요</span>' : `<button class="btn-sm${SAVE.silver >= O.price ? ' is-go' : ''}" type="button" data-buy="${i}" ${SAVE.silver >= O.price ? '' : 'disabled'}><i class="silver-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${fmtC(O.price)}</button>`}</div>`; }).join('')}
+      <h3 class="sect" style="--g:#3fae6a"><i></i>옥 상점</h3>
+      ${Object.entries(JADE_SHOP).map(([k, J]) => { const ok = (SAVE.jade || 0) >= J.jade; return `<div class="offer"><div class="jicon">${k === 'reroll' ? '↻' : k === 'scroll' ? '📜' : '✦'}</div><div><div class="nm">${J.name}${k === 'scroll' ? ` <small class="num">가진 것 ${SAVE.scroll || 0}</small>` : ''}</div><div class="qr num">${k.startsWith('wild') ? `가진 것 ${fmtC(SAVE.wild || 0)}` : ''}</div></div><button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-jade="${k}" ${ok ? '' : 'disabled'}><i class="jade-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${J.jade}</button></div>`; }).join('')}
+      <div class="qrow"><div><div class="qt">레벨업 할 수 있는 동료 ${nl}</div></div><button class="btn-sm${nl ? ' is-go' : ''}" type="button" data-goto="lv">도감으로</button></div>`;
   } else if (curTab === 'relic') {
     const rs = RELICS.slice().sort((a, b) => (b.core ? 1 : 0) - (a.core ? 1 : 0) || (b.g || 0) - (a.g || 0));
-    b.innerHTML = `<div class="qhead"><h3 class="sect" style="--g:#e8b84a"><i></i>유물 <span class="num">${relicCount()}/${RELICS.length}</span></h3>${curHTML()}</div>
-      <div class="boxes">${Object.entries(RELIC_BOX).map(([k, B]) => { const ok = (SAVE.jade || 0) >= B.jade; return `<div class="pouchcard relicbox"><div class="pm">${pouchSVG('relic')}</div><div class="pt"><b>${B.name}</b><small>유물 ${B.n}개</small></div><button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-box="${k}" ${ok ? '' : 'disabled'}><i class="jade-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${B.jade}</button></div>`; }).join('')}</div>
+    b.innerHTML = `<div class="qhead"><h3 class="sect" style="--g:#e8b84a"><i></i><span class="num">${relicCount()}/${RELICS.length}</span></h3>${curHTML()}</div>
+      <div class="boxes">${Object.entries(RELIC_BOX).map(([k, B]) => { const ok = (SAVE.jade || 0) >= B.jade; return `<div class="pouchcard relicbox" title="${B.name}"><div class="pm">${pouchSVG('relic')}<b class="pmn num">×${B.n}</b></div><button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-box="${k}" aria-label="${B.name}" ${ok ? '' : 'disabled'}><i class="jade-ico" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${B.jade}</button></div>`; }).join('')}</div>
       <details class="cxhelp"><summary>지금 받는 효과</summary><p class="meta" style="color:var(--dan-gold)">${esc(relicSummary())}</p><p class="meta">상자를 열면 등급부터 정해져요. 보통 62% · 귀함 30% · 국보 8%, 열 번 안에 국보 하나는 꼭 나와요${SAVE.rpity ? ` (국보까지 최대 ${RELIC_PITY - SAVE.rpity}번)` : ''}. 처음 찾으면 Lv 1이고, 또 나오면 조각이 돼요. 유물을 누르면 자세히 나오고 거기서 올려요</p></details>
       <div class="cxgrid">${rs.map(relicTile).join('')}</div>`;
   } else if (curTab === 'codex') {
     const cc = codexCount(), fc = foeCount();
-    b.innerHTML = `<div class="sumcard"><div class="qhead"><h3 class="sect" style="--g:var(--dan-gold)"><i></i>도감 <span class="num">${cc}/${LIVE.length}</span> <small>도깨비 ${fc}/${FOE_KEYS.length}</small></h3>${curHTML(true)}</div><div class="bar"><i style="width:${Math.round((cc + fc) / (LIVE.length + FOE_KEYS.length) * 100)}%"></i></div>
+    b.innerHTML = `<div class="sumcard"><div class="qhead"><h3 class="sect" style="--g:var(--dan-gold)"><i></i><span class="num">${cc}/${LIVE.length}</span></h3>${curHTML(true)}</div><div class="bar"><i style="width:${Math.round((cc + fc) / (LIVE.length + FOE_KEYS.length) * 100)}%"></i></div>
       <details class="cxhelp"><summary>도감은 어떻게 채워요?</summary><p class="meta">판에서 처음 만난 동료와 도깨비가 도감에 올라가요. 새 동료는 은전 100, 새 도깨비는 은전 50을 줘요. 판이 끝나면 만난 동료의 조각과 향을 받아요. 동료는 레벨마다 공격력 15%, 3·6·9·12레벨에 새 능력이 생기고, 신화는 레벨마다 12%, 5레벨 각성, 10레벨 신물이에요. 그림을 누르면 자세히 나오고, 거기서 레벨을 올려요</p></details>
       <div class="chips"><button class="chipbtn" type="button" data-filter="all" aria-pressed="${codexFilter === 'all'}">동료</button><button class="chipbtn" type="button" data-filter="lv" aria-pressed="${codexFilter === 'lv'}">레벨업 ${nl}</button><button class="chipbtn" type="button" data-filter="foe" aria-pressed="${codexFilter === 'foe'}">도깨비</button><button class="chipbtn" type="button" data-filter="story" aria-pressed="${codexFilter === 'story'}">이야기 ${storyN()}/${storyKeys().length}</button>${Object.keys(SAVE.combos || {}).length ? `<button class="chipbtn" type="button" data-filter="combo" aria-pressed="${codexFilter === 'combo'}">합동기 ${Object.keys(SAVE.combos).length}/${COMBOS.length}</button>` : ''}</div></div>
       ${codexFilter === 'story' ? storyHTML() : codexFilter === 'combo' ? comboHTML() : codexFilter === 'foe' ? foeHTML() : (codexHTML(true).replace(/^\s*$/, '') || '<p class="meta">지금 올릴 수 있는 동료가 없어요. 판을 더 돌거나 장터에서 조각을 모아 보세요</p>')}`;
   } else if (curTab === 'quest') {
     const all = SAVE.quests.list.every(q => q.claimed), got = SAVE.qbonus === SAVE.quests.day;
-    b.innerHTML = `<div class="qhead"><h3 class="sect" style="--g:var(--dan-gold)"><i></i>오늘의 퀘스트</h3>${curHTML()}</div><p class="meta">${untilMidnight()} 뒤 새 퀘스트로 바뀌어요. 진행은 판이 끝날 때 쌓여요</p>${questRows(SAVE.quests.list, questDef, 'd')}
-      <div class="qrow bonus${got ? ' is-done' : ''}"><div><div class="qt">오늘 퀘스트 셋 모두 받기</div><div class="qr"><i class="jade-ico" style="width:11px;height:11px"></i>옥 10</div></div>${got ? '<span class="meta">받음</span>' : `<button class="btn-sm${all ? ' is-go' : ''}" type="button" data-bonus="1" ${all ? '' : 'disabled'}>받기</button>`}</div>
-      <h3 class="sect" style="--g:#4f8ad8"><i></i>이번 주 퀘스트 <small>${untilWeek()} 뒤 바뀌어요</small></h3>${questRows(SAVE.weekly.list, weekDef, 'w')}`;
+    b.innerHTML = `<div class="qhead"><h3 class="sect" style="--g:var(--dan-gold)"><i></i>오늘 ${clockHTML(untilMidnight())}</h3>${curHTML()}</div>${questRows(SAVE.quests.list, questDef, 'd')}
+      <div class="qrow bonus${got ? ' is-done' : ''}"><div><div class="qt">셋 다 받기</div><div class="qr"><i class="jade-ico" style="width:11px;height:11px"></i>옥 10</div></div>${got ? '<span class="meta">받음</span>' : `<button class="btn-sm${all ? ' is-go' : ''}" type="button" data-bonus="1" ${all ? '' : 'disabled'}>받기</button>`}</div>
+      <h3 class="sect" style="--g:#4f8ad8"><i></i>이번 주 ${clockHTML(untilWeek())}</h3>${questRows(SAVE.weekly.list, weekDef, 'w')}`;
   } else {
     const rows = ACHS.map(A => { const ok = A.test(SAVE), got = !!SAVE.ach[A.id], pr = A.prog ? A.prog(SAVE) : null; return { A, ok, got, pr, order: got ? 2 : ok ? 0 : 1, frac: pr ? pr[0] / pr[1] : 0 }; }).sort((a, b) => a.order - b.order || b.frac - a.frac);
     const done = rows.filter(r => r.got).length;
-    b.innerHTML = `<div class="qhead"><h3 class="sect" style="--g:var(--dan-gold)"><i></i>업적 <span class="num">${done}/${ACHS.length}</span></h3>${curHTML()}</div>` + rows.map(({ A, ok, got, pr }) => `<div class="achrow${got ? ' is-claimed' : ''}"><div><div class="at">${esc(A.text)}</div><div class="ar"><i class="silver-ico" style="width:11px;height:11px"></i>${fmtC(A.silver)}${A.jade ? ` · <i class="jade-ico" style="width:11px;height:11px"></i>${A.jade}` : ''}${pr && !got ? ` · <span class="num">${fmtC(pr[0])}/${fmtC(pr[1])}</span>` : ''}</div>${pr && !got && !ok ? `<div class="bar"><i style="width:${Math.min(100, pr[0] / pr[1] * 100)}%"></i></div>` : ''}</div>${got ? '<span class="meta">받음</span>' : `<button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-a="${A.id}" ${ok ? '' : 'disabled'}>받기</button>`}</div>`).join('');
+    b.innerHTML = `<div class="qhead"><h3 class="sect" style="--g:var(--dan-gold)"><i></i><span class="num">${done}/${ACHS.length}</span></h3>${curHTML()}</div>` + rows.map(({ A, ok, got, pr }) => `<div class="achrow${got ? ' is-claimed' : ''}"><div><div class="at">${esc(A.text)}</div><div class="ar"><i class="silver-ico" style="width:11px;height:11px"></i>${fmtC(A.silver)}${A.jade ? ` · <i class="jade-ico" style="width:11px;height:11px"></i>${A.jade}` : ''}${pr && !got ? ` · <span class="num">${fmtC(pr[0])}/${fmtC(pr[1])}</span>` : ''}</div>${pr && !got && !ok ? `<div class="bar"><i style="width:${Math.min(100, pr[0] / pr[1] * 100)}%"></i></div>` : ''}</div>${got ? '<span class="meta">받음</span>' : `<button class="btn-sm${ok ? ' is-go' : ''}" type="button" data-a="${A.id}" ${ok ? '' : 'disabled'}>받기</button>`}</div>`).join('');
   }
 }
 function syncText() {

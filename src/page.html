@@ -170,10 +170,15 @@ button:disabled{cursor:default}
 .title .red{color:var(--dan-red)}
 .sub{margin:8px 0 0;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .sheet{width:100%;max-width:520px;height:min(52vh,470px);box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line);flex:none}
-.tab{padding:11px 2px 10px;font-size:14px;color:var(--hanji-dim);position:relative;white-space:nowrap}
-.tab[aria-selected="true"]{color:var(--hanji);box-shadow:inset 0 -3px 0 var(--dan-gold)}
-.tab .badge{position:absolute;top:3px;right:1px;display:grid;min-width:16px;height:16px;font-size:10px;box-shadow:none;padding-inline:4px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:none;order:9;border-top:1px solid var(--line);background:rgba(0,0,0,.18);padding:3px 4px 2px}
+/* tabs are pictures, like the original's bottom bar. only the open one says its name */
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 2px 3px;border-radius:12px;color:var(--hanji);white-space:nowrap}
+.tab .ti{width:30px;height:30px;flex:none;transition:transform .16s ease;filter:saturate(.7) brightness(.85)}
+.tab .tl{display:none;font-size:11px;line-height:1}
+.tab[aria-selected="true"]{background:rgba(255,255,255,.08);box-shadow:inset 0 2px 0 var(--dan-gold)}
+.tab[aria-selected="true"] .ti{transform:translateY(-2px) scale(1.12);filter:none}
+.tab[aria-selected="true"] .tl{display:block}
+.tab .badge{position:absolute;top:2px;right:calc(50% - 25px);display:grid;min-width:16px;height:16px;font-size:10px;box-shadow:none;padding-inline:4px}
 .tabbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 18px;display:flex;flex-direction:column;gap:12px;min-height:0}
 .tabbody[hidden]{display:none}
 .homegrid{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
@@ -182,6 +187,8 @@ button:disabled{cursor:default}
 .sect i{width:10px;height:10px;border-radius:50%;background:var(--g)}
 .sect small{font-size:12px;font-weight:400}
 .qhead{display:flex;align-items:center;gap:10px}
+.qhead.qend{justify-content:flex-end}
+.clk{font-size:11px;color:var(--hanji-dim);background:rgba(255,255,255,.06);border-radius:8px;padding:2px 7px;margin-left:4px;font-variant-numeric:tabular-nums}
 .qhead .sect{margin:0;flex:1;white-space:nowrap}
 .qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--panel-2);border-radius:12px;padding:10px 12px}
 .qrow .qt{font-size:14px}
@@ -375,22 +382,25 @@ body.in-lobby .hud,body.in-lobby .deck{opacity:0;visibility:hidden;pointer-event
 /* ---------- a quiet default screen: the round, the crowd and a few icons on top; purses, small tools and five buttons below ---------- */
 .hud-hidden{display:none}
 /* 도감 as a picture grid: grade colour on the frame, a dot when it can level up */
-.cxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:6px 0 12px}
-.cxt{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 7px;border-radius:12px;background:var(--panel-2);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent);color:var(--hanji);min-width:0}
-.cxt img{width:52px;height:52px;border-radius:10px;background:rgba(0,0,0,.18)}
-.cxt .cxn{font-size:12px;line-height:1.2;max-width:100%;padding:0 3px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cxt.is-locked{box-shadow:inset 0 0 0 1px var(--line);opacity:.6}
-.cxt .cxl{position:absolute;top:3px;left:4px;font-size:9.5px;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.55);color:#ffe6a0}
-.cxt.rlt .cxl{font-size:10px}
+.cxgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin:6px 0 14px}
+.cxt{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;background:none;color:var(--hanji);min-width:0}
+.cxt .cxf{position:relative;display:block;width:100%;aspect-ratio:.84;border-radius:18px 18px 12px 12px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 30%,color-mix(in srgb,var(--c) 34%,#2c2636),color-mix(in srgb,var(--c) 10%,#1b1724));
+  box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--c) 80%,transparent),0 2px 0 rgba(0,0,0,.35)}
+.cxt .cxf img,.cxt .cxf svg{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:80%;height:auto;aspect-ratio:1;border-radius:0;background:none}
+.cxt .cxn{font-size:12px;line-height:1.15;max-width:100%;padding:0 1px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--hanji-dim)}
+.cxt.is-locked .cxf{box-shadow:inset 0 0 0 1.5px var(--line);background:#1d1a26}
+.cxt.is-locked{opacity:.62}
+.cxt .cxl{position:absolute;left:0;right:0;bottom:19px;text-align:center;font-size:13px;line-height:1;color:#fff;
+  text-shadow:0 0 2px #1a1208,1px 1px 0 #1a1208,-1px 1px 0 #1a1208,1px -1px 0 #1a1208,-1px -1px 0 #1a1208}
 /* cards toward the next level, LD style: green when it can go up */
-.cxt .cxg{position:relative;width:calc(100% - 10px);height:13px;border-radius:7px;background:rgba(0,0,0,.42);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cxt .cxg{position:absolute;left:5px;right:5px;bottom:4px;height:13px;border-radius:7px;background:rgba(0,0,0,.42);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .cxt .cxg i{position:absolute;left:0;top:0;bottom:0;background:#4f8fd6;border-radius:7px}
 .cxt .cxg.is-ok i{background:#4fc48a}
 .cxt .cxg.is-max i{background:#b8902f}
 .cxt .cxg b{position:relative;display:block;font-weight:400;font-size:10px;line-height:13px;text-align:center;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.7)}
 .cxt.is-unmade img{filter:saturate(.75)}
-.cxt.rlt svg{width:52px;height:52px}
-.cxt.rlt.is-core{box-shadow:inset 0 0 0 2px #ffcf4a,0 0 10px rgba(255,207,74,.25)}
+.cxt.rlt.is-core .cxf{box-shadow:inset 0 0 0 2.5px #ffcf4a,0 0 10px rgba(255,207,74,.3),0 2px 0 rgba(0,0,0,.35)}
 .rpop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:4px 2px}
 .rpop .rbig{position:relative;width:104px;height:104px;display:grid;place-items:center;border-radius:20px;background:radial-gradient(circle,color-mix(in srgb,var(--rg) 30%,transparent),transparent 70%)}
 .rpop .rlv{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:12px;background:#e8b84a;color:#1b1408;border-radius:7px;padding:1px 7px}
@@ -405,11 +415,38 @@ body.in-lobby .hud,body.in-lobby .deck{opacity:0;visibility:hidden;pointer-event
 .rpop .rpc{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--hanji-dim);margin-top:4px}
 .rpop .rpc .bar{width:90px}
 .rpop .rup{margin-top:6px}
-.cxt .cxup{position:absolute;top:3px;right:4px;width:10px;height:10px;border-radius:50%;background:#5fd39a;box-shadow:0 0 0 2px rgba(22,19,31,.9)}
+.cxt .cxup{position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:#5fd39a;box-shadow:0 0 0 2px rgba(22,19,31,.9)}
 .cxhelp{margin:6px 0 2px}
 .cxhelp summary{font-size:13px;color:var(--hanji-dim);cursor:pointer}
 .cxcard{max-width:420px;max-height:86vh;overflow:auto;text-align:left}
 .cxcard .cxbody>*{margin:0}
+.cxcard{position:relative}
+.cxx{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);font-size:15px;color:var(--hanji)}
+.cxnav{position:absolute;top:44%;z-index:2;width:30px;height:52px;border-radius:12px;background:rgba(0,0,0,.4);color:#f2c14e;font-size:30px;line-height:1;display:grid;place-items:center}
+.cxnav.prev{left:-6px}.cxnav.next{right:-6px}
+/* LD-style detail card */
+.lpop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:2px 18px 2px}
+.lpop .lbig{width:116px;height:116px;display:grid;place-items:center;border-radius:28px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 36%,transparent),transparent 70%)}
+.lpop .lbig img,.lpop .lbig svg{width:104px;height:104px}
+.lpop .lnm{font-size:22px;font-weight:400;line-height:1.1}
+.lpop .llv{font-size:13px;padding:2px 14px;border-radius:9px;background:rgba(232,184,74,.16);color:#f3d58a}
+.lpop .cxg.lg{position:relative;display:block;width:64%;height:18px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1)}
+.lpop .cxg.lg i{position:absolute;left:0;top:0;bottom:0;background:#4f8fd6;border-radius:9px}
+.lpop .cxg.lg.is-ok i{background:#4fc48a}
+.lpop .cxg.lg.is-max i{background:#b8902f}
+.lpop .cxg.lg b{position:relative;display:block;font-weight:400;font-size:12px;line-height:18px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.8)}
+.lpop .lfl{margin:0;font-size:12px;color:var(--hanji-dim)}
+.lpop .leff{width:100%;box-sizing:border-box;padding:12px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-size:15px;line-height:1.45}
+.lpop .leff b{font-weight:400;color:#f3d58a}
+.lpop .leff .lup{color:#5fd39a;white-space:nowrap}
+.lpop .perks{justify-content:center}
+.lpop .lmy{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+.lpop .lmy small{font-size:11px;color:var(--hanji-dim);margin-right:2px}
+.lpop .lmy img{width:30px;height:30px;border-radius:8px;background:rgba(0,0,0,.22)}
+.lpop .lbtn{min-width:62%;padding:11px 16px;border-radius:13px;font-size:15px;background:var(--panel-3);color:var(--hanji-dim);display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.lpop .lbtn .silver-ico{display:inline-block;width:13px;height:13px}
+.lpop .lbtn.is-go{background:linear-gradient(#ecc85c,#c99a2e);color:#1b1408;box-shadow:0 3px 0 #8a6a1c}
+.lpop .lbtn small{font-size:11px;opacity:.8}
 .cxcard .cxfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .wbadge{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
 .wbadge svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -473,6 +510,12 @@ body.in-lobby .hud,body.in-lobby .deck{opacity:0;visibility:hidden;pointer-event
 .pcards.few .pcard{width:96px}
 .pouchcard.silk{box-shadow:inset 0 0 0 1px rgba(63,174,106,.65)}
 .boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* the two relic boxes sit in one short row: picture, name, price side by side */
+.boxes .pouchcard{flex-direction:row;justify-content:space-between;padding:8px 12px;gap:8px;text-align:left}
+.boxes .pouchcard .pm{position:relative;width:42px;height:44px;flex:none}
+.boxes .pouchcard .pmn{position:absolute;right:-12px;bottom:-2px;font-size:13px;font-weight:400;color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px 1px 0 #000}
+.boxes .pouchcard .pt{flex:1;min-width:0;font-size:13px}
+.boxes .pouchcard .btn-sm{flex:none}
 .pouchcard.relicbox{box-shadow:inset 0 0 0 1px rgba(232,184,74,.5)}
 .relics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .relic{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;background:var(--panel-2);border-radius:12px;padding:8px;align-items:start}
@@ -865,12 +908,12 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
   </div>
   <div class="sheet">
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-home" aria-selected="true" type="button">마당<span class="badge num" id="hBadge" hidden>0</span></button>
-      <button class="tab" role="tab" id="tab-shop" aria-selected="false" type="button">장터</button>
-      <button class="tab" role="tab" id="tab-relic" aria-selected="false" type="button">유물<span class="badge num" id="rBadge" hidden>0</span></button>
-      <button class="tab" role="tab" id="tab-codex" aria-selected="false" type="button">도감<span class="badge num" id="cBadge" hidden>0</span></button>
-      <button class="tab" role="tab" id="tab-quest" aria-selected="false" type="button">퀘스트<span class="badge num" id="qBadge" hidden>0</span></button>
-      <button class="tab" role="tab" id="tab-ach" aria-selected="false" type="button">업적<span class="badge num" id="aBadge" hidden>0</span></button>
+      <button class="tab" role="tab" id="tab-home" aria-selected="true" type="button" aria-label="마당"><svg class="ti" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(42 24 24)"><path d="M24 3 28 8V29H20V8Z" fill="#e9eef4"/><path d="M24 9V27" stroke="#aab6c4" stroke-width="1.4"/><rect x="15" y="29" width="18" height="4.5" rx="2" fill="#f2c14e"/><rect x="21.5" y="33.5" width="5" height="8" rx="1.5" fill="#8a4b2a"/><circle cx="24" cy="43.6" r="2.6" fill="#f2c14e"/></g><g transform="rotate(-42 24 24)"><path d="M24 3 28 8V29H20V8Z" fill="#e9eef4"/><path d="M24 9V27" stroke="#aab6c4" stroke-width="1.4"/><rect x="15" y="29" width="18" height="4.5" rx="2" fill="#f2c14e"/><rect x="21.5" y="33.5" width="5" height="8" rx="1.5" fill="#8a4b2a"/><circle cx="24" cy="43.6" r="2.6" fill="#f2c14e"/></g></g></svg><span class="tl">마당</span><span class="badge num" id="hBadge" hidden>0</span></button>
+      <button class="tab" role="tab" id="tab-shop" aria-selected="false" type="button" aria-label="장터"><svg class="ti" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M15 18C13 12 17 6 24 9 31 6 35 12 33 18Z" fill="#b8352e"/><path d="M11 22C8 34 13 44 24 44S40 34 37 22C35 18 30 17 24 17S13 18 11 22Z" fill="#d8433a"/><path d="M14 19Q24 24 34 19" fill="none" stroke="#f2c14e" stroke-width="3.4"/><path d="M14 19Q24 24 34 19" fill="none" stroke-width="1" /><circle cx="24" cy="31.5" r="6.4" fill="#f2c14e"/><path d="M21 29.5H27M21 33.5H27M24 28V35.5" stroke="#b8352e" stroke-width="1.6"/></g></svg><span class="tl">장터</span></button>
+      <button class="tab" role="tab" id="tab-relic" aria-selected="false" type="button" aria-label="유물"><svg class="ti" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 4.5H28V8C28 10 35 12 37.5 18 40 24 37 32 34 38L33 43H15L14 38C11 32 8 24 10.5 18 13 12 20 10 20 8Z" fill="#8fc7b0"/><path d="M15 43H33" stroke-width="2.6"/><path d="M14 20C16 16 19 15 21 14" fill="none" stroke="#e4f5ec" stroke-width="2"/></g><g fill="#f6fbf8" stroke="#3d6b5a" stroke-width="1.2"><ellipse cx="25" cy="24" rx="4.6" ry="2.4"/><ellipse cx="20" cy="31" rx="3.6" ry="2"/><ellipse cx="29.5" cy="33" rx="3" ry="1.7"/></g></svg><span class="tl">유물</span><span class="badge num" id="rBadge" hidden>0</span></button>
+      <button class="tab" role="tab" id="tab-codex" aria-selected="false" type="button" aria-label="도감"><svg class="ti" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="5.5" width="30" height="37" rx="2.5" fill="#3e5b9c"/><rect x="36" y="8" width="5" height="32" rx="1.5" fill="#f3e6c8"/><rect x="23" y="10" width="10" height="21" rx="1" fill="#f3e6c8"/><path d="M8 12H14M8 19H14M8 26H14M8 33H14M8 39H14" stroke="#f2c14e" stroke-width="2"/><path d="M14 6V42" stroke-width="1.6"/><path d="M26 15H30M26 19H30M26 23H30" stroke="#8a7458" stroke-width="1.6"/><rect x="25.5" y="25.5" width="5" height="4" fill="#d8433a" stroke-width="1"/></g></svg><span class="tl">도감</span><span class="badge num" id="cBadge" hidden>0</span></button>
+      <button class="tab" role="tab" id="tab-quest" aria-selected="false" type="button" aria-label="퀘스트"><svg class="ti" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="11" y="9" width="26" height="30" fill="#f3e6c8"/><path d="M16 16H32M16 21H32M16 26H27" stroke="#b39770" stroke-width="2"/><rect x="27" y="28" width="6.5" height="6.5" fill="#d8433a" stroke-width="1.4"/><rect x="7" y="5" width="34" height="6" rx="3" fill="#a0623a"/><rect x="7" y="37" width="34" height="6" rx="3" fill="#a0623a"/></g></svg><span class="tl">퀘스트</span><span class="badge num" id="qBadge" hidden>0</span></button>
+      <button class="tab" role="tab" id="tab-ach" aria-selected="false" type="button" aria-label="업적"><svg class="ti" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M15 3.5 21.5 19 17 21.5 10.5 6Z" fill="#d8433a"/><path d="M33 3.5 26.5 19 31 21.5 37.5 6Z" fill="#3e6fc2"/><circle cx="24" cy="31" r="12.5" fill="#f2c14e"/><circle cx="24" cy="31" r="8.6" fill="#e0a92e" stroke-width="1.4"/><path d="M24 24.6 25.9 28.6 30.2 29.1 27 32 27.9 36.3 24 34.1 20.1 36.3 21 32 17.8 29.1 22.1 28.6Z" fill="#fff3c4" stroke-width="1.3"/></g></svg><span class="tl">업적</span><span class="badge num" id="aBadge" hidden>0</span></button>
     </div>
     <div class="tabbody" id="body-home"></div>
     <div class="tabbody" id="body-shop" hidden></div>
