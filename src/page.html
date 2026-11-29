@@ -488,13 +488,13 @@ body.in-lobby .hud,body.in-lobby .deck{opacity:0;visibility:hidden;pointer-event
 .tools .purse{position:relative}
 .cfly{position:absolute;left:22px;bottom:100%;pointer-events:none;font-size:14px;color:#ffe08a;white-space:nowrap;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px 1px 0 #000;animation:cfly .8s ease-out forwards;font-variant-numeric:tabular-nums}
 @keyframes cfly{0%{opacity:0;transform:translateY(4px)}15%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
-.actions{grid-template-columns:1fr .9fr .9fr 1fr;grid-template-areas:"myth sum sum gut" "myth up chal gut";gap:6px}
-#mythBtn{grid-area:myth;justify-content:center}#summonBtn{grid-area:sum;padding:9px 6px 8px}#gutBtn{grid-area:gut;justify-content:center}#upBtn{grid-area:up}#chalBtn{grid-area:chal}
-#summonBtn .big{font-size:25px}#summonBtn .cost{font-size:15px}
-#upBtn,#chalBtn{flex-direction:row;justify-content:center;gap:5px;padding:7px 4px 8px}
-#upBtn .big,#chalBtn .big{font-size:16px}
-#chalBtn .cost{display:none}
-#mythBtn .big,#gutBtn .big{font-size:20px}
+.actions{grid-template-columns:1fr 1.5fr 1fr;grid-template-areas:"myth sum gut" "up sum chal";gap:6px}
+/* 소환 in the middle, two rows tall; 신화, 굿, 강화, 도전 all the same size around it */
+#mythBtn{grid-area:myth}#summonBtn{grid-area:sum;justify-content:center;gap:4px}#gutBtn{grid-area:gut}#upBtn{grid-area:up}#chalBtn{grid-area:chal}
+#mythBtn,#gutBtn,#upBtn,#chalBtn{justify-content:center;min-height:50px;padding:6px 4px}
+#mythBtn .big,#gutBtn .big,#upBtn .big,#chalBtn .big{font-size:17px}
+#mythBtn .cost,#chalBtn .cost{font-size:11px}
+#summonBtn .big{font-size:27px}#summonBtn .cost{font-size:15px}
 /* how many mythics you can make right now, a green number like the original */
 .act-myth .badge{background:#4fc48a;color:#06150d;border-radius:7px;min-width:22px;height:22px;font-size:13px;top:-7px;right:-5px}
 .act .cost:empty{display:none}
