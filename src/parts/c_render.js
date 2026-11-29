@@ -1187,11 +1187,8 @@ function drawPartnerTag(g, P) {
   if (P.out) {
     g.fillStyle = 'rgba(12,10,20,.45)';
     g.beginPath(); RR(g, wx(-HX - LANE / 2 - YARD_M), wy(-3 * HY - LANE / 2 - YARD_M), (2 * (HX + LANE / 2 + YARD_M)) * CS, (2 * HY + YARD_M) * CS, (RC + LANE / 2 + YARD_M) * CS); g.fill();
-    return;
   }
-  const k = Math.min(1, P.n / BAL.cap), w = (2 * HX - 1.2) * CS, h = Math.max(4, CS * 0.07), x = wx(0) - w / 2, y = wy(-3 * HY - LANE / 2 - 0.3);
-  g.fillStyle = 'rgba(15,12,25,.6)'; g.beginPath(); RR(g, x - 2, y - 2, w + 4, h + 4, h); g.fill();
-  g.fillStyle = k >= 0.8 ? '#ef5a3a' : k >= 0.5 ? '#f2a23a' : '#5fd39a'; g.beginPath(); RR(g, x, y, Math.max(h, w * k), h, h / 2); g.fill();
+  /* their count is in the shared gauge at the top now, so no separate bar over their yard */
 }
 /* ---------- frame ---------- */
 const DRAWLIST = [];

@@ -130,7 +130,7 @@ function netClose() { if (NET.link) NET.link.close(); NET.link = null; NET.kind 
 
 /* the snapshot this player shows the other */
 function coopSnap() {
-  const o = { v: 1, code: NET.code, role: NET.role, nm: (CO.nick || '').slice(0, 12), ph: CO.ph, rd: CO.rd, st: NET.role === 'host' ? (SAVE.stageSel || 0) : (CO.st || 0) };
+  const o = { v: 1, code: NET.code, role: NET.role, nm: (CO.nick || '').slice(0, 12), av: CO.meAv || myAvatarId(), lv: CO.meLv || acctLv(), ph: CO.ph, rd: CO.rd, st: NET.role === 'host' ? (SAVE.stageSel || 0) : (CO.st || 0) };
   if (CO.ph === 'play' && G && G.units) {
     o.sp = G.speed; o.w = G.wave; o.wt = Math.round(G.waveT * 10) / 10; o.co = Math.floor(G.coins);
     o.u = G.units.map(u => (u ? u.t + (u.c > 1 ? 'x' + u.c : '') + 'n' + ((u.n || 0) % 36).toString(36) : '')).join(',');
@@ -690,6 +690,33 @@ function comboTick(dt) {
   }
 }
 
+/* 둘이서: faces at the top. your level grows with your companions' levels; your face is your best companion */
+function acctLv() { let n = 0; for (const T of LIVE) if (T.tier < 4 ? seenNow(T.id) : (SAVE.made[T.id] || 0) > 0) n += lvOf(T.id) - 1; return 1 + Math.floor(n / 2); }
+function myAvatarId() {
+  if (SAVE.avatar && TYPE_IX[SAVE.avatar] != null) return SAVE.avatar;
+  let best = 'halmi', sc = -1;
+  for (const T of LIVE) { const ok = T.tier < 4 ? seenNow(T.id) : (SAVE.made[T.id] || 0) > 0; if (!ok) continue; const v = T.tier * 20 + lvOf(T.id); if (v > sc) { sc = v; best = T.id; } }
+  return best;
+}
+const AI_FACES = ['cheoyong', 'daejanggun', 'kkokdusoe', 'samulpae', 'haetae', 'yisunsin', 'gwakjaewoo', 'bangsangsi'];
+function duoInfo() {
+  if (NET.kind === 'ai' && AI.G) { if (!AI.av) { AI.av = AI_FACES[Math.abs([...AI.nm].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % AI_FACES.length]; AI.lv = Math.max(1, acctLv() + Math.floor(Math.random() * 4) - 1); } return { nm: `AI ${AI.nm}`, av: AI.av, lv: AI.lv, out: AI.out }; }
+  const p = CO.partner; if (!p) return null;
+  return { nm: p.nm || '동료', av: p.av && TYPE_IX[p.av] != null ? p.av : 'sapsal', lv: p.lv || 1, out: p.ph === 'out' || p.lost };
+}
+function renderDuoBar() {
+  const bar = $('duoBar'), on = !!R.duo && !R.lobby && G.phase !== 'lobby', P = on ? duoInfo() : null;
+  const show = !!(on && P); if (bar.hidden === show) bar.hidden = !show;
+  if (bar.hidden) return;
+  if (!CO.meAv) { CO.meAv = myAvatarId(); CO.meLv = acctLv(); }
+  const key = [CO.meAv, CO.meLv, CO.nick, P.nm, P.av, P.lv, P.out].join('|');
+  if (cache.duoKey === key) return;
+  cache.duoKey = key;
+  $('avMe').src = portraitURL(CO.meAv, 42); $('lvMe').textContent = CO.meLv; $('nmMe').textContent = CO.nick || '나';
+  $('avYou').src = portraitURL(P.av, 42); $('lvYou').textContent = P.lv; $('nmYou').textContent = P.nm;
+  $('whoYou').classList.toggle('is-out', !!P.out);
+  placeCoopBox();
+}
 /* beside the yard when there is room (laptop, tablet on its side), otherwise a one-line strip under the top bar */
 function placeCoopBox() {
   const wide = document.body.classList.contains('wide'), hud = document.getElementById('hud');
@@ -699,7 +726,14 @@ function placeCoopBox() {
   el.coopCv.hidden = !!R.duo; el.coopBox.classList.toggle('only-gift', !!R.duo);
   el.coopBox.classList.toggle('is-pill', CO.compact && !CO.big);
   const top = wide ? 10 : hud ? Math.round(hud.getBoundingClientRect().bottom - (CO.compact && !CO.big ? 6 : -4)) : 110;
-  el.coopBox.style.top = `${top}px`;
+  el.coopBox.style.top = `${top}px`; el.coopBox.style.left = ''; el.coopBox.style.right = '';
+  /* with faces on, the gift and 합동 굿 buttons sit right beside your partner's face */
+  const bar = $('duoBar');
+  if (R.duo && bar && !bar.hidden) {
+    const hb = hud ? hud.getBoundingClientRect().bottom : 100; bar.style.top = `${Math.round(hb + 6)}px`;
+    const yb = $('whoYou').getBoundingClientRect();
+    el.coopBox.style.top = `${Math.round(yb.top + yb.height / 2 - 18)}px`; el.coopBox.style.left = 'auto'; el.coopBox.style.right = `${Math.round(window.innerWidth - yb.left + 6)}px`;
+  }
   drawPartner();
 }
 window.addEventListener('resize', () => { if (!el.coopBox.hidden) placeCoopBox(); });

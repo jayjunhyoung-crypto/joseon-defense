@@ -486,7 +486,25 @@ body.in-lobby .hud,body.in-lobby .deck{opacity:0;visibility:hidden;pointer-event
 .tb .scroll-ico::after{top:10px;left:4px;right:7px}
 .tb .tdot{position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:#ef5a3a;box-shadow:0 0 0 2px rgba(22,19,31,.9)}
 .tb.fxbtn.off::after{left:24%;right:24%}
-.actions{grid-template-columns:1fr 1fr 1.5fr 1fr 1fr}
+/* one menu button instead of four */
+.tools{position:relative}
+.menupop{position:absolute;right:0;bottom:calc(100% + 8px);z-index:6;display:grid;grid-template-columns:repeat(4,auto);gap:8px;padding:8px;border-radius:14px;background:rgba(22,19,31,.94);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1px var(--line)}
+.menupop[hidden]{display:none}
+.menupop .tb{width:40px;height:40px}
+.menub[aria-expanded="true"]{background:rgba(232,184,74,.25)}
+/* coins coming in float up beside the purse, not over the yard */
+.tools .purse{position:relative}
+.cfly{position:absolute;left:22px;bottom:100%;pointer-events:none;font-size:14px;color:#ffe08a;white-space:nowrap;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px 1px 0 #000;animation:cfly .8s ease-out forwards;font-variant-numeric:tabular-nums}
+@keyframes cfly{0%{opacity:0;transform:translateY(4px)}15%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.actions{grid-template-columns:1fr .9fr .9fr 1fr;grid-template-areas:"myth sum sum gut" "myth up chal gut";gap:6px}
+#mythBtn{grid-area:myth;justify-content:center}#summonBtn{grid-area:sum;padding:9px 6px 8px}#gutBtn{grid-area:gut;justify-content:center}#upBtn{grid-area:up}#chalBtn{grid-area:chal}
+#summonBtn .big{font-size:25px}#summonBtn .cost{font-size:15px}
+#upBtn,#chalBtn{flex-direction:row;justify-content:center;gap:5px;padding:7px 4px 8px}
+#upBtn .big,#chalBtn .big{font-size:16px}
+#chalBtn .cost{display:none}
+#mythBtn .big,#gutBtn .big{font-size:20px}
+/* how many mythics you can make right now, a green number like the original */
+.act-myth .badge{background:#4fc48a;color:#06150d;border-radius:7px;min-width:22px;height:22px;font-size:13px;top:-7px;right:-5px}
 .act .cost:empty{display:none}
 #mythSub,#chalSub,#gutFam{display:none}
 .act-up{background:linear-gradient(#4a6a9a,#33507a);color:#eef4ff}
@@ -781,6 +799,17 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
 .coopbox .jgbtn.is-call{animation:jgcall 1s ease-in-out infinite}
 .act{justify-content:center}
 .coopbox.only-gift{flex-direction:row;align-items:center}
+/* 둘이서: me on the left, my partner on the right, like the original */
+.duobar{position:fixed;left:12px;right:16px;z-index:3;display:flex;justify-content:space-between;align-items:center;pointer-events:none;max-width:560px;margin-inline:auto}
+.duobar[hidden]{display:none}
+.who{display:flex;align-items:center;gap:7px;pointer-events:auto}
+.who .av{position:relative;flex:none;width:42px;height:42px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#3a3148,#1d1826);box-shadow:inset 0 0 0 2px rgba(232,184,74,.75),0 3px 8px rgba(0,0,0,.4)}
+.who .av img{display:block;width:42px;height:42px;border-radius:12px}
+.who .avl{position:absolute;right:-6px;bottom:-6px;min-width:19px;height:19px;border-radius:7px;background:#2b2333;color:#fff;font-size:11px;font-weight:400;display:grid;place-items:center;padding:0 3px;box-shadow:0 0 0 1.5px rgba(232,184,74,.8)}
+.who .wn{font-size:12px;line-height:1;padding:5px 9px;border-radius:9px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.who.me .wn{background:rgba(64,104,196,.75)}
+.who.you .wn{background:rgba(196,64,96,.75)}
+.who.you.is-out{opacity:.45;filter:grayscale(1)}
 .jgbtn{background:linear-gradient(#5a3e8c,#3e2a66);color:#f1e6ff}
 .jgbtn.is-call{animation:jgcall 1s ease-in-out infinite;background:linear-gradient(#8a5ad6,#5a3e8c)}
 .jgbtn.is-on{background:linear-gradient(#b0473a,#7d2c24);color:#fff3d6}
@@ -831,6 +860,8 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
   </div>
 </header>
 
+<div class="duobar" id="duoBar" hidden><div class="who me" id="whoMe"><span class="av"><img id="avMe" alt=""><b class="avl num" id="lvMe">1</b></span><span class="wn" id="nmMe">나</span></div><div class="who you" id="whoYou"><span class="wn" id="nmYou"></span><span class="av"><img id="avYou" alt=""><b class="avl num" id="lvYou">1</b></span></div></div>
+
 <div class="banner" id="banner"><div class="bm" id="bMain"></div><div class="bs" id="bSub"></div></div>
 
 <footer class="deck" id="deck">
@@ -841,10 +872,13 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
       <span class="purse" title="혼"><i class="hon-ico"></i><span class="num" id="hon">0</span></span>
       <span class="purse pop" id="popChip" title="동료 수"><svg class="pop-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3"/><path d="M2.5 15c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5z"/></svg><span class="num" id="pop">0/26</span></span>
       <span class="spacer"></span>
+      <button class="tb menub" id="menuBtn" type="button" aria-label="메뉴" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12v1.8H2zM2 7.1h12v1.8H2zM2 10.7h12v1.8H2z"/></svg><i class="tdot" id="menuDot" hidden></i></button>
+      <div class="menupop" id="menuPop" hidden>
       <button class="tb" id="missBtn" type="button" aria-label="임무 장부"><span class="scroll-ico" aria-hidden="true"></span><i class="tdot" id="missDot" hidden></i></button>
       <button class="tb" id="helpBtn" type="button" aria-label="도움말">?</button>
       <button class="tb fxbtn" id="fxBtn" type="button" aria-label="화려한 효과 켜고 끄기" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1l1.2 3.3L10.5 5.5 7.2 6.7 6 10 4.8 6.7 1.5 5.5l3.3-1.2zM12 8.5l.7 1.8 1.8.7-1.8.7L12 13.5l-.7-1.8-1.8-.7 1.8-.7zM4 11l.5 1.3 1.3.5-1.3.5L4 14.6l-.5-1.3-1.3-.5 1.3-.5z"/></svg></button>
       <button class="tb" id="codexBtn" type="button" aria-label="도감 보기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5C2 1.7 2.7 1 3.5 1H8v13H3.5A1.5 1.5 0 0 1 2 12.5zM9 1h3.5c.8 0 1.5.7 1.5 1.5v10c0 .8-.7 1.5-1.5 1.5H9z"/></svg></button>
+      </div>
     </div>
     <div class="actions">
       <button class="act act-up" id="upBtn" type="button"><span class="big">강화</span></button>
@@ -2894,7 +2928,7 @@ function aiNew(lvMul, lvSpd, stage, rel, nm) {
   const me = G, keep = { bossW: COOP.bossW, bossDmg: COOP.bossDmg, pApplied: COOP.pApplied }, fx = FX_ON;
   FX_ON = false;
   try { newGame(lvMul, lvSpd, stage, rel); AI.G = G; AI.G.ev.length = 0; } finally { G = me; Object.assign(COOP, keep); FX_ON = fx; }
-  Object.assign(AI, { on: true, out: false, t: 0.5, gift: 0, giftGot: 0, sent: 0, sentGot: 0, sendT: 20, co: { bossW: 0, bossDmg: 0, pApplied: 0 }, nm: nm || pick(AI_NAMES) });
+  Object.assign(AI, { on: true, out: false, t: 0.5, gift: 0, giftGot: 0, sent: 0, sentGot: 0, sendT: 20, co: { bossW: 0, bossDmg: 0, pApplied: 0 }, nm: nm || pick(AI_NAMES), av: null, lv: 0 });
 }
 /* your side, every step: the AI's damage on the boss, and coins it sent you */
 function aiSyncMe() {
@@ -5993,11 +6027,8 @@ function drawPartnerTag(g, P) {
   if (P.out) {
     g.fillStyle = 'rgba(12,10,20,.45)';
     g.beginPath(); RR(g, wx(-HX - LANE / 2 - YARD_M), wy(-3 * HY - LANE / 2 - YARD_M), (2 * (HX + LANE / 2 + YARD_M)) * CS, (2 * HY + YARD_M) * CS, (RC + LANE / 2 + YARD_M) * CS); g.fill();
-    return;
   }
-  const k = Math.min(1, P.n / BAL.cap), w = (2 * HX - 1.2) * CS, h = Math.max(4, CS * 0.07), x = wx(0) - w / 2, y = wy(-3 * HY - LANE / 2 - 0.3);
-  g.fillStyle = 'rgba(15,12,25,.6)'; g.beginPath(); RR(g, x - 2, y - 2, w + 4, h + 4, h); g.fill();
-  g.fillStyle = k >= 0.8 ? '#ef5a3a' : k >= 0.5 ? '#f2a23a' : '#5fd39a'; g.beginPath(); RR(g, x, y, Math.max(h, w * k), h, h / 2); g.fill();
+  /* their count is in the shared gauge at the top now, so no separate bar over their yard */
 }
 /* ---------- frame ---------- */
 const DRAWLIST = [];
@@ -7964,6 +7995,25 @@ const HINTS = [
   '핵심 유물 돈궤는 마당이 끝날 때 가진 엽전을 불려 주고, 엽전검은 가진 엽전 100마다 모든 동료를 세게 해요. 둘 다 있으면 초반엔 아껴 모으고 끝에 몰아 쓰는 게 강해요',
 ];
 
+/* ☰: the mission book, help, effects and the codex live behind one button */
+const menuBtn = $('menuBtn'), menuPop = $('menuPop');
+function setMenu(open) { menuPop.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); }
+menuBtn.addEventListener('click', () => { setMenu(menuPop.hidden); sfx('click'); });
+menuPop.addEventListener('click', e => { if (e.target.closest('.tb')) setTimeout(() => setMenu(false), 0); });
+document.addEventListener('pointerdown', e => { if (!menuPop.hidden && !e.target.closest('#menuPop, #menuBtn')) setMenu(false); }, { capture: true, passive: true });
+/* coins coming in float up beside the purse a few at a time, instead of numbers all over the yard */
+function coinFly(dt) {
+  const c = Math.floor(G.coins);
+  if (cache.cfLast == null || G.phase !== 'play') { cache.cfLast = c; cache.cfAcc = 0; return; }
+  if (c > cache.cfLast) cache.cfAcc = (cache.cfAcc || 0) + c - cache.cfLast;
+  cache.cfLast = c; cache.cfT = (cache.cfT || 0) + dt;
+  if (cache.cfAcc >= 1 && cache.cfT > 0.8) {
+    const host = el.coins.closest('.purse'), n = document.createElement('span');
+    n.className = 'cfly'; n.textContent = '+' + fmtC(cache.cfAcc); host.appendChild(n);
+    setTimeout(() => n.remove(), 850);
+    cache.cfAcc = 0; cache.cfT = 0;
+  }
+}
 /* a panel that redraws itself under a finger eats the tap. the button you pressed is swapped for a new copy
    before the finger lifts, and on iPhone that means no click at all, so it takes a second try.
    while a finger is down on the page (not on the yard), and a moment after, live panels hold still */
@@ -9059,12 +9109,14 @@ function uiTick(dt) {
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) el.toast.classList.remove('is-on'); }
   vig = Math.max(0, vig - dt * 1.2);
   if (G.phase !== 'play') { el.vignette.style.opacity = vig.toFixed(2); return; }
+  coinFly(dt);
   setText(el.wave, 'wave', String(Math.max(1, G.wave)));
   {
     const full = G.boss ? (G.bossTimeMax || BOSS_TIME) : WAVE_TIME, k = clamp(G.waveT / full, 0, 1), off = (106.8 * (1 - k)).toFixed(1);
     if (cache.wr !== off) { cache.wr = off; $('wring').style.strokeDashoffset = off; }
     setClass($('wbadge'), 'wb', 'is-boss', !!G.boss);
     const md = $('missDot'); if (md.hidden === !!R.missNew) md.hidden = !R.missNew;
+    const nd = $('menuDot'); if (nd.hidden === !!R.missNew) nd.hidden = !R.missNew;
   }
   const cT = Math.floor(G.coins);
   if (cache.coinShow == null || cT < cache.coinShow) cache.coinShow = cT; else if (cT > cache.coinShow) cache.coinShow = Math.min(cT, cache.coinShow + Math.max(1, Math.ceil((cT - cache.coinShow) * Math.min(1, dt * 7))));
@@ -9119,8 +9171,9 @@ function uiTick(dt) {
     const near = sts.filter(o => !o.st.ready && !isHiddenMyth(o.M)).sort((a, b) => b.st.have / b.M.parts.length - a.st.have / a.M.parts.length)[0];
     el.mythBadge.hidden = !ready; setText(el.mythBadge, 'mb', String(ready));
     setClass(el.mythBtn, 'mr', 'is-ready', ready > 0);
-    setText(el.mythSub, 'ms', ready ? '조합 가능' : near && near.st.have ? `${near.st.have}/${near.M.parts.length} ${TYPES[near.M.ix].name}` : '조합표');
+    setText(el.mythSub, 'ms', ready ? '' : near && near.st.have ? `${near.st.have}/${near.M.parts.length} ${TYPES[near.M.ix].name}` : '조합표');
     renderRecipes(false);
+    renderDuoBar();
     const live = G.foes.some(f => f.chal && !f.dead), nc = CHALS.filter((C, i) => chalReady(i) && G.wave >= C.rec).length + (expReady() && G.wave >= 3 ? 1 : 0), xr = G.exp.run;
     el.chalBadge.hidden = !nc; setText(el.chalBadge, 'cb', String(nc));
     setClass(el.chalBtn, 'cr', 'is-ready', nc > 0 && !live && !xr);
@@ -9168,6 +9221,7 @@ function titleTick(dt) {
   if (cache.tt <= 0) { cache.tt = 0.5 + Math.random() * 0.6; const i = Math.floor(Math.random() * NCELL), u = G.units[i]; if (u) { u.n++; u.dir = Math.random() < 0.5 ? -1 : 1; u.tx = cellX(i) + u.dir * 2; u.ty = cellY(i); } }
 }
 function startGame() {
+  if (typeof CO !== 'undefined') { CO.meAv = null; } cache.duoKey = '';
   auInit(); sfx('click');
   el.lobby.hidden = true; el.endOv.hidden = true; closeRecipes(); closeChal(); closeSide(); clearRun(); cache.pow = 0;
   R.lobby = false; document.body.classList.remove('in-lobby');
@@ -9593,7 +9647,7 @@ function netClose() { if (NET.link) NET.link.close(); NET.link = null; NET.kind 
 
 /* the snapshot this player shows the other */
 function coopSnap() {
-  const o = { v: 1, code: NET.code, role: NET.role, nm: (CO.nick || '').slice(0, 12), ph: CO.ph, rd: CO.rd, st: NET.role === 'host' ? (SAVE.stageSel || 0) : (CO.st || 0) };
+  const o = { v: 1, code: NET.code, role: NET.role, nm: (CO.nick || '').slice(0, 12), av: CO.meAv || myAvatarId(), lv: CO.meLv || acctLv(), ph: CO.ph, rd: CO.rd, st: NET.role === 'host' ? (SAVE.stageSel || 0) : (CO.st || 0) };
   if (CO.ph === 'play' && G && G.units) {
     o.sp = G.speed; o.w = G.wave; o.wt = Math.round(G.waveT * 10) / 10; o.co = Math.floor(G.coins);
     o.u = G.units.map(u => (u ? u.t + (u.c > 1 ? 'x' + u.c : '') + 'n' + ((u.n || 0) % 36).toString(36) : '')).join(',');
@@ -10153,6 +10207,33 @@ function comboTick(dt) {
   }
 }
 
+/* 둘이서: faces at the top. your level grows with your companions' levels; your face is your best companion */
+function acctLv() { let n = 0; for (const T of LIVE) if (T.tier < 4 ? seenNow(T.id) : (SAVE.made[T.id] || 0) > 0) n += lvOf(T.id) - 1; return 1 + Math.floor(n / 2); }
+function myAvatarId() {
+  if (SAVE.avatar && TYPE_IX[SAVE.avatar] != null) return SAVE.avatar;
+  let best = 'halmi', sc = -1;
+  for (const T of LIVE) { const ok = T.tier < 4 ? seenNow(T.id) : (SAVE.made[T.id] || 0) > 0; if (!ok) continue; const v = T.tier * 20 + lvOf(T.id); if (v > sc) { sc = v; best = T.id; } }
+  return best;
+}
+const AI_FACES = ['cheoyong', 'daejanggun', 'kkokdusoe', 'samulpae', 'haetae', 'yisunsin', 'gwakjaewoo', 'bangsangsi'];
+function duoInfo() {
+  if (NET.kind === 'ai' && AI.G) { if (!AI.av) { AI.av = AI_FACES[Math.abs([...AI.nm].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % AI_FACES.length]; AI.lv = Math.max(1, acctLv() + Math.floor(Math.random() * 4) - 1); } return { nm: `AI ${AI.nm}`, av: AI.av, lv: AI.lv, out: AI.out }; }
+  const p = CO.partner; if (!p) return null;
+  return { nm: p.nm || '동료', av: p.av && TYPE_IX[p.av] != null ? p.av : 'sapsal', lv: p.lv || 1, out: p.ph === 'out' || p.lost };
+}
+function renderDuoBar() {
+  const bar = $('duoBar'), on = !!R.duo && !R.lobby && G.phase !== 'lobby', P = on ? duoInfo() : null;
+  const show = !!(on && P); if (bar.hidden === show) bar.hidden = !show;
+  if (bar.hidden) return;
+  if (!CO.meAv) { CO.meAv = myAvatarId(); CO.meLv = acctLv(); }
+  const key = [CO.meAv, CO.meLv, CO.nick, P.nm, P.av, P.lv, P.out].join('|');
+  if (cache.duoKey === key) return;
+  cache.duoKey = key;
+  $('avMe').src = portraitURL(CO.meAv, 42); $('lvMe').textContent = CO.meLv; $('nmMe').textContent = CO.nick || '나';
+  $('avYou').src = portraitURL(P.av, 42); $('lvYou').textContent = P.lv; $('nmYou').textContent = P.nm;
+  $('whoYou').classList.toggle('is-out', !!P.out);
+  placeCoopBox();
+}
 /* beside the yard when there is room (laptop, tablet on its side), otherwise a one-line strip under the top bar */
 function placeCoopBox() {
   const wide = document.body.classList.contains('wide'), hud = document.getElementById('hud');
@@ -10162,7 +10243,14 @@ function placeCoopBox() {
   el.coopCv.hidden = !!R.duo; el.coopBox.classList.toggle('only-gift', !!R.duo);
   el.coopBox.classList.toggle('is-pill', CO.compact && !CO.big);
   const top = wide ? 10 : hud ? Math.round(hud.getBoundingClientRect().bottom - (CO.compact && !CO.big ? 6 : -4)) : 110;
-  el.coopBox.style.top = `${top}px`;
+  el.coopBox.style.top = `${top}px`; el.coopBox.style.left = ''; el.coopBox.style.right = '';
+  /* with faces on, the gift and 합동 굿 buttons sit right beside your partner's face */
+  const bar = $('duoBar');
+  if (R.duo && bar && !bar.hidden) {
+    const hb = hud ? hud.getBoundingClientRect().bottom : 100; bar.style.top = `${Math.round(hb + 6)}px`;
+    const yb = $('whoYou').getBoundingClientRect();
+    el.coopBox.style.top = `${Math.round(yb.top + yb.height / 2 - 18)}px`; el.coopBox.style.left = 'auto'; el.coopBox.style.right = `${Math.round(window.innerWidth - yb.left + 6)}px`;
+  }
   drawPartner();
 }
 window.addEventListener('resize', () => { if (!el.coopBox.hidden) placeCoopBox(); });
@@ -10185,7 +10273,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = '903e6e2dd1';
+const APP_BUILD = 'fe8cf31888';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

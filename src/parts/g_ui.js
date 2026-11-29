@@ -64,6 +64,25 @@ const HINTS = [
   '핵심 유물 돈궤는 마당이 끝날 때 가진 엽전을 불려 주고, 엽전검은 가진 엽전 100마다 모든 동료를 세게 해요. 둘 다 있으면 초반엔 아껴 모으고 끝에 몰아 쓰는 게 강해요',
 ];
 
+/* ☰: the mission book, help, effects and the codex live behind one button */
+const menuBtn = $('menuBtn'), menuPop = $('menuPop');
+function setMenu(open) { menuPop.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); }
+menuBtn.addEventListener('click', () => { setMenu(menuPop.hidden); sfx('click'); });
+menuPop.addEventListener('click', e => { if (e.target.closest('.tb')) setTimeout(() => setMenu(false), 0); });
+document.addEventListener('pointerdown', e => { if (!menuPop.hidden && !e.target.closest('#menuPop, #menuBtn')) setMenu(false); }, { capture: true, passive: true });
+/* coins coming in float up beside the purse a few at a time, instead of numbers all over the yard */
+function coinFly(dt) {
+  const c = Math.floor(G.coins);
+  if (cache.cfLast == null || G.phase !== 'play') { cache.cfLast = c; cache.cfAcc = 0; return; }
+  if (c > cache.cfLast) cache.cfAcc = (cache.cfAcc || 0) + c - cache.cfLast;
+  cache.cfLast = c; cache.cfT = (cache.cfT || 0) + dt;
+  if (cache.cfAcc >= 1 && cache.cfT > 0.8) {
+    const host = el.coins.closest('.purse'), n = document.createElement('span');
+    n.className = 'cfly'; n.textContent = '+' + fmtC(cache.cfAcc); host.appendChild(n);
+    setTimeout(() => n.remove(), 850);
+    cache.cfAcc = 0; cache.cfT = 0;
+  }
+}
 /* a panel that redraws itself under a finger eats the tap. the button you pressed is swapped for a new copy
    before the finger lifts, and on iPhone that means no click at all, so it takes a second try.
    while a finger is down on the page (not on the yard), and a moment after, live panels hold still */
@@ -1159,12 +1178,14 @@ function uiTick(dt) {
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) el.toast.classList.remove('is-on'); }
   vig = Math.max(0, vig - dt * 1.2);
   if (G.phase !== 'play') { el.vignette.style.opacity = vig.toFixed(2); return; }
+  coinFly(dt);
   setText(el.wave, 'wave', String(Math.max(1, G.wave)));
   {
     const full = G.boss ? (G.bossTimeMax || BOSS_TIME) : WAVE_TIME, k = clamp(G.waveT / full, 0, 1), off = (106.8 * (1 - k)).toFixed(1);
     if (cache.wr !== off) { cache.wr = off; $('wring').style.strokeDashoffset = off; }
     setClass($('wbadge'), 'wb', 'is-boss', !!G.boss);
     const md = $('missDot'); if (md.hidden === !!R.missNew) md.hidden = !R.missNew;
+    const nd = $('menuDot'); if (nd.hidden === !!R.missNew) nd.hidden = !R.missNew;
   }
   const cT = Math.floor(G.coins);
   if (cache.coinShow == null || cT < cache.coinShow) cache.coinShow = cT; else if (cT > cache.coinShow) cache.coinShow = Math.min(cT, cache.coinShow + Math.max(1, Math.ceil((cT - cache.coinShow) * Math.min(1, dt * 7))));
@@ -1219,8 +1240,9 @@ function uiTick(dt) {
     const near = sts.filter(o => !o.st.ready && !isHiddenMyth(o.M)).sort((a, b) => b.st.have / b.M.parts.length - a.st.have / a.M.parts.length)[0];
     el.mythBadge.hidden = !ready; setText(el.mythBadge, 'mb', String(ready));
     setClass(el.mythBtn, 'mr', 'is-ready', ready > 0);
-    setText(el.mythSub, 'ms', ready ? '조합 가능' : near && near.st.have ? `${near.st.have}/${near.M.parts.length} ${TYPES[near.M.ix].name}` : '조합표');
+    setText(el.mythSub, 'ms', ready ? '' : near && near.st.have ? `${near.st.have}/${near.M.parts.length} ${TYPES[near.M.ix].name}` : '조합표');
     renderRecipes(false);
+    renderDuoBar();
     const live = G.foes.some(f => f.chal && !f.dead), nc = CHALS.filter((C, i) => chalReady(i) && G.wave >= C.rec).length + (expReady() && G.wave >= 3 ? 1 : 0), xr = G.exp.run;
     el.chalBadge.hidden = !nc; setText(el.chalBadge, 'cb', String(nc));
     setClass(el.chalBtn, 'cr', 'is-ready', nc > 0 && !live && !xr);
@@ -1268,6 +1290,7 @@ function titleTick(dt) {
   if (cache.tt <= 0) { cache.tt = 0.5 + Math.random() * 0.6; const i = Math.floor(Math.random() * NCELL), u = G.units[i]; if (u) { u.n++; u.dir = Math.random() < 0.5 ? -1 : 1; u.tx = cellX(i) + u.dir * 2; u.ty = cellY(i); } }
 }
 function startGame() {
+  if (typeof CO !== 'undefined') { CO.meAv = null; } cache.duoKey = '';
   auInit(); sfx('click');
   el.lobby.hidden = true; el.endOv.hidden = true; closeRecipes(); closeChal(); closeSide(); clearRun(); cache.pow = 0;
   R.lobby = false; document.body.classList.remove('in-lobby');

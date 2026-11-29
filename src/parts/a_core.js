@@ -1913,7 +1913,7 @@ function aiNew(lvMul, lvSpd, stage, rel, nm) {
   const me = G, keep = { bossW: COOP.bossW, bossDmg: COOP.bossDmg, pApplied: COOP.pApplied }, fx = FX_ON;
   FX_ON = false;
   try { newGame(lvMul, lvSpd, stage, rel); AI.G = G; AI.G.ev.length = 0; } finally { G = me; Object.assign(COOP, keep); FX_ON = fx; }
-  Object.assign(AI, { on: true, out: false, t: 0.5, gift: 0, giftGot: 0, sent: 0, sentGot: 0, sendT: 20, co: { bossW: 0, bossDmg: 0, pApplied: 0 }, nm: nm || pick(AI_NAMES) });
+  Object.assign(AI, { on: true, out: false, t: 0.5, gift: 0, giftGot: 0, sent: 0, sentGot: 0, sendT: 20, co: { bossW: 0, bossDmg: 0, pApplied: 0 }, nm: nm || pick(AI_NAMES), av: null, lv: 0 });
 }
 /* your side, every step: the AI's damage on the boss, and coins it sent you */
 function aiSyncMe() {
