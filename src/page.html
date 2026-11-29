@@ -491,8 +491,14 @@ body.in-lobby .hud,body.in-lobby .deck{opacity:0;visibility:hidden;pointer-event
 .actions{grid-template-columns:64px 124px 64px;grid-template-areas:"myth sum gut" "up sum chal";justify-content:center;column-gap:22px;row-gap:10px;padding:2px 0 4px}
 /* 소환 in the middle, two rows tall; 신화, 굿, 강화, 도전 all the same size around it */
 #mythBtn{grid-area:myth}#summonBtn{grid-area:sum;justify-content:center;gap:4px}#gutBtn{grid-area:gut}#upBtn{grid-area:up}#chalBtn{grid-area:chal}
-#mythBtn,#gutBtn,#upBtn,#chalBtn{justify-content:center;min-height:44px;padding:5px 2px;border-radius:14px}
-#mythBtn .big,#gutBtn .big,#upBtn .big,#chalBtn .big{font-size:15px}
+/* the four around 소환 look alike: one calm dark color, a picture, a small name under it. only 소환 has color */
+#mythBtn,#gutBtn,#upBtn,#chalBtn{justify-content:center;gap:1px;min-height:56px;padding:5px 2px 5px;border-radius:15px;color:var(--hanji);
+  background:linear-gradient(#3d3749,#2a2534);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.09),inset 0 -3px 0 rgba(0,0,0,.32)}
+.act .ai{width:30px;height:30px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+#mythBtn .big,#gutBtn .big,#upBtn .big,#chalBtn .big{font-size:12px;line-height:1.1;letter-spacing:.02em;color:#e9e1d2}
+#mythBtn .cost,#gutBtn .cost,#upBtn .cost,#chalBtn .cost{display:none}
+#mythBtn.is-ready{box-shadow:inset 0 0 0 2px #f2c14e,0 0 12px rgba(242,193,78,.45),inset 0 -3px 0 rgba(0,0,0,.32)}
+#summonBtn .cost{background:rgba(0,0,0,.26);border-radius:999px;padding:3px 11px 3px 8px}
 #summonBtn{border-radius:18px}
 #chalBtn .badge,#mythBtn .badge{top:-10px;right:-10px}
 #mythBtn .cost,#chalBtn .cost{font-size:11px}
@@ -875,11 +881,11 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
       </div>
     </div>
     <div class="actions">
-      <button class="act act-up" id="upBtn" type="button"><span class="big">강화</span></button>
-      <button class="act act-myth" id="mythBtn" type="button"><span class="big">신화</span><span class="cost" id="mythSub">조합표</span><span class="badge num" id="mythBadge" hidden>0</span></button>
+      <button class="act act-up" id="upBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="24" r="17.5" fill="#4fc48a"/><path d="M24 11.5 34.5 23H28.2V35.5H19.8V23H13.5Z" fill="#f6fff9"/></g></svg><span class="big">강화</span></button>
+      <button class="act act-myth" id="mythBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 35 10 16 17.5 25 24 9 30.5 25 38 16 40 35Z" fill="#f2c14e"/><rect x="7.5" y="33.5" width="33" height="7.5" rx="2" fill="#e0a92e"/><g fill="#7fd1a8" stroke-width="1.6"><circle cx="24" cy="9" r="3.2"/><circle cx="10" cy="16" r="2.7"/><circle cx="38" cy="16" r="2.7"/></g><g fill="#d8433a" stroke-width="1.2"><circle cx="16" cy="37.3" r="1.7"/><circle cx="24" cy="37.3" r="1.7"/><circle cx="32" cy="37.3" r="1.7"/></g></g></svg><span class="big">신화</span><span class="cost" id="mythSub">조합표</span><span class="badge num" id="mythBadge" hidden>0</span></button>
       <button class="act act-summon" id="summonBtn" type="button"><span class="big">소환</span><span class="cost"><i class="coin-ico"></i><span class="num" id="summonCost">10</span></span></button>
-      <button class="act act-gut" id="gutBtn" type="button"><span class="big">굿</span><span class="cost"><i class="gutfam" id="gutFam" hidden></i><i class="hon-ico"></i><span class="num" id="gutCost">0</span></span></button>
-      <button class="act act-chal" id="chalBtn" type="button"><span class="big">도전</span><span class="cost" id="chalSub">귀신 부르기</span><span class="badge num" id="chalBadge" hidden>0</span></button>
+      <button class="act act-gut" id="gutBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M24 34L4.0 34.0A20 20 0 0 1 7.8 22.2Z" fill="#3e6fc2"/><path d="M24 34L7.8 22.2A20 20 0 0 1 17.8 15.0Z" fill="#d8433a"/><path d="M24 34L17.8 15.0A20 20 0 0 1 30.2 15.0Z" fill="#f2c14e"/><path d="M24 34L30.2 15.0A20 20 0 0 1 40.2 22.2Z" fill="#f3e6c8"/><path d="M24 34L40.2 22.2A20 20 0 0 1 44.0 34.0Z" fill="#3a3346"/><path d="M22 34h4v10h-4z" fill="#a0623a"/><circle cx="24" cy="34" r="3" fill="#f2c14e"/></g></svg><span class="big">굿</span><span class="cost"><i class="gutfam" id="gutFam" hidden></i><i class="hon-ico"></i><span class="num" id="gutCost">0</span></span></button>
+      <button class="act act-chal" id="chalBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M15 17 12.5 4.5 21.5 13.5ZM33 17 35.5 4.5 26.5 13.5Z" fill="#f3e6c8"/><circle cx="24" cy="27" r="15" fill="#d8433a"/><path d="M14.5 20.5 21.5 23M33.5 20.5 26.5 23" stroke-width="2.8"/><g fill="#fff8e6" stroke-width="1.6"><circle cx="18.5" cy="26.5" r="3.6"/><circle cx="29.5" cy="26.5" r="3.6"/></g><g fill="#2b1d16" stroke="none"><circle cx="19" cy="27" r="1.7"/><circle cx="29" cy="27" r="1.7"/></g><path d="M15.5 33Q24 41 32.5 33Z" fill="#3a1a14"/><path d="M18.5 34.2 20 37.5 21.5 35ZM29.5 34.2 28 37.5 26.5 35Z" fill="#fff8e6" stroke-width="1"/></g></svg><span class="big">도전</span><span class="cost" id="chalSub">귀신 부르기</span><span class="badge num" id="chalBadge" hidden>0</span></button>
     </div>
   </div>
 </footer>
