@@ -658,7 +658,7 @@ function drawTexts(g) {
   for (const t of TEXT) {
     const k = t.t / t.life, a = k > 0.7 ? (1 - k) / 0.3 : 1, pop = t.t < 0.12 ? 1 + (1 - t.t / 0.12) * 0.5 : 1;
     const size = (t.cls === 'crit' ? 17 : t.cls === 'word' ? 26 : t.cls === 'big' ? 15 : 13) * pop * Math.min(1.25, Math.max(0.85, R.CS / 52));
-    g.font = `${size}px ${t.cls === 'word' ? '"East Sea Dokdo",cursive' : '"Jua","Apple SD Gothic Neo",sans-serif'}`;
+    g.font = `${size}px ${t.cls === 'word' ? '"Bagel Fat One","Jua",sans-serif' : '"Jua","Apple SD Gothic Neo",sans-serif'}`;
     g.globalAlpha = a; g.lineWidth = 3.4; g.strokeStyle = 'rgba(30,18,10,.85)';
     const x = wx(t.x), y = wy(t.y);
     g.strokeText(t.s, x, y);
@@ -1224,7 +1224,7 @@ function renderFrame(dt) {
   if (PV) drawPartnerTag(g, PV);
   if (G.phase === 'play' && G.paused) {
     g.fillStyle = 'rgba(15,12,25,.45)'; g.fillRect(0, 0, R.W, R.H);
-    g.textAlign = 'center'; g.fillStyle = '#f6efe0'; g.font = '48px "East Sea Dokdo",cursive'; g.fillText('잠깐 쉬는 중', R.W / 2, wy(0));
+    g.textAlign = 'center'; g.fillStyle = '#f6efe0'; g.font = '40px "Bagel Fat One","Jua",sans-serif'; g.fillText('잠깐 쉬는 중', R.W / 2, wy(0));
   }
   g.setTransform(R.DPR, 0, 0, R.DPR, 0, 0);
   drawFly(g, dt);

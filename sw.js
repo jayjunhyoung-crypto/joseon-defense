@@ -2,7 +2,7 @@
    The game is one big page, so it is kept in a cache and served from there when the phone has no signal.
    With a signal the page is always asked from the network first, so a new version shows up on the next launch.
    The friend-play server, fonts aside, and the other game in this repository (observer-dodge) are never touched. */
-const VER = '1fc9479f90';
+const VER = '5f754dbad1';
 const CACHE = 'jd-' + VER;
 const FONTS = 'jd-fonts';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
@@ -60,6 +60,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(fontCache(req)); return; }
   if (url.origin !== self.location.origin) return;
+  /* our own font files: kept across versions like the old web fonts */
+  if (url.pathname.startsWith(SCOPE + 'fonts/')) { e.respondWith(fontCache(req)); return; }
   if (!url.pathname.startsWith(SCOPE) || url.pathname.startsWith(SCOPE + 'observer-dodge')) return;
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/sw.js')) return;
   if (req.mode === 'navigate') { e.respondWith(pageFirst(req, url)); return; }

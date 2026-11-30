@@ -1,8 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#16131f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="조선 디펜스"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>조선 디펜스</title><meta name="description" content="도깨비가 고을을 돈다. 놀이패와 장수를 불러 막아라"><style>html,body{margin:0;padding:0;background:#16131f}[hidden]{display:none!important}</style></head><body><script>@@PEERJS@@</script>
 <title>조선 디펜스</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Jua&display=swap" crossorigin="anonymous">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: full-bleed 2D 마당 canvas under a dark HUD (top) and control deck (bottom); lobby, recipe sheet, 도감 and results are overlays */
 :root{
@@ -18,7 +16,8 @@
   --dan-blue:#5b84d6;
   --line:rgba(244,236,218,.14);
   --t0:#9a9184; --t1:#2f9473; --t2:#4a74c9; --t3:#d4961c; --t4:#cf4630;
-  --f-brush:"East Sea Dokdo","Nanum Brush Script","Gungsuh",cursive;
+  --f-brush:"Bagel Fat One","Jua","Apple SD Gothic Neo",sans-serif;
+  --f-disp:"Bagel Fat One","Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-ui:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
   color-scheme:dark;
   background:var(--night);
@@ -29,7 +28,7 @@ html,body{height:100%;overflow:hidden}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--night);color:var(--hanji);font-family:var(--f-ui);font-size:14px;padding-inline:16px;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
-button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-touch-callout:none}
+button{font-family:var(--f-disp);color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-touch-callout:none}
 button:focus-visible{outline:2px solid var(--dan-gold);outline-offset:2px}
 button:disabled{cursor:default}
 .num{font-variant-numeric:tabular-nums}
@@ -47,10 +46,10 @@ button:disabled{cursor:default}
 .chip-t.is-boss{background:var(--dan-red);color:var(--hanji)}
 .spacer{flex:1}
 .purse{display:flex;align-items:center;gap:5px;font-size:17px}
-.coin-ico{width:15px;height:15px;border-radius:50%;background:var(--dan-gold);position:relative;flex:none;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
-.coin-ico::after{content:"";position:absolute;inset:0;margin:auto;width:5px;height:5px;background:#1d1a14}
-.hon-ico{width:11px;height:11px;flex:none;border-radius:50% 0 50% 50%;transform:rotate(-45deg);margin-inline:2px;background:radial-gradient(circle at 60% 40%,#f3fbff,#8fc2ff 55%,#5b84d6);box-shadow:0 0 6px rgba(143,194,255,.6)}
-.silver-ico{width:15px;height:15px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#ffffff,#c9ccd6 55%,#8a8f9e);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
+.coin-ico{width:17px;height:17px;flex:none;position:relative;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23f6c445%22 stroke=%22%233a2412%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2210%22 fill=%22none%22 stroke=%22%23cf9020%22 stroke-width=%221.8%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%228%22 height=%228%22 rx=%221%22 fill=%22%233a2412%22/%3E%3Cg fill=%22%23b47816%22%3E%3Crect x=%2215%22 y=%227.4%22 width=%222%22 height=%223%22 rx=%22.7%22/%3E%3Crect x=%2215%22 y=%2221.6%22 width=%222%22 height=%223%22 rx=%22.7%22/%3E%3Crect x=%227.4%22 y=%2215%22 width=%223%22 height=%222%22 rx=%22.7%22/%3E%3Crect x=%2221.6%22 y=%2215%22 width=%223%22 height=%222%22 rx=%22.7%22/%3E%3C/g%3E%3Cpath d=%22M6.8 12.2A10 10 0 0 1 12.2 6.8%22 fill=%22none%22 stroke=%22%23fff6cc%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
+.coin-ico::after{content:none!important}
+.hon-ico{width:17px;height:17px;flex:none;margin-inline:1px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cdefs%3E%3CradialGradient id=%22h%22 cx=%22.38%22 cy=%22.42%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23f2feff%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%2386dcff%22/%3E%3Cstop offset=%221%22 stop-color=%22%233b7fe0%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M16.5 2.5C18.5 8 26.5 10.5 26.5 19.5A10.5 10.5 0 0 1 5.5 19.5C5.5 14.5 9 12 10.5 7.5 12 10.5 13.5 11.8 15 12.3 14 9 15 5.5 16.5 2.5Z%22 fill=%22url(%23h)%22 stroke=%22%2316386b%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2212.8%22 cy=%2220%22 rx=%221.7%22 ry=%222.3%22 fill=%22%2316386b%22/%3E%3Cellipse cx=%2219.2%22 cy=%2220%22 rx=%221.7%22 ry=%222.3%22 fill=%22%2316386b%22/%3E%3Cpath d=%22M9 17.2A7.5 7.5 0 0 1 10.8 13.4%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%221.9%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 4px rgba(120,200,255,.55))}
+.silver-ico{width:17px;height:17px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e8ebf2%22 stroke=%22%232c3040%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2210%22 fill=%22none%22 stroke=%22%23a3abbd%22 stroke-width=%221.8%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%228%22 height=%228%22 rx=%221%22 fill=%22%232c3040%22/%3E%3Cg fill=%22%238a93a7%22%3E%3Crect x=%2215%22 y=%227.4%22 width=%222%22 height=%223%22 rx=%22.7%22/%3E%3Crect x=%2215%22 y=%2221.6%22 width=%222%22 height=%223%22 rx=%22.7%22/%3E%3Crect x=%227.4%22 y=%2215%22 width=%223%22 height=%222%22 rx=%22.7%22/%3E%3Crect x=%2221.6%22 y=%2215%22 width=%223%22 height=%222%22 rx=%22.7%22/%3E%3C/g%3E%3Cpath d=%22M6.8 12.2A10 10 0 0 1 12.2 6.8%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
 .gauge{position:relative;flex:1;min-width:0;height:22px;border-radius:11px;background:var(--panel-2);overflow:hidden}
 .gauge-fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--dan-green);transition:width .2s,background-color .3s}
 .gauge-fill.is-duo{background-image:linear-gradient(90deg,transparent var(--mine,100%),rgba(255,255,255,.28) var(--mine,100%))}
@@ -840,6 +839,8 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
 .tip small{color:var(--hanji-dim)}
 .up .upct{font-size:10px;color:#7fe0a8;margin-left:3px}
 @media (prefers-reduced-motion:reduce){.gauge-fill,.toast,.act{transition:none}.banner.show{animation-name:bannerFade}@keyframes bannerFade{0%,100%{opacity:0}10%,80%{opacity:1}}.act-myth.is-ready,.act-chal.is-ready,.stamp.is-today,.pouch.is-wobble,.pouch-hint{animation:none}.ov-pouch.is-open .rays{animation:none}}
+/* 글씨: 굵고 둥근 Bagel Fat One for buttons, numbers, names and headings; Jua for longer sentences */
+.num,.big,.cost,.purse,.badge,.wave,h1,h2,h3,.sect,.cxn,.cxl,.cxg b,.lnm,.llv,.wn,.avl,.clk,.tab .tl,.qt,.title,.gauge-text,#gaugeText,.pouchcard b,.stage b,.mchip{font-family:var(--f-disp)}
 </style>
 
 <canvas id="cv" aria-label="조선 디펜스 마당. 동료를 끌어서 옮기거나 같은 동료 위에 놓아 한 칸에 쌓으세요"></canvas>
@@ -885,7 +886,7 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
       <button class="act act-myth" id="mythBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 35 10 16 17.5 25 24 9 30.5 25 38 16 40 35Z" fill="#f2c14e"/><rect x="7.5" y="33.5" width="33" height="7.5" rx="2" fill="#e0a92e"/><g fill="#7fd1a8" stroke-width="1.6"><circle cx="24" cy="9" r="3.2"/><circle cx="10" cy="16" r="2.7"/><circle cx="38" cy="16" r="2.7"/></g><g fill="#d8433a" stroke-width="1.2"><circle cx="16" cy="37.3" r="1.7"/><circle cx="24" cy="37.3" r="1.7"/><circle cx="32" cy="37.3" r="1.7"/></g></g></svg><span class="big">신화</span><span class="cost" id="mythSub">조합표</span><span class="badge num" id="mythBadge" hidden>0</span></button>
       <button class="act act-summon" id="summonBtn" type="button"><span class="big">소환</span><span class="cost"><i class="coin-ico"></i><span class="num" id="summonCost">10</span></span></button>
       <button class="act act-gut" id="gutBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M24 34L4.0 34.0A20 20 0 0 1 7.8 22.2Z" fill="#3e6fc2"/><path d="M24 34L7.8 22.2A20 20 0 0 1 17.8 15.0Z" fill="#d8433a"/><path d="M24 34L17.8 15.0A20 20 0 0 1 30.2 15.0Z" fill="#f2c14e"/><path d="M24 34L30.2 15.0A20 20 0 0 1 40.2 22.2Z" fill="#f3e6c8"/><path d="M24 34L40.2 22.2A20 20 0 0 1 44.0 34.0Z" fill="#3a3346"/><path d="M22 34h4v10h-4z" fill="#a0623a"/><circle cx="24" cy="34" r="3" fill="#f2c14e"/></g></svg><span class="big">굿</span><span class="cost"><i class="gutfam" id="gutFam" hidden></i><i class="hon-ico"></i><span class="num" id="gutCost">0</span></span></button>
-      <button class="act act-chal" id="chalBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M15 17 12.5 4.5 21.5 13.5ZM33 17 35.5 4.5 26.5 13.5Z" fill="#f3e6c8"/><circle cx="24" cy="27" r="15" fill="#d8433a"/><path d="M14.5 20.5 21.5 23M33.5 20.5 26.5 23" stroke-width="2.8"/><g fill="#fff8e6" stroke-width="1.6"><circle cx="18.5" cy="26.5" r="3.6"/><circle cx="29.5" cy="26.5" r="3.6"/></g><g fill="#2b1d16" stroke="none"><circle cx="19" cy="27" r="1.7"/><circle cx="29" cy="27" r="1.7"/></g><path d="M15.5 33Q24 41 32.5 33Z" fill="#3a1a14"/><path d="M18.5 34.2 20 37.5 21.5 35ZM29.5 34.2 28 37.5 26.5 35Z" fill="#fff8e6" stroke-width="1"/></g></svg><span class="big">도전</span><span class="cost" id="chalSub">귀신 부르기</span><span class="badge num" id="chalBadge" hidden>0</span></button>
+      <button class="act act-chal" id="chalBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(24 24 25)"><path d="M13.5 9Q24 0 34.5 9L30 32Q24 35.5 18 32Z" fill="#b7743f"/><path d="M18 9.5Q24 5.5 30 9.5" fill="none" stroke="#e0a370" stroke-width="2.2"/><rect x="20.5" y="31" width="7" height="13" rx="2.2" fill="#8a4b2a"/><rect x="19.6" y="34.5" width="8.8" height="4.4" rx="1.2" fill="#d8433a"/><g fill="#f2c14e" stroke-width="1.6"><circle cx="19" cy="13.5" r="2.8"/><circle cx="29" cy="13.5" r="2.8"/><circle cx="24" cy="20" r="2.8"/><circle cx="20.5" cy="26.5" r="2.4"/><circle cx="27.5" cy="26.5" r="2.4"/></g></g><g fill="#ffe9a8" stroke="#2b1d16" stroke-width="1.2" stroke-linejoin="round"><path d="M8 10 9.3 13.2 12.5 14.5 9.3 15.8 8 19 6.7 15.8 3.5 14.5 6.7 13.2Z"/><path d="M41 32 41.9 34.3 44.2 35.2 41.9 36.1 41 38.4 40.1 36.1 37.8 35.2 40.1 34.3Z"/></g></svg><span class="big">도전</span><span class="cost" id="chalSub">귀신 부르기</span><span class="badge num" id="chalBadge" hidden>0</span></button>
     </div>
   </div>
 </footer>
