@@ -5624,7 +5624,7 @@ function syncUnits(dt) {
 const STACK_POS = [null, [[0, 0]], [[-0.21, 0.03], [0.21, -0.02]], [[-0.22, 0.07], [0.22, 0.07], [0, -0.1]], [[-0.21, -0.1], [0.21, -0.1], [-0.21, 0.09], [0.21, 0.09]]];
 const STACK_SC = [1, 1, 0.74, 0.68, 0.6];
 /* units that can stack draw at the 3-stack size even alone, like LD; feet sit FOOT below the cell centre */
-const FOOT = 0.08, stackK = (u, cnt) => capOf(u.t) > 1 ? STACK_SC[Math.min(4, Math.max(3, cnt))] : STACK_SC[Math.min(4, cnt)];
+const FOOT = -0.08, stackK = (u, cnt) => capOf(u.t) > 1 ? STACK_SC[Math.min(4, Math.max(3, cnt))] : STACK_SC[Math.min(4, cnt)];
 /* 무당's curse: a yellow paper talisman flutters over a cursed foe */
 function drawCurse(g, x, y, s) {
   const CS = R.CS, w = CS * 0.13 * s, h = CS * 0.24 * s;
@@ -6037,10 +6037,10 @@ function drawPartnerUnit(g, v) {
   const u = v.u, T = TYPES[u.t], D = PUP[T.id]; if (!T || !D) return;
   const dur = (KEYS[D.atk] && KEYS[D.atk].dur) || 0.36, ap = Math.min(1, (R.time - v.last) / dur);
   const mo = unitMotion(v, u, T, ap, cellX(v.cell), cellY(v.cell) + 0.3), face = mo.face;
-  const x = wx(cellX(v.cell)), y = wy(cellY(v.cell) + 0.06), tr = TIERS[T.tier];
+  const x = wx(cellX(v.cell)), y = wy(cellY(v.cell) + 0.22), tr = TIERS[T.tier];
   if (T.tier > 0) { g.fillStyle = rgba(tr.color, T.tier >= 4 ? 0.45 : 0.3); g.strokeStyle = rgba(tr.color, 0.8); g.lineWidth = Math.max(1.2, R.CS * 0.035); g.beginPath(); g.ellipse(x, y, R.CS * 0.36, R.CS * 0.18, 0, 0, TAU); g.fill(); g.stroke(); }
   else { g.fillStyle = 'rgba(40,25,10,.22)'; g.beginPath(); g.ellipse(x, y + R.CS * 0.1, R.CS * 0.26, R.CS * 0.09, 0, 0, TAU); g.fill(); }
-  const sx = wx(cellX(v.cell) + mo.dx), sy = wy(cellY(v.cell) - 0.12 + mo.dy) - mo.lift * R.CS;
+  const sx = wx(cellX(v.cell) + mo.dx), sy = wy(cellY(v.cell) + 0.04 + mo.dy) - mo.lift * R.CS;
   const k = R.CS * UNIT_S * D.size / 100 * unitFit(T.id) * 0.94;
   const cnt = u.c || 1;
   if (cnt > 1) {
@@ -10337,7 +10337,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = 'ea256da035';
+const APP_BUILD = 'cfe44c8c62';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
