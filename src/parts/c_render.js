@@ -474,7 +474,8 @@ function buildBG() {
   const W = R.W, H = R.H;
   const mx0 = wx(-HX - LANE / 2 - 0.42), my0 = wy(-HY - LANE / 2 - 0.42), mx1 = wx(HX + LANE / 2 + 0.42), my1 = wy(HY + LANE / 2 + 0.42);
   const ty0 = R.duo && !R.lobby ? wy(-3 * HY - LANE / 2 - 0.42) : my0;
-  if (paintedBG(g, W, H, ty0, my1)) { /* the picture already has its houses, trees and walls */ }
+  const painted = paintedBG(g, W, H, ty0, my1);
+  if (painted) { /* the picture already has its houses, trees and walls */ }
   else {
   g.fillStyle = TH.ground; g.fillRect(0, 0, W, H);
   if (R.theme === 'sea') seaBase(g, rnd, mx0, my0, mx1, my1);
@@ -499,20 +500,39 @@ function buildBG() {
     g.rect(ox0 - e, mid - yr, ox1 - ox0 + 2 * e, yr * 2);
   };
   const ew = Math.max(1.5, CS * 0.04);
-  g.save(); g.shadowColor = 'rgba(40,30,10,.3)'; g.shadowBlur = 10; g.shadowOffsetY = 3;
-  walk(ew); g.fillStyle = TH.edge; g.fill('nonzero'); g.restore();
-  walk(0); g.fillStyle = TH.walk; g.fill('nonzero');
+  if (painted) {
+    /* a blurred light patch: the shape is drawn far off screen and only its soft shadow lands here (works on iPhone too) */
+    const off = 10000, soft = (e, col, blur) => { g.save(); g.translate(-off, 0); g.shadowColor = col; g.shadowBlur = blur; g.shadowOffsetX = off * D; walk(e); g.fillStyle = '#000'; g.fill('nonzero'); g.restore(); };
+    soft(-CS * 0.06, 'rgba(255,238,200,.45)', CS * 0.14);
+    soft(-CS * 0.12, 'rgba(255,240,210,.22)', CS * 0.1);
+  } else {
+    g.save(); g.shadowColor = 'rgba(40,30,10,.3)'; g.shadowBlur = 10; g.shadowOffsetY = 3;
+    walk(ew); g.fillStyle = TH.edge; g.fill('nonzero'); g.restore();
+    walk(0); g.fillStyle = TH.walk; g.fill('nonzero');
+  }
   /* where feet have worn the road a little darker, so the line the 도깨비 take reads at a glance */
   const pr = (o) => { g.beginPath(); RR(g, wx(-HX - o), wy(-HY - o), (2 * (HX + o)) * CS, (2 * (HY + o)) * CS, (RC + o) * CS); if (yards.length > 1) RR(g, wx(-HX - o), wy(-3 * HY - o), (2 * (HX + o)) * CS, (2 * (HY + o)) * CS, (RC + o) * CS); };
   g.lineJoin = 'round';
   pr(0); g.strokeStyle = 'rgba(120,85,45,.13)'; g.lineWidth = LANE * CS * 0.62; g.stroke();
-  g.save(); walk(0); g.clip('nonzero');
+  if (!painted) { g.save(); walk(0); g.clip('nonzero');
   for (let i = 0; i < (ox1 - ox0) * (oy1 - oy0) / 120; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(110,80,40,.09)' : 'rgba(255,245,220,.14)'; g.fillRect(ox0 + rnd() * (ox1 - ox0), oy0 + rnd() * (oy1 - oy0), 1.5, 1.5); }
-  g.restore();
+  g.restore(); }
   /* the ground inside each loop is raised a step, like a low platform. no cells drawn on it */
   const ix = HX - LANE / 2 - 0.08, iy = HY - LANE / 2 - 0.08, ir = 0.2 * CS, lip = 0.1 * CS;
   for (const fl of yards) {
     const cy = fl ? -2 * HY : 0, x0 = wx(-ix), y0 = wy(cy - iy), w = 2 * ix * CS, h = 2 * iy * CS;
+    if (painted) {
+      const ink = '#3a2616', lw = Math.max(2, CS * 0.045);
+      g.save(); g.globalCompositeOperation = 'multiply';
+      g.fillStyle = 'rgba(120,82,48,.55)'; g.beginPath(); RR(g, x0, y0 + lip, w, h, ir); g.fill();
+      g.fillStyle = 'rgba(176,130,82,.45)'; g.beginPath(); RR(g, x0, y0, w, h, ir); g.fill();
+      if (fl) { g.fillStyle = 'rgba(150,140,160,.35)'; g.beginPath(); RR(g, x0, y0, w, h + lip, ir); g.fill(); }
+      g.restore();
+      g.lineJoin = 'round'; g.strokeStyle = ink; g.lineWidth = lw;
+      g.beginPath(); RR(g, x0, y0, w, h + lip, ir); g.stroke();
+      g.globalAlpha = 0.55; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(x0 + ir, y0 + h); g.lineTo(x0 + w - ir, y0 + h); g.stroke(); g.globalAlpha = 1;
+      continue;
+    }
     g.fillStyle = 'rgba(40,25,10,.22)'; g.beginPath(); RR(g, x0 - 1, y0 + lip + 2, w + 2, h, ir); g.fill();
     g.fillStyle = TH.lip; g.beginPath(); RR(g, x0, y0 + lip, w, h, ir); g.fill();
     g.fillStyle = TH.isle; g.beginPath(); RR(g, x0, y0, w, h, ir); g.fill();
@@ -1067,6 +1087,7 @@ function drawShot(g, s) {
 
 /* ---------- portal, helpers ---------- */
 function drawPortal(g) {
+  return; /* the 도깨비 just walk in from the corner; no swirl marking it */
   if (R.duo && G.phase === 'play') { R.flip = true; drawPortalAt(g); R.flip = false; }
   drawPortalAt(g);
 }
