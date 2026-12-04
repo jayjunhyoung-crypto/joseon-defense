@@ -5299,14 +5299,13 @@ for (const k in BG_ART) { const im = new Image(); im.onload = () => { if (R.them
 /* a picture with the road and ground already painted in, drawn on the layout guide (tools/bg_kit):
    1080 wide, yard centered at (540, 1170), one tile = 122.5 px. one for 둘이서, one for 혼자.
    put the files at assets/bg/<theme>_duo.webp and <theme>_solo.webp and list the theme here */
-const BG_YARD = {}, BG_YIMG = {};
-for (const k in BG_YARD) for (const m of ['duo', 'solo']) { const im = new Image(); im.onload = () => { if (R.theme === k && R.W) buildBG(); }; im.src = `assets/bg/${k}_${m}.webp`; BG_YIMG[k + m] = im; }
+// value per mode is the file's pixels per tile (the guide is 122.5); the image centre sits on the yard centre
+const BG_YARD = { village: { duo: 122.5 } }, BG_YIMG = {};
+for (const k in BG_YARD) for (const m in BG_YARD[k]) { const im = new Image(); im.onload = () => { if (R.theme === k && R.W) buildBG(); }; im.src = `assets/bg/${k}_${m}.webp`; BG_YIMG[k + m] = im; }
 function yardBG(g, W, H, TH) {
-  if (!BG_YARD[R.theme]) return false;
-  const duo = R.duo && !R.lobby, im = BG_YIMG[R.theme + (duo ? 'duo' : 'solo')];
-  if (!im || !im.complete || !im.naturalWidth) return false;
-  const iw = im.naturalWidth, ih = im.naturalHeight, k = R.CS / (122.5 * iw / 1080);
-  const dw = iw * k, dh = ih * k, x = wx(0) - dw / 2, y = wy(duo ? -HY : 0) - dh * (1170 / 2340);
+  const duo = R.duo && !R.lobby, md = duo ? 'duo' : 'solo', tile = BG_YARD[R.theme]?.[md], im = BG_YIMG[R.theme + md];
+  if (!tile || !im || !im.complete || !im.naturalWidth) return false;
+  const k = R.CS / tile, dw = im.naturalWidth * k, dh = im.naturalHeight * k, x = wx(0) - dw / 2, y = wy(duo ? -HY : 0) - dh / 2;
   g.fillStyle = TH.ground; g.fillRect(0, 0, W, H);
   g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, dw, dh);
   return true;
@@ -10336,7 +10335,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = '615a007dfa';
+const APP_BUILD = '1f0e8f76f6';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
