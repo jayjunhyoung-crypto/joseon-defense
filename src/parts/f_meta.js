@@ -266,7 +266,7 @@ const WEEK_POOL = [
   { id: 'wk5k', text: '도깨비 5,000마리 물리치기', stat: 'kills', goal: 5000, silver: 1500, jade: 20 },
   { id: 'wc8', text: '신화 8번 조합하기', stat: 'crafts', goal: 8, silver: 2000, jade: 30 },
   { id: 'wd15', text: '도전 귀신 15마리 잡기', stat: 'chalWins', goal: 15, silver: 1500, jade: 25 },
-  { id: 'wx10', text: '출정 10번 이기기 · 여러 판 합쳐서', stat: 'caveWins', goal: 10, silver: 1500, jade: 25 },
+  { id: 'wx10', text: '출정지 10단계 깨기 · 여러 판 합쳐서', stat: 'caveWins', goal: 10, silver: 1500, jade: 25 },
   { id: 'wg7', text: '일곱 판 놀기', stat: 'games', goal: 7, silver: 1200, jade: 20 },
   { id: 'ww60', text: '한 판에 제 60 마당 넘기기', stat: 'wave', goal: 61, silver: 2500, jade: 40, max: true },
   { id: 'wi3k', text: '경제 신화로 엽전 3,000 벌기', stat: 'income', goal: 3000, silver: 1200, jade: 20 },
@@ -385,7 +385,7 @@ const RELICS = [
   { id: 'angbu', g: 0, name: '앙부일구', era: '조선', desc: '보스 제한 시간', per: 3, key: 'bossTime', unit: '초' },
   { id: 'sangpyeong', g: 0, name: '상평통보', era: '조선', desc: '도깨비 처치 엽전', per: 0.08, key: 'kill', pct: true },
   { id: 'dalhang', g: 0, name: '백자 달항아리', era: '조선', desc: '판이 끝날 때 은전', per: 0.1, key: 'silver', pct: true },
-  { id: 'jagyeok', g: 0, name: '자격루', era: '조선', desc: '출정 제한 시간', per: 4, key: 'exp', unit: '초' },
+  { id: 'jagyeok', g: 0, name: '자격루', era: '조선', desc: '굴에서 치는 힘', per: 0.1, key: 'exp', pct: true },
   { id: 'cheomseong', g: 0, name: '첨성대', era: '신라', desc: '굿이 될 확률', per: 0.05, key: 'gut', pct: true },
 ];
 const relicVal = (r, lv) => (r.base || 0) + r.per * lv;
@@ -600,7 +600,7 @@ function finishGame() {
   SAVE.stats.income = (SAVE.stats.income || 0) + (st.income || 0);
   SAVE.stats.chalTop = Math.max(SAVE.stats.chalTop || 0, st.chalTop || 0);
   SAVE.stats.caveTop = Math.max(SAVE.stats.caveTop || 0, st.caveTop || 0);
-  SAVE.stats.caveWins = (SAVE.stats.caveWins || 0) + (G.exp ? G.exp.wins : 0);
+  SAVE.stats.caveWins = (SAVE.stats.caveWins || 0) + (G.cave ? G.cave.wins : 0);
   let firstClear = false, unlocked = -1;
   if (win) {
     SAVE.stats.wins++;

@@ -253,6 +253,23 @@ button:disabled{cursor:default}
 .recipe .exr{font-size:12px;color:var(--dan-gold);margin-top:3px}
 .recipe .exs{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--hanji-dim)}
 .recipe .exn{font-size:22px;color:var(--dan-gold);min-width:34px;text-align:center}
+.recipe.cave{align-items:start}
+.cvhp{position:absolute;left:16px;right:16px;bottom:-9px;height:4px;border-radius:2px;background:rgba(0,0,0,.4);overflow:hidden;pointer-events:none}
+.cvhp[hidden]{display:none}
+.cvhp b{display:block;height:100%;width:100%;background:#ef6a4a;border-radius:2px;transition:width .3s}
+.recipe.cave>.mi{align-self:start}
+.recipe.cave>.btn-sm{align-self:center}
+.recipe.cave>.cvrow,.recipe.cave>.cvl{grid-column:1/-1}
+.recipe.cave>.cvl{margin-top:0}
+.cvrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cvrow>small{font-size:11px;color:var(--hanji-dim);margin-right:2px}
+.cvb{position:relative;flex:none;width:46px;height:46px;border-radius:10px;padding:0;border:0;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;overflow:hidden}
+.cvb img{width:42px;height:42px;object-fit:contain;pointer-events:none}
+.cvb .num{position:absolute;right:3px;bottom:1px;font-size:10px;font-style:normal;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
+.cvb.is-empty{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12)}
+button.cvb:active{transform:scale(.94)}
+.cvp .cvb{width:30px;height:30px;border-radius:8px}
+.cvp .cvb img{width:27px;height:27px}
 .recipe.is-early{opacity:.72}
 .bar.red i{background:#e2563c}
 .achrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel-2);border-radius:12px;padding:10px 12px}
@@ -900,7 +917,7 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
       <button class="act act-myth" id="mythBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 35 10 16 17.5 25 24 9 30.5 25 38 16 40 35Z" fill="#f2c14e"/><rect x="7.5" y="33.5" width="33" height="7.5" rx="2" fill="#e0a92e"/><g fill="#7fd1a8" stroke-width="1.6"><circle cx="24" cy="9" r="3.2"/><circle cx="10" cy="16" r="2.7"/><circle cx="38" cy="16" r="2.7"/></g><g fill="#d8433a" stroke-width="1.2"><circle cx="16" cy="37.3" r="1.7"/><circle cx="24" cy="37.3" r="1.7"/><circle cx="32" cy="37.3" r="1.7"/></g></g></svg><span class="big">신화</span><span class="cost" id="mythSub">조합표</span><span class="badge num" id="mythBadge" hidden>0</span></button>
       <button class="act act-summon" id="summonBtn" type="button"><span class="big">소환</span><span class="cost"><i class="coin-ico"></i><span class="num" id="summonCost">10</span></span></button>
       <button class="act act-gut" id="gutBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M24 34L4.0 34.0A20 20 0 0 1 7.8 22.2Z" fill="#3e6fc2"/><path d="M24 34L7.8 22.2A20 20 0 0 1 17.8 15.0Z" fill="#d8433a"/><path d="M24 34L17.8 15.0A20 20 0 0 1 30.2 15.0Z" fill="#f2c14e"/><path d="M24 34L30.2 15.0A20 20 0 0 1 40.2 22.2Z" fill="#f3e6c8"/><path d="M24 34L40.2 22.2A20 20 0 0 1 44.0 34.0Z" fill="#3a3346"/><path d="M22 34h4v10h-4z" fill="#a0623a"/><circle cx="24" cy="34" r="3" fill="#f2c14e"/></g></svg><span class="big">굿</span><span class="cost"><i class="gutfam" id="gutFam" hidden></i><i class="hon-ico"></i><span class="num" id="gutCost">0</span></span></button>
-      <button class="act act-chal" id="chalBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(24 24 25)"><path d="M13.5 9Q24 0 34.5 9L30 32Q24 35.5 18 32Z" fill="#b7743f"/><path d="M18 9.5Q24 5.5 30 9.5" fill="none" stroke="#e0a370" stroke-width="2.2"/><rect x="20.5" y="31" width="7" height="13" rx="2.2" fill="#8a4b2a"/><rect x="19.6" y="34.5" width="8.8" height="4.4" rx="1.2" fill="#d8433a"/><g fill="#f2c14e" stroke-width="1.6"><circle cx="19" cy="13.5" r="2.8"/><circle cx="29" cy="13.5" r="2.8"/><circle cx="24" cy="20" r="2.8"/><circle cx="20.5" cy="26.5" r="2.4"/><circle cx="27.5" cy="26.5" r="2.4"/></g></g><g fill="#ffe9a8" stroke="#2b1d16" stroke-width="1.2" stroke-linejoin="round"><path d="M8 10 9.3 13.2 12.5 14.5 9.3 15.8 8 19 6.7 15.8 3.5 14.5 6.7 13.2Z"/><path d="M41 32 41.9 34.3 44.2 35.2 41.9 36.1 41 38.4 40.1 36.1 37.8 35.2 40.1 34.3Z"/></g></svg><span class="big">도전</span><span class="cost" id="chalSub">귀신 부르기</span><span class="badge num" id="chalBadge" hidden>0</span></button>
+      <button class="act act-chal" id="chalBtn" type="button"><svg class="ai" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2b1d16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(24 24 25)"><path d="M13.5 9Q24 0 34.5 9L30 32Q24 35.5 18 32Z" fill="#b7743f"/><path d="M18 9.5Q24 5.5 30 9.5" fill="none" stroke="#e0a370" stroke-width="2.2"/><rect x="20.5" y="31" width="7" height="13" rx="2.2" fill="#8a4b2a"/><rect x="19.6" y="34.5" width="8.8" height="4.4" rx="1.2" fill="#d8433a"/><g fill="#f2c14e" stroke-width="1.6"><circle cx="19" cy="13.5" r="2.8"/><circle cx="29" cy="13.5" r="2.8"/><circle cx="24" cy="20" r="2.8"/><circle cx="20.5" cy="26.5" r="2.4"/><circle cx="27.5" cy="26.5" r="2.4"/></g></g><g fill="#ffe9a8" stroke="#2b1d16" stroke-width="1.2" stroke-linejoin="round"><path d="M8 10 9.3 13.2 12.5 14.5 9.3 15.8 8 19 6.7 15.8 3.5 14.5 6.7 13.2Z"/><path d="M41 32 41.9 34.3 44.2 35.2 41.9 36.1 41 38.4 40.1 36.1 37.8 35.2 40.1 34.3Z"/></g></svg><span class="big">도전</span><span class="cost" id="chalSub">귀신 부르기</span><span class="badge num" id="chalBadge" hidden>0</span><i class="cvhp" id="caveBar" hidden><b></b></i></button>
     </div>
   </div>
 </footer>
@@ -951,7 +968,7 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
 </section>
 <section class="rsheet" id="csheet" hidden>
   <div class="rsheet-in">
-    <div class="rhead"><div class="rh"><h2>도전과 출정</h2><small>귀신을 불러 잡거나 동료를 출정 보내요. 실패해도 벌칙은 없어요</small></div><button class="btn-sm" id="cClose" type="button">닫기</button></div>
+    <div class="rhead"><div class="rh"><h2>도전과 출정</h2><small>귀신을 불러 잡거나 동료를 굴에 넣어 둬요</small></div><button class="btn-sm" id="cClose" type="button">닫기</button></div>
     <div class="rlist" id="clist"></div>
   </div>
 </section>
@@ -1035,6 +1052,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + ((c >= 0 && c % 28) ? a : b); };
+/* 으로/로: 받침이 없거나 ㄹ이면 로 */
+const euro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c % 28 && c % 28 !== 8 ? '으로' : '로'); };
 function fmtC(n) {
   n = Math.floor(n);
   if (n >= 1e8) return (n / 1e8).toFixed(n >= 1e9 ? 0 : 2) + '억';
@@ -1371,7 +1390,7 @@ STAGES.forEach(S => {
   S.units = ROSTER;
   S.pool = [0, 1, 2, 3].map(t => ROSTER.map(id => TYPE_IX[id]).filter(k => TYPES[k].tier === t));
 });
-const hasUnitT = k => G.units.some(u => u && u.t === k) || !!(G.exp && G.exp.run && G.exp.run.units && G.exp.run.units.some(u => u && u.t === k));
+const hasUnitT = k => G.units.some(u => u && u.t === k) || !!(G.cave && G.cave.units.some(u => u.t === k));
 /* legends named by a recipe you can make right now */
 function legNeed() {
   const out = new Set();
@@ -1425,7 +1444,7 @@ const CHALS = [
   { id: 'jine', name: '천년 지네', level: '아주 어려움', hp: 190000, time: 45, cd: 150, speed: 0.42, r: 0.5, coins: 2000, hon: 3, silver: 400, rec: 28, desc: '천 년을 묵어 사람을 홀리는 커다란 지네' },
   { id: 'yacha', name: '야차', level: '지옥', hp: 750000, time: 50, cd: 180, speed: 0.4, r: 0.55, coins: 4000, hon: 5, silver: 800, unit: 3, jade: 3, rec: 35, desc: '불꽃 머리를 휘날리는 사나운 야차. 잡으면 전설 동료가 합류해요' },
 ];
-/* 도깨비굴 출정: send one cell to the cave; it leaves the yard until the cave boss falls or time runs out */
+/* 도깨비굴 출정: the floor bosses. see the 출정 section further down for how the cave works */
 const CAVE = [
   { key: 'f0', name: '청도깨비 대장', hp: 2000, rw: { hon: 1, coins: 300 } },
   { key: 'f1', name: '홍도깨비 대장', hp: 6000, rw: { hon: 2, coins: 600 } },
@@ -1436,9 +1455,10 @@ const CAVE = [
   { key: 'b_geumdwaeji', name: '굴 속 금돼지', hp: 600000, rw: { hon: 5, coins: 5000, silver: 500 } },
   { key: 'b_daejeok', name: '굴 깊은 곳 지하국 대적', hp: 1500000, rw: { part: 1, unit: 3, silver: 1000 } },
 ];
-const CAVE_TIME = 30, CAVE_CD = 15, EXP_MAX = 5;
+/* 굴에는 다섯 칸까지 넣어 둬요. 시간 제한이 없어서 굴 대장은 예전 30초 출정 때보다 CAVE_HP배 단단해요 */
+const EXP_MAX = 5, CAVE_HP = 5;
 /* 출정지: 하회마을 has the 도깨비굴. from the second 고을 on, every 고을 sends you somewhere of its own,
-   and each place wants a different kind of companion. same floors, same 30 seconds, different sums */
+   and each place wants a different kind of companion. same floors, different sums */
 const DESTS = {
   cave: { id: 'cave', place: '도깨비굴', u: '층', label: n => `굴 ${n}층`, why: '대장 하나와 싸워요. 보스에게 센 동료가 유리해요', mouth: ['#6d6474', '#15111c'], hpMul: 1, floors: CAVE },
   market: { id: 'market', place: '장터 뒷골목', u: '판', label: n => `장터 ${n}판`, why: '떼로 몰려오는 소매치기예요. 여럿을 한꺼번에 치는 동료가 몇 배로 쳐요', mouth: ['#9a6a3a', '#3a2414'], hpMul: 1.9,
@@ -1565,7 +1585,7 @@ function makeState(phase, speed = 1) {
     speed, paused: false, sel: -1, time: 0, boss: null, nextId: 1, endReason: '',
     ev: [], spd: Array(NCELL).fill(1), dmgN: Array(NCELL).fill(1), rngB: Array(NCELL).fill(0), auraDirty: true, gradeMul: [1, 1, 1, 1], pity: 0, fields: [], ghosts: [], outHits: [], mb: [0, 0, 0, 0, 0],
     rel: noRelics(), bossTimeMax: BOSS_TIME,
-    lvMul: TYPES.map(() => 1), lvSpd: TYPES.map(() => 1), chalCd: CHALS.map(C => C.cd * 0.3), tierBuff: {}, killBy: {}, earnBy: {}, charmT: 0, lotusT: 0, sky: null, skyT: 0, exp: { floor: 1, cd: 0, run: null, wins: 0 },
+    lvMul: TYPES.map(() => 1), lvSpd: TYPES.map(() => 1), chalCd: CHALS.map(C => C.cd * 0.3), tierBuff: {}, killBy: {}, earnBy: {}, charmT: 0, lotusT: 0, sky: null, skyT: 0, cave: newCave(),
     stats: { kills: 0, merges: 0, guts: 0, bossKills: 0, crafts: 0, crafted: {}, seen: {}, foeSeen: {}, summons: 0, chalWins: 0, chalHard: 0, chalTop: 0, silverBonus: 0, caveTop: 0, missions: 0 },
     miss: null, missT: 0,
   };
@@ -1605,6 +1625,11 @@ function payInterest() {
     const u = G.units[i], T = u && TYPES[u.t]; if (!T || !T.interest) continue;
     const c = Math.min(Math.floor(G.coins * T.interest), 100 + 30 * G.wave);
     if (c > 0) { G.coins += c; earnFor(u.id, c); G.stats.income = (G.stats.income || 0) + c; emit({ k: 'coin', x: cellX(i), y: cellY(i) - 0.3, v: c, big: true }); }
+  }
+  if (G.cave) for (const u of G.cave.units) {
+    const T = TYPES[u.t]; if (!T.interest) continue;
+    const c = Math.min(Math.floor(G.coins * T.interest), 100 + 30 * G.wave);
+    if (c > 0) { G.coins += c; earnFor(u.id, c); G.stats.income = (G.stats.income || 0) + c; G.cave.loot += c; }
   }
 }
 function placeFoe(f) {
@@ -1674,7 +1699,7 @@ const MISSIONS = [
   { id: 'kill2000', g: 'fight', text: '도깨비 2,000마리 잡기', cur: () => G.stats.kills, goal: 2000, b: [0, 0, 0, 0, 0.05] },
   { id: 'boss3', g: 'fight', text: '보스 셋 잡기', cur: () => G.stats.bossKills, goal: 3, hon: 5 },
   { id: 'chal3', g: 'fight', text: '도전 귀신 셋 잡기', cur: () => G.stats.chalWins, goal: 3, coins: 1000 },
-  { id: 'cave3', g: 'fight', text: '출정 세 번 이기기', cur: () => (G.exp ? G.exp.wins : 0), goal: 3, hon: 3 },
+  { id: 'cave3', g: 'fight', text: '출정지 세 단계 깨기', cur: () => (G.cave ? G.cave.wins : 0), goal: 3, hon: 3 },
   { id: 'help50', g: 'duo', duo: true, text: '가운데 길에서 동료 쪽 도깨비 50마리 잡아 주기', cur: () => G.stats.assists || 0, goal: 50, coins: 500 },
   { id: 'gift', g: 'duo', duo: true, text: '동료에게 엽전 보내기', cur: () => G.stats.gifts || 0, goal: 1, hon: 2 },
   { id: 'joint', g: 'duo', duo: true, text: '합동 굿 벌이기', cur: () => G.stats.joint || 0, goal: 1, coins: 400, hon: 1 },
@@ -1731,8 +1756,7 @@ function missTick(dt) {
 }
 
 /* ================= actions ================= */
-function isAway(i) { const r = G.exp && G.exp.run; return !!r && !!r.cells && r.cells.includes(i); }
-function emptyCells() { const out = []; G.units.forEach((u, i) => { if (!u && !isAway(i)) out.push(i); }); return out; }
+function emptyCells() { const out = []; G.units.forEach((u, i) => { if (!u) out.push(i); }); return out; }
 function newUnit(t) { G.stats.seen[TYPES[t].id] = 1; return { id: G.nextId++, t, c: 1, cd: rand(0.1, 0.5), dir: 0, sil: 0, n: 0, busy: 0, cmd: 0 }; }
 /* same companions stack in one cell, up to 3 for 일반·희귀·영웅. a new one joins a stack with room, else takes an empty cell */
 function addUnit(t, prefer = -1, force = false) {
@@ -1744,10 +1768,10 @@ function addUnit(t, prefer = -1, force = false) {
   G.stats.seen[TYPES[t].id] = 1; G.auraDirty = true;
   return i;
 }
-/* 총 인원: like the original, at most 26 companions in all. a stack of three counts three, and the ones away on 출정 still count */
+/* 총 인원: like the original, at most 26 companions in all. a stack of three counts three, and the ones in the 굴 still count */
 function popOf() {
   let n = 0; for (const u of G.units) if (u) n += u.c || 1;
-  const r = G.exp && G.exp.run; if (r && r.units) for (const u of r.units) if (u) n += u.c || 1;
+  if (G.cave) for (const u of G.cave.units) n += u.c || 1;
   return n;
 }
 const popFull = () => popOf() >= BAL.unitCap;
@@ -1934,7 +1958,6 @@ function sell(i) {
 }
 function drop(from, to) {
   if (to < 0 || to === from || !G.units[from]) return false;
-  if (isAway(to)) { toast('출정 간 동료의 자리예요'); return false; }
   const a = G.units[from], b = G.units[to];
   if (b && a.t === b.t) {
     const room = capOf(a.t) - b.c;
@@ -1965,11 +1988,16 @@ function callChallenge(i) {
   toast(`${C.name} 등장! ${C.time}초 안에 잡으면 보상을 받아요`);
   return true;
 }
-/* 도깨비굴 출정 */
+/* ================= 출정: 굴에 넣어 두기 =================
+   운빨존많겜 던전처럼, 굴에 넣은 동료는 시간 제한 없이 굴 대장을 계속 쳐요. 대장이 쓰러지면 그 단계 보상을 받고
+   같은 동료가 다음 단계로 내려가요. 굴에 있는 동료는 마당 칸을 비워 주고(26명 수에는 들어가요), 양반이나 홍길동처럼
+   칠 때 엽전을 버는 동료는 굴에서도 벌어요. 둘이서 하면 원랜디나 나랜디처럼 같은 굴에 둘이 같이 넣어 패요.
+   같은 굴 대장을 둘이 나눠 갖는 건 보스처럼 해요: 서로 준 피해를 주고받아요 */
+function newCave() { return { floor: 1, hp: 0, max: 0, dealt: 0, pApplied: 0, units: [], wins: 0, loot: 0, acc: 0 }; }
 function caveFloor() {
-  const D = destOf(), L = D.floors, n = G.exp.floor, C = L[Math.min(n, L.length) - 1], extra = Math.max(0, n - L.length);
-  /* 1.4: the estimate counts every arrow and bolt, so the bosses got a little tougher to match */
-  return Object.assign({}, C, { n, hp: C.hp * 1.4 * D.hpMul * Math.pow(2.2, extra) * STAGES[G.stage].hp });
+  const D = destOf(), L = D.floors, n = G.cave.floor, C = L[Math.min(n, L.length) - 1], extra = Math.max(0, n - L.length);
+  /* 1.4: the estimate counts every arrow and bolt, so the bosses got a little tougher to match. two players share one, so it is tougher in 둘이서 */
+  return Object.assign({}, C, { n, hp: C.hp * 1.4 * CAVE_HP * D.hpMul * Math.pow(2.2, extra) * STAGES[G.stage].hp * (COOP.on ? COOP.hpMul : 1) });
 }
 /* against a crowd: how many of them one attack catches */
 function crowdHits(T) {
@@ -1990,8 +2018,9 @@ function crowdHits(T) {
 const reachMul = T => (T.range >= 3.8 ? 1.6 : T.range >= 3.2 ? 1 : 0.4);
 const isCtrl = T => !!(T.slow || T.stun || T.role === 'ctrl');
 /* what the place does to the whole party: 산성 wants holders, 저승 wants a mixed crowd */
-function destParty(cells) {
-  const D = destOf(), T = cells.filter(c => G.units[c]).map(c => TYPES[G.units[c].t]);
+const unitsAt = cells => cells.map(c => G.units[c]).filter(Boolean);
+function destParty(us) {
+  const D = destOf(), T = us.map(u => TYPES[u.t]);
   if (D.id === 'gate') { const n = Math.min(3, T.filter(isCtrl).length); return { mul: 1 + 0.6 * n, n }; }
   if (D.id === 'hell') { const f = new Set(T.map(t => t.fam)).size, g = new Set(T.map(t => Math.min(4, t.tier))).size; return { mul: 1 + 0.3 * Math.max(0, f - 1) + 0.15 * Math.max(0, g - 1), f, g }; }
   return { mul: 1 };
@@ -2019,8 +2048,8 @@ function expDps(u) {
   }
 }
 /* buffs travel with the party. 선비 speeds up the others, 무동 and 솟대 add damage, 장승 말뚝이 무당 make the cave boss take more */
-function partyBuffs(cells) {
-  const T = cells.filter(c => G.units[c]).map(c => TYPES[G.units[c].t]), b = { spd: 0, dmg: 0, sot: 0, mark: 0, curse: 0, markBy: '', curseBy: '' };
+function partyBuffs(us) {
+  const T = us.map(u => TYPES[u.t]), b = { spd: 0, dmg: 0, sot: 0, mark: 0, curse: 0, markBy: '', curseBy: '' };
   for (const t of T) {
     if (t.aura) b.spd++; if (t.dmgAura) b.dmg++; if (t.rngAura) b.sot++; if (t.bossAura) b.bo = (b.bo || 0) + 1;
     if (t.mark && t.mark > b.mark) { b.mark = t.mark; b.markBy = t.name; }
@@ -2028,35 +2057,52 @@ function partyBuffs(cells) {
   }
   return b;
 }
-function partyDps(cells) {
-  cells = cells.filter(c => G.units[c]);
-  const b = partyBuffs(cells);
+/* 자격루 makes the party hit harder in the 굴 */
+function partyDps(us) {
+  const b = partyBuffs(us);
   let sum = 0;
-  for (const c of cells) {
-    const t = TYPES[G.units[c].t], sp = b.spd - (t.aura ? 1 : 0), dm = b.dmg - (t.dmgAura ? 1 : 0), so = b.sot - (t.rngAura ? 1 : 0);
+  for (const u of us) {
+    const t = TYPES[u.t], sp = b.spd - (t.aura ? 1 : 0), dm = b.dmg - (t.dmgAura ? 1 : 0), so = b.sot - (t.rngAura ? 1 : 0);
     const bo = (b.bo || 0) - (t.bossAura ? 1 : 0);
-    sum += expDps(G.units[c]) * (1 + 0.25 * Math.min(2, sp)) * (1 + 0.2 * Math.min(2, dm) + 0.1 * Math.min(2, so)) * (1 + 0.15 * Math.min(2, Math.max(0, bo)));
+    sum += expDps(u) * (1 + 0.25 * Math.min(2, sp)) * (1 + 0.2 * Math.min(2, dm) + 0.1 * Math.min(2, so)) * (1 + 0.15 * Math.min(2, Math.max(0, bo)));
   }
-  return sum * (1 + b.mark) * (1 + b.curse) * destParty(cells).mul;
+  return sum * (1 + b.mark) * (1 + b.curse) * destParty(us).mul * (1 + (G.rel ? G.rel.exp || 0 : 0));
 }
-function expReady() { return !G.exp.run && G.exp.cd <= 0; }
-function expTime() { return CAVE_TIME + (G.rel ? G.rel.exp : 0); }
-/* how much of this floor's boss a cell (or a party) would cut down in time: 1 means just enough */
-function expRatio(cell) { return G.units[cell] ? partyDps([cell]) * expTime() / caveFloor().hp : 0; }
-function partyRatio(cells) { return partyDps(cells) * expTime() / caveFloor().hp; }
-/* old saves sent one cell; parties keep a list */
-function normExp() { const r = G.exp && G.exp.run; if (r && !r.cells) { r.cells = [r.cell]; r.units = [r.unit]; delete r.cell; delete r.unit; } }
+/* coins a money companion makes per second while it keeps hitting the 굴 대장: the same chances as on the yard */
+function caveLootRate(u) {
+  const T = TYPES[u.t]; if (!T.coinP && !T.steal) return 0;
+  const hits = (u.c || 1) * hitsOn1(T) / (T.cd * G.lvSpd[u.t]);
+  const amt = T.kind === 'coin' ? BAL.coinUnit * (1 + Math.floor(G.wave / 8)) : T.plates ? BAL.coinUnit * (1 + Math.floor(G.wave / 10)) : killCoins(G.wave);
+  return hits * ((T.coinP || 0) * amt + (T.steal || 0) * killCoins(G.wave) * 2);
+}
+const caveLootAll = us => us.reduce((a, u) => a + caveLootRate(u), 0);
+/* seconds the 굴 대장 has left with this party on it (and the friend's party, which the caller adds) */
+function caveEta(us, extra = 0) { const d = partyDps(us) + extra; return d > 0 ? Math.max(0, G.cave.hp) / d : Infinity; }
+function caveSetFloor() { const F = caveFloor(); G.cave.hp = G.cave.max = F.hp; G.cave.dealt = 0; G.cave.pApplied = 0; if (G.cave.units.length) G.stats.foeSeen[F.key] = 1; }
+/* 출정 보내기: up to five cells go into the 굴 and stay there. their cells are free at once */
 function startExp(cells) {
-  if (G.phase !== 'play' || !expReady()) return false;
+  if (G.phase !== 'play') return false;
   if (!Array.isArray(cells)) cells = [cells];
-  cells = [...new Set(cells)].filter(c => c >= 0 && c < NCELL && G.units[c]).slice(0, EXP_MAX);
-  if (!cells.length) return false;
-  const F = caveFloor(), dps = partyDps(cells);
-  G.exp.run = { cells, units: cells.map(c => G.units[c]), hp: F.hp, max: F.hp, t: expTime(), dps, floor: F.n, name: F.name, key: F.key };
-  cells.forEach(c => { G.units[c] = null; });
+  const C = G.cave, room = EXP_MAX - C.units.length;
+  cells = [...new Set(cells)].filter(c => c >= 0 && c < NCELL && G.units[c]).slice(0, Math.max(0, room));
+  if (!cells.length) { if (room <= 0) toast(`굴에는 ${EXP_MAX}칸까지 넣을 수 있어요`); return false; }
+  if (!C.max) caveSetFloor();
+  for (const c of cells) { C.units.push(G.units[c]); G.units[c] = null; }
+  G.stats.foeSeen[caveFloor().key] = 1;
   G.auraDirty = true; if (cells.includes(G.sel)) G.sel = -1;
-  G.stats.foeSeen[F.key] = 1;
-  emit({ k: 'expGo', cells, name: F.name, n: F.n });
+  emit({ k: 'expGo', cells, n: C.floor });
+  return true;
+}
+/* 불러오기: a companion in the 굴 comes back to an empty cell */
+function caveRecall(k) {
+  const C = G.cave, u = C.units[k]; if (!u || G.phase !== 'play') return false;
+  let cell = -1;
+  for (let i = 0; i < NCELL; i++) { const v = G.units[i]; if (v && v.t === u.t && v.c + (u.c || 1) <= capOf(u.t)) { cell = i; break; } }
+  if (cell < 0) { const e = emptyCells(); if (!e.length) { toast('마당에 빈 칸이 없어요'); return false; } cell = pick(e); }
+  C.units.splice(k, 1);
+  if (G.units[cell]) G.units[cell].c += u.c || 1; else G.units[cell] = u;
+  G.auraDirty = true;
+  emit({ k: 'caveBack', cell });
   return true;
 }
 function nearestMissingPart() {
@@ -2064,39 +2110,37 @@ function nearestMissingPart() {
   if (!sts.length) return -1;
   const o = sts[0]; const k = o.st.cells.findIndex(c => c < 0); return k >= 0 ? o.M.partIx[k] : -1;
 }
-function endExp(win) {
-  normExp();
-  const r = G.exp.run; if (!r) return;
-  G.exp.run = null; G.exp.cd = CAVE_CD;
-  const back = [];
-  r.cells.forEach((cell, k) => {
-    const u = r.units[k]; if (!u) return;
-    if (!G.units[cell]) { G.units[cell] = u; back.push(cell); }
-    else { const e = emptyCells(); if (e.length) { const c = pick(e); G.units[c] = u; back.push(c); } else G.coins += TIERS[TYPES[u.t].tier].sell * (u.c || 1); }
-  });
-  G.auraDirty = true;
-  const got = [];
-  if (win) {
-    const L = destOf().floors, F = L[Math.min(r.floor, L.length) - 1], scale = Math.pow(1.5, Math.max(0, r.floor - L.length)), rw = F.rw;
-    if (rw.coins) { const c = Math.round(rw.coins * scale); G.coins += c; got.push(`엽전 +${fmtC(c)}`); }
-    if (rw.hon) { G.hon += rw.hon; got.push(`혼 +${rw.hon}`); }
-    if (rw.silver) { G.stats.silverBonus += rw.silver; got.push(`은전 +${fmtC(rw.silver)}`); }
-    if (rw.unit) { const t = pick(poolOf(rw.unit)); if (addUnit(t) >= 0) got.push(`${TIERS[rw.unit].name} ${TYPES[t].name}`); else { G.coins += 1000; got.push('엽전 +1,000'); } }
-    if (rw.part) { const t = nearestMissingPart(); if (t >= 0 && addUnit(t) >= 0) got.push(`신화 재료 ${TYPES[t].name}`); else { G.hon += 3; got.push('혼 +3'); } }
-    if (rw.luck) { if (G.up[LUCK] < LUCK_MAX) { G.up[LUCK]++; got.push('소환 운 +1'); } else { G.coins += 800; got.push('엽전 +800'); } }
-    if (r.floor >= 6) { const j = Math.min(10, r.floor - 4); G.stats.jade = (G.stats.jade || 0) + j; got.push(`옥 +${j}`); }
-    G.exp.floor++; G.exp.wins++; G.stats.caveTop = Math.max(G.stats.caveTop, r.floor);
-  }
-  emit({ k: 'expEnd', win, cells: back, floor: r.floor, name: r.name, got });
-  const D = destOf();
-  toast(win ? `${D.label(r.floor)} ${r.name} 격파! ${got.join(' · ')}` : `${D.label(r.floor)}에서 물러났어요. 동료는 무사히 돌아왔어요`);
+/* 굴 대장이 쓰러졌어요: 보상을 받고 같은 동료가 다음 단계로 내려가요 */
+function caveClear() {
+  const C = G.cave, n = C.floor, L = destOf().floors, F = L[Math.min(n, L.length) - 1], scale = Math.pow(1.5, Math.max(0, n - L.length)), rw = F.rw, got = [];
+  if (rw.coins) { const c = Math.round(rw.coins * scale); G.coins += c; got.push(`엽전 +${fmtC(c)}`); }
+  if (rw.hon) { G.hon += rw.hon; got.push(`혼 +${rw.hon}`); }
+  if (rw.silver) { G.stats.silverBonus += rw.silver; got.push(`은전 +${fmtC(rw.silver)}`); }
+  if (rw.unit) { const t = pick(poolOf(rw.unit)); if (addUnit(t) >= 0) got.push(`${TIERS[rw.unit].name} ${TYPES[t].name}`); else { G.coins += 1000; got.push('엽전 +1,000'); } }
+  if (rw.part) { const t = nearestMissingPart(); if (t >= 0 && addUnit(t) >= 0) got.push(`신화 재료 ${TYPES[t].name}`); else { G.hon += 3; got.push('혼 +3'); } }
+  if (rw.luck) { if (G.up[LUCK] < LUCK_MAX) { G.up[LUCK]++; got.push('소환 운 +1'); } else { G.coins += 800; got.push('엽전 +800'); } }
+  if (n >= 6) { const j = Math.min(10, n - 4); G.stats.jade = (G.stats.jade || 0) + j; got.push(`옥 +${j}`); }
+  C.floor++; C.wins++; G.stats.caveTop = Math.max(G.stats.caveTop, n);
+  caveSetFloor();
+  emit({ k: 'caveWin', floor: n, name: F.name, got });
+  toast(`${destOf().label(n)} ${F.name} 격파! ${got.join(' · ')}`);
+}
+/* the friend hit the same 굴 대장: their damage this floor lands here too, and a floor they already broke is broken here as well */
+function caveShare(pf, pd) {
+  const C = G.cave; if (!C || typeof pf !== 'number' || typeof pd !== 'number') return;
+  if (!C.max) caveSetFloor();
+  for (let k = 0; k < 3 && pf > C.floor; k++) caveClear();
+  if (pf === C.floor && pd > C.pApplied) { C.hp -= pd - C.pApplied; C.pApplied = pd; }
 }
 function expTick(dt) {
-  if (G.exp.cd > 0) G.exp.cd = Math.max(0, G.exp.cd - dt);
-  normExp();
-  const r = G.exp.run; if (!r) return;
-  r.t -= dt; r.hp -= r.dps * dt;
-  if (r.hp <= 0) endExp(true); else if (r.t <= 0) endExp(false);
+  const C = G.cave; if (!C) return;
+  /* the floor is set from the start, so a friend's blows count even before you send anyone */
+  if (!C.max) caveSetFloor();
+  if (!C.units.length) { if (C.hp <= 0) caveClear(); return; }
+  const d = partyDps(C.units) * dt; C.hp -= d; C.dealt += d;
+  C.acc += caveLootAll(C.units) * dt;
+  if (C.acc >= 1) { const n = Math.floor(C.acc); C.acc -= n; G.coins += n; C.loot += n; G.stats.income = (G.stats.income || 0) + n; }
+  if (C.hp <= 0) caveClear();
 }
 /* recipe helpers */
 /* how much a unit is still wanted by this 고을's other recipes: 0 spare, 1 the only copy of a needed part (never taken by an any-slot) */
@@ -2979,6 +3023,8 @@ function aiSyncMe() {
     if (b.hp <= 0) { HIT_UID = 0; kill(b); if (G.phase !== 'play') return; }
   }
   if (AI.sent > AI.sentGot) { const d = AI.sent - AI.sentGot; AI.sentGot = AI.sent; G.coins += d; emit({ k: 'coin', x: 0, y: -HY - 0.2, v: d, big: true }); toast(`AI ${AI.nm}가 엽전 ${fmtC(d)}을 보냈어요`); }
+  /* the 굴 is shared: what the AI's party did to the 굴 대장 */
+  if (AI.G && AI.G.cave) caveShare(AI.G.cave.floor, AI.G.cave.dealt);
 }
 /* the AI's side: your damage on its boss, your clock, coins you sent it */
 function aiSyncAi() {
@@ -2989,10 +3035,11 @@ function aiSyncAi() {
   }
   if (m.wave === G.wave) { const diff = m.waveT - G.waveT; if (Math.abs(diff) > 0.5 && Math.abs(diff) < 20) G.waveT += diff * 0.25; }
   if (AI.gift > AI.giftGot) { G.coins += AI.gift - AI.giftGot; AI.giftGot = AI.gift; }
+  caveShare(m.cvf, m.cvd);
 }
 function aiStep(dt) {
   if (!AI.on || AI.out || !AI.G || AI.G.phase !== 'play') return;
-  AI.me = { bd: COOP.bossDmg, bw: COOP.bossW, wave: G.wave, waveT: G.waveT, coins: G.coins, myth: G.units.filter(u => u && TYPES[u.t].tier >= 4).length };
+  AI.me = { bd: COOP.bossDmg, bw: COOP.bossW, wave: G.wave, waveT: G.waveT, coins: G.coins, myth: G.units.filter(u => u && TYPES[u.t].tier >= 4).length, cvf: G.cave.floor, cvd: G.cave.dealt };
   const me = G, mine = { bossW: COOP.bossW, bossDmg: COOP.bossDmg, pApplied: COOP.pApplied, sync: COOP.sync }, t0 = toast, e0 = onEnd, fx = FX_ON;
   AI.meN = me.foes.length;
   let fell = false;
@@ -3042,6 +3089,11 @@ function aiThink() {
     const t = G.units[i].t;
     if (need.has(TYPES[t].id) && !G.units.some((u, j) => j !== i && u && u.t === t)) continue;
     mergeAt(i);
+  }
+  /* 굴: like you would, it parks a money companion or two there to earn while it hits the shared 굴 대장 */
+  if (G.wave >= 3 && G.cave.units.length < 2) {
+    const i = G.units.findIndex(u => u && TYPES[u.t].tier < 4 && (TYPES[u.t].coinP || TYPES[u.t].steal) && !need.has(TYPES[u.t].id));
+    if (i >= 0) startExp([i]);
   }
   /* 합동 굿: match what you put on the 굿상, a hon at a time, and now and then set one up itself */
   AI.jgT = (AI.jgT || 0) - AI_THINK;
@@ -5666,42 +5718,15 @@ function drawCurse(g, x, y, s) {
   g.moveTo(-w * 0.25, -h * 0.35); g.lineTo(w * 0.25, -h * 0.35); g.moveTo(0, -h * 0.4); g.lineTo(0, h * 0.35); g.moveTo(-w * 0.28, -h * 0.05); g.quadraticCurveTo(0, h * 0.12, w * 0.28, -h * 0.05); g.moveTo(-w * 0.22, h * 0.25); g.lineTo(w * 0.22, h * 0.25);
   g.stroke(); g.restore();
 }
-/* 도깨비굴 출정: the empty cell left behind shows a cave mouth, the fight's progress and the time left */
-function drawExpCell(g, r) {
-  (r.cells || []).forEach((i, k) => {
-    const CS = R.CS, cx = wx(cellX(i)), cy = wy(cellY(i)), s = 0.9 * CS;
-    g.save();
-    g.setLineDash([CS * 0.09, CS * 0.07]); g.lineDashOffset = -R.time * CS * 0.25;
-    g.strokeStyle = 'rgba(242,193,74,.8)'; g.lineWidth = Math.max(1.5, CS * 0.035);
-    g.beginPath(); RR(g, cx - s / 2, cy - s / 2, s, s, 0.14 * CS); g.stroke(); g.setLineDash([]);
-    const aw = CS * 0.34, ah = CS * 0.38, ay = cy + CS * 0.2;
-    const mc = destOf().mouth;
-    g.fillStyle = mc[0]; g.beginPath(); g.moveTo(cx - aw - CS * 0.07, ay); g.ellipse(cx, ay, aw + CS * 0.07, ah + CS * 0.06, 0, PI, TAU); g.closePath(); g.fill();
-    g.fillStyle = mc[1]; g.beginPath(); g.moveTo(cx - aw, ay); g.ellipse(cx, ay, aw, ah, 0, PI, TAU); g.closePath(); g.fill();
-    if (Math.sin(R.time * 11 + k * 1.7) > 0.2) { for (let j = 0; j < 3; j++) { const a = R.time * 7 + j * 2.1 + k; g.fillStyle = j % 2 ? 'rgba(255,230,140,.9)' : 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(cx + Math.cos(a) * aw * 0.45, ay - ah * 0.45 + Math.sin(a * 1.3) * ah * 0.25, CS * 0.03, 0, TAU); g.fill(); } }
-    const fs = Math.max(9, CS * 0.19);
-    g.font = `${fs}px "Jua",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (k === 0) {
-      const tl = Math.max(0, Math.min(1, r.t / (r.tMax || expTime()))), rr = CS * 0.13, ry = cy - s / 2 + CS * 0.17;
-      g.fillStyle = 'rgba(22,19,31,.8)'; g.beginPath(); g.arc(cx, ry, rr, 0, TAU); g.fill();
-      g.strokeStyle = tl > 0.3 ? '#ffd36a' : '#ef5a3a'; g.lineWidth = Math.max(2, CS * 0.04); g.lineCap = 'round';
-      g.beginPath(); g.arc(cx, ry, rr * 0.8, -PI / 2, -PI / 2 + TAU * tl); g.stroke();
-    }
-    const bw = s * 0.8, bh = Math.max(3, CS * 0.07), bx = cx - bw / 2, by = cy + s / 2 - bh - CS * 0.05;
-    g.fillStyle = 'rgba(22,19,31,.8)'; g.beginPath(); RR(g, bx - 1, by - 1, bw + 2, bh + 2, bh); g.fill();
-    g.fillStyle = '#e2563c'; g.beginPath(); RR(g, bx, by, Math.max(0, bw * r.hp / r.max), bh, bh / 2); g.fill();
-    g.restore();
-  });
-}
-/* while choosing who to send, each companion shows how much of the floor boss it would cut down in time */
+/* while choosing who goes into the 굴, each companion shows how hard it would hit the 굴 대장 next to the strongest one here */
 function drawExpPick(g) {
-  const CS = R.CS, fs = Math.max(9, CS * 0.2), sel = R.pickSel, tot = partyRatio(sel), done = tot >= 1;
+  const CS = R.CS, fs = Math.max(9, CS * 0.2), sel = R.pickSel, done = false;
   g.font = `${fs}px "Jua",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const a = 0.55 + 0.45 * Math.sin(R.time * 6);
+  const a = 0.55 + 0.45 * Math.sin(R.time * 6), d = G.units.map(u => (u ? partyDps([u]) : 0)), top = Math.max(1e-6, ...d);
   for (let i = 0; i < NCELL; i++) {
     const u = G.units[i]; if (!u) continue;
-    const on = sel.includes(i), q = expRatio(i);
-    const x = wx(cellX(i)), y = wy(cellY(i) - 0.44), w = CS * 0.62, h = Math.max(5, CS * 0.09);
+    const on = sel.includes(i), q = d[i] / top;
+    const x = wx(cellX(i)), y = wy(cellY(i) - 0.92), w = CS * 0.62, h = Math.max(5, CS * 0.09);
     if (on) { g.strokeStyle = done ? `rgba(95,211,154,${0.6 + 0.4 * a})` : `rgba(242,193,74,${0.6 + 0.4 * a})`; g.lineWidth = Math.max(2, CS * 0.05); g.beginPath(); RR(g, wx(cellX(i) - 0.46), wy(cellY(i) - 0.46), 0.92 * CS, 0.92 * CS, 0.14 * CS); g.stroke(); }
     g.fillStyle = 'rgba(22,19,31,.82)'; g.beginPath(); RR(g, x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4, h); g.fill();
     g.fillStyle = q >= 1 ? '#5fd39a' : on ? (done ? '#3fae6a' : '#e0a53a') : '#f2c14a'; g.beginPath(); RR(g, x - w / 2, y - h / 2, w * Math.min(1, q), h, h / 2); g.fill();
@@ -6143,7 +6168,6 @@ function renderFrame(dt) {
   if (R.duo && G.phase === 'play') drawJointTable(g);
   drawHelpers(g);
   for (let i = 0; i < NCELL; i++) { const u = G.units[i]; if (u) { const v = UVIS.get(u.id); if (v && v.cell === i) drawUnitBase(g, v, TYPES[u.t]); } }
-  if (G.phase === 'play' && G.exp && G.exp.run) drawExpCell(g, G.exp.run);
   if (G.fields && G.fields.length) drawFields(g);
   foeSprites();
   DRAWLIST.length = 0;
@@ -6202,13 +6226,12 @@ function bindInput(onSelect) {
       if (i >= 0 && G.units[i]) {
         const k = R.pickSel.indexOf(i);
         if (k >= 0) R.pickSel.splice(k, 1);
-        else if (R.pickSel.length >= EXP_MAX) toast(`출정은 한 번에 ${EXP_MAX}칸까지 보낼 수 있어요`);
+        else if (R.pickSel.length >= EXP_MAX - G.cave.units.length) toast(`굴에는 ${EXP_MAX}칸까지 넣을 수 있어요`);
         else R.pickSel.push(i);
         sfx('tap');
       }
       G.sel = -1; onSelect(); return;
     }
-    R.expInfo = isAway(i);
     if (i >= 0 && G.units[i]) {
       R.foeSel = null;
       drag = { from: i, uid: G.units[i].id, sx: e.clientX, sy: e.clientY, moved: false, x: cellX(i), y: cellY(i), hover: i };
@@ -6717,20 +6740,20 @@ function onEvent(e) {
         for (let i = 0; i < 6; i++) part(p.x + rand(-0.2, 0.2), p.y - 0.3, 0.4, rand(-0.3, 0.3), -rand(1.2, 2.2), 0.2, '#f2c14a', 0.05, 0.6, { g: 0.2, drag: 0.6 });
       }
       const p0 = unitPos(e.cells[0]);
-      fxText(p0.x, p0.y - 1.1, e.cells.length > 1 ? `${e.cells.length}명 출정! ${destOf().label(e.n)}` : `출정! ${destOf().label(e.n)}`, 'word', 1.1); sfx('chal'); break;
+      fxText(p0.x, p0.y - 1.1, `${e.cells.length > 1 ? e.cells.length + '명 ' : ''}${euro(destOf().place)}!`, 'word', 1.1); sfx('chal'); break;
     }
-    case 'expEnd': {
-      if (!e.cells.length) break;
-      for (const c of e.cells) { const p = unitPos(c); if (e.win) { fxRing(p.x, p.y - 0.15, 0.2, 1.1, '#f2c14a', 4, 0.6); burst(p.x, p.y, 0.5, 10, ['#ffd36a', '#fff3c0', '#e2563c'], 2.2, 0.05, 0.8, { up: 2 }); } else puff(p.x, p.y, 4, '#6a5a70', 0.14, 0.8); }
-      const p = unitPos(e.cells[0]);
-      if (e.win) {
-        fxFlash(p.x, p.y - 0.5, 1.0, '#ffd36a', 0.5, 0.5);
-        fxText(p.x, p.y - 1.3, `${destOf().label(e.floor)} 격파!`, 'big', 1.4);
-        e.got.slice(0, 3).forEach((t, k) => fxText(p.x, p.y - 1.75 - k * 0.38, t, 'coin', 1.6 + k * 0.15));
-        if (e.got.some(t => t.startsWith('엽전'))) flyCoin(p.x, p.y - 0.6, COIN_EL, 5);
-        shake(0.15); sfx('chalWin');
-      } else { fxText(p.x, p.y - 1.1, `${destOf().place}에서 물러났다…`, 'word', 1.2); sfx('gutfail'); }
-      break;
+    case 'caveBack': {
+      const p = unitPos(e.cell);
+      puff(p.x, p.y, 4, '#cfc6b4', 0.12, 0.6); fxRing(p.x, p.y - 0.15, 0.1, 0.7, '#9fe8cf', 4, 0.5); sfx('tap'); break;
+    }
+    case 'caveWin': {
+      /* the 굴 is off the yard: the cheer goes up over the top of your yard */
+      const x = 0, y = cellY(0) - 0.9;
+      fxFlash(x, y, 1.0, '#ffd36a', 0.5, 0.5);
+      fxText(x, y - 0.1, `${destOf().label(e.floor)} 격파!`, 'big', 1.4);
+      e.got.slice(0, 3).forEach((t, k) => fxText(x, y - 0.55 - k * 0.38, t, 'coin', 1.6 + k * 0.15));
+      if (e.got.some(t => t.startsWith('엽전'))) flyCoin(x, y, COIN_EL, 5);
+      sfx('chalWin'); break;
     }
     case 'curse': {
       fxLine(e.x0, e.y0 - 0.6, e.x, e.y - 0.4, '#b06aff', 0.03, 0.25, false);
@@ -7464,7 +7487,7 @@ const WEEK_POOL = [
   { id: 'wk5k', text: '도깨비 5,000마리 물리치기', stat: 'kills', goal: 5000, silver: 1500, jade: 20 },
   { id: 'wc8', text: '신화 8번 조합하기', stat: 'crafts', goal: 8, silver: 2000, jade: 30 },
   { id: 'wd15', text: '도전 귀신 15마리 잡기', stat: 'chalWins', goal: 15, silver: 1500, jade: 25 },
-  { id: 'wx10', text: '출정 10번 이기기 · 여러 판 합쳐서', stat: 'caveWins', goal: 10, silver: 1500, jade: 25 },
+  { id: 'wx10', text: '출정지 10단계 깨기 · 여러 판 합쳐서', stat: 'caveWins', goal: 10, silver: 1500, jade: 25 },
   { id: 'wg7', text: '일곱 판 놀기', stat: 'games', goal: 7, silver: 1200, jade: 20 },
   { id: 'ww60', text: '한 판에 제 60 마당 넘기기', stat: 'wave', goal: 61, silver: 2500, jade: 40, max: true },
   { id: 'wi3k', text: '경제 신화로 엽전 3,000 벌기', stat: 'income', goal: 3000, silver: 1200, jade: 20 },
@@ -7583,7 +7606,7 @@ const RELICS = [
   { id: 'angbu', g: 0, name: '앙부일구', era: '조선', desc: '보스 제한 시간', per: 3, key: 'bossTime', unit: '초' },
   { id: 'sangpyeong', g: 0, name: '상평통보', era: '조선', desc: '도깨비 처치 엽전', per: 0.08, key: 'kill', pct: true },
   { id: 'dalhang', g: 0, name: '백자 달항아리', era: '조선', desc: '판이 끝날 때 은전', per: 0.1, key: 'silver', pct: true },
-  { id: 'jagyeok', g: 0, name: '자격루', era: '조선', desc: '출정 제한 시간', per: 4, key: 'exp', unit: '초' },
+  { id: 'jagyeok', g: 0, name: '자격루', era: '조선', desc: '굴에서 치는 힘', per: 0.1, key: 'exp', pct: true },
   { id: 'cheomseong', g: 0, name: '첨성대', era: '신라', desc: '굿이 될 확률', per: 0.05, key: 'gut', pct: true },
 ];
 const relicVal = (r, lv) => (r.base || 0) + r.per * lv;
@@ -7798,7 +7821,7 @@ function finishGame() {
   SAVE.stats.income = (SAVE.stats.income || 0) + (st.income || 0);
   SAVE.stats.chalTop = Math.max(SAVE.stats.chalTop || 0, st.chalTop || 0);
   SAVE.stats.caveTop = Math.max(SAVE.stats.caveTop || 0, st.caveTop || 0);
-  SAVE.stats.caveWins = (SAVE.stats.caveWins || 0) + (G.exp ? G.exp.wins : 0);
+  SAVE.stats.caveWins = (SAVE.stats.caveWins || 0) + (G.cave ? G.cave.wins : 0);
   let firstClear = false, unlocked = -1;
   if (win) {
     SAVE.stats.wins++;
@@ -8072,8 +8095,9 @@ const HINTS = [
   '선비 둘레 여덟 칸에 공격형 동료를 모으면 더 빨리 때려요',
   '소환 운을 올리면 높은 등급이 더 잘 나와요',
   '도전 버튼으로 귀신을 불러 잡으면 엽전과 혼을 더 받아요. 아래 귀신일수록 세고 보상도 커요',
-  '도전 창에서 동료를 출정 보낼 수 있어요. 하회마을은 도깨비굴, 저잣거리부터는 고을마다 출정지와 유리한 동료가 달라요',
-  '출정은 여러 칸을 같이 보낼 수 있어요. 숫자를 더해서 100%가 넘으면 이겨요',
+  '도전 창에서 동료를 굴에 넣어 둘 수 있어요. 넣어 둔 동료는 시간 제한 없이 굴 대장을 계속 치고, 그 칸은 비어요',
+  '양반이나 홍길동처럼 칠 때 엽전을 버는 동료는 굴에서도 벌어요. 둘이서 하면 같은 굴을 둘이 같이 패요',
+  '굴에 넣은 동료는 도전 창에서 누르면 마당으로 돌아와요',
   '무당이 부정을 씌우면 물귀신이 다시 일어나지 못하고 이무기도 체력이 안 차요',
   '사물놀이패는 마당의 일반·희귀 동료를, 팔도 의병은 영웅 동료를 세게 해 줘요',
   '신화 아래 파란 막대가 차면 궁극기가 저절로 터져요',
@@ -8123,33 +8147,27 @@ const uiHeld = () => PRESS.on || performance.now() - PRESS.up < 160;
 function refreshInfo() {
   if (G.phase === 'play' && R.pickExp) {
     if (el.info.hidden) el.info.hidden = false;
-    R.pickSel = R.pickSel.filter(c => G.units[c]);
-    const F = caveFloor(), sel = R.pickSel, q = partyRatio(sel), pct = Math.round(q * 100), key = 'pick' + F.n + ':' + sel.join(',') + ':' + pct;
+    const C = G.cave, room = EXP_MAX - C.units.length;
+    R.pickSel = R.pickSel.filter(c => G.units[c]).slice(0, Math.max(0, room));
+    const F = caveFloor(), sel = R.pickSel, us = C.units.concat(unitsAt(sel)), P = partnerCave();
+    const eta = caveEta(us, P ? P.dps : 0), loot = caveLootAll(us) * 60;
+    const key = 'pick' + F.n + ':' + sel.join(',') + ':' + etaText(eta) + ':' + Math.round(loot) + ':' + room;
     if (cache.infoKey === key || uiHeld()) return;
     cache.infoKey = key;
-    const verdict = !sel.length ? `동료를 눌러 고르세요. 최대 ${EXP_MAX}칸` : q >= 1.3 ? `합계 ${pct}% · 넉넉해요` : q >= 1 ? `합계 ${pct}% · 빠듯해요` : `합계 ${pct}% · 아직 모자라요`;
-    const B = partyBuffs(sel), bl = [];
+    const verdict = !sel.length ? `동료를 눌러 고르세요. 남은 자리 ${room}칸` : `이 대장까지 ${etaText(eta)}${loot >= 1 ? ` · 엽전 1분에 +${fmtC(Math.round(loot))}` : ''}`;
+    const B = partyBuffs(us), bl = [];
     if (B.spd) bl.push(`선비 공속 +${25 * Math.min(2, B.spd)}%`);
     if (B.dmg) bl.push(`무동 +${20 * Math.min(2, B.dmg)}%`);
     if (B.sot) bl.push(`솟대 +${10 * Math.min(2, B.sot)}%`);
     if (B.bo) bl.push(`돌하르방 +${15 * Math.min(2, B.bo)}%`);
     if (B.mark) bl.push(`${B.markBy} 받는 피해 +${Math.round(B.mark * 100)}%`);
     if (B.curse) bl.push(`${B.curseBy} 부정 +${Math.round(B.curse * 100)}%`);
-    const D = destOf(), P = destParty(sel);
-    if (D.id === 'gate' && sel.length) bl.push(P.n ? `묶는 동료 ${P.n} · 모두 +${Math.round((P.mul - 1) * 100)}%` : '묶는 동료가 없어요');
-    if (D.id === 'hell' && sel.length) bl.push(`패거리 ${P.f}가지 · 등급 ${P.g}가지 · +${Math.round((P.mul - 1) * 100)}%`);
-    el.info.innerHTML = `<img alt="" src="${foePortraitURL(F.key, 40)}"><div class="it"><span class="l1"><b>${D.label(F.n)} ${esc(F.name)}</b></span><small>${verdict}</small><small${bl.length ? ' style="color:#9fe8cf"' : ''}>${bl.length ? '같이 간 버프 ' + bl.join(' · ') : (D.id === 'cave' ? '숫자를 더해서 100%가 넘으면 이겨요' : esc(D.why))}</small></div><div class="ibtns"><button class="mergebtn" type="button" id="expGoBtn" ${sel.length ? '' : 'disabled'}>출발</button><button class="sell" type="button" id="expCancel">취소</button></div>`;
+    const D = destOf(), PP = destParty(us);
+    if (D.id === 'gate' && us.length) bl.push(PP.n ? `묶는 동료 ${PP.n} · 모두 +${Math.round((PP.mul - 1) * 100)}%` : '묶는 동료가 없어요');
+    if (D.id === 'hell' && us.length) bl.push(`패거리 ${PP.f}가지 · 등급 ${PP.g}가지 · +${Math.round((PP.mul - 1) * 100)}%`);
+    el.info.innerHTML = `<img alt="" src="${foePortraitURL(F.key, 40)}"><div class="it"><span class="l1"><b>${D.label(F.n)} ${esc(F.name)}</b></span><small>${verdict}</small><small${bl.length ? ' style="color:#9fe8cf"' : ''}>${bl.length ? '같이 간 버프 ' + bl.join(' · ') : esc(D.why)}</small></div><div class="ibtns"><button class="mergebtn" type="button" id="expGoBtn" ${sel.length ? '' : 'disabled'}>넣기</button><button class="sell" type="button" id="expCancel">취소</button></div>`;
     $('expCancel').addEventListener('click', () => { R.pickExp = false; R.pickSel = []; cache.infoKey = ''; refreshInfo(); });
     $('expGoBtn').addEventListener('click', () => { if (startExp(R.pickSel.slice())) { R.pickExp = false; R.pickSel = []; } cache.infoKey = ''; refreshInfo(); });
-    return;
-  }
-  const r = G.exp && G.exp.run;
-  if (G.phase === 'play' && R.expInfo && r && r.cells && G.sel < 0) {
-    const key = 'exp' + r.floor + ':' + Math.ceil(r.t) + ':' + Math.ceil(r.hp / r.max * 100);
-    if (cache.infoKey === key || uiHeld()) return;
-    cache.infoKey = key;
-    const T = TYPES[r.units[0].t], names = r.units.map(u => TYPES[u.t].name + (u.c > 1 ? '×' + u.c : ''));
-    el.info.innerHTML = `<img alt="" src="${portraitURL(T.id, 40)}"><div class="it"><span class="l1"><b>${r.units.length > 1 ? `${r.units.length}명 출정 중` : `${esc(names[0])} 출정 중`}</b></span><small>굴 ${r.floor}층 ${esc(r.name)} · 남은 체력 ${Math.max(0, Math.ceil(r.hp / r.max * 100))}% · ${Math.ceil(r.t)}초 남음</small><small>${r.units.length > 1 ? esc(names.join(', ')) : '이기든 지든 이 칸으로 돌아와요'}</small></div>`;
     return;
   }
   const u = G.sel >= 0 ? G.units[G.sel] : null;
@@ -8274,37 +8292,47 @@ function caveRewardText(n) {
   if (rw.luck) o.push('소환 운 +1');
   return o.join(' · ');
 }
+/* how long a 굴 대장 has left, said simply */
+const etaText = t => (!isFinite(t) ? '못 깎아요' : t < 60 ? `${Math.max(1, Math.ceil(t))}초` : t < 3600 ? `${Math.floor(t / 60)}분${t % 60 >= 5 ? ` ${Math.round(t % 60)}초` : ''}` : '한참');
+/* the friend's side of the shared 굴: who they put in and how hard they hit */
+function partnerCave() {
+  if (AI.on && !AI.out && AI.G && AI.G.cave) return { us: AI.G.cave.units, dps: withAI(() => partyDps(G.cave.units)) || 0, nm: AI.nm };
+  const p = CO.partner;
+  if (R.mode === 'net' && p && p.rd === CO.rd && p.ph === 'play' && Array.isArray(p.cv)) {
+    const us = String(p.cu || '').split(',').filter(Boolean).map(x => { const [t, c] = x.split('x'); return { t: +t, c: +(c || 1) }; }).filter(u => TYPES[u.t]);
+    return { us, dps: +p.cv[2] || 0, nm: pname() };
+  }
+  return null;
+}
+function caveChip(u, k, mine) {
+  const T = TYPES[u.t], c = u.c > 1 ? `<i class="num">${u.c}</i>` : '';
+  return mine ? `<button class="cvb" type="button" data-cvb="${k}" aria-label="${esc(T.name)} 마당으로 불러오기"><img alt="" src="${portraitURL(T.id, 40)}">${c}</button>` : `<span class="cvb is-p" title="${esc(T.name)}"><img alt="" src="${portraitURL(T.id, 32)}">${c}</span>`;
+}
 function renderChal(force) {
   if (el.csheet.hidden) return;
-  const r = G.exp.run, F = caveFloor(), eready = expReady();
-  const best = r ? 0 : G.units.reduce((m, u, i) => (u ? Math.max(m, expRatio(i)) : m), 0);
-  const hint = best >= 1.3 ? '혼자서도 넉넉히 이길 동료가 있어요' : best >= 1 ? '혼자서 빠듯하게 이길 동료가 있어요' : `여러 명을 함께 보내 보세요. 최대 ${EXP_MAX}칸`;
+  const C = G.cave, F = caveFloor(), D = destOf(), P = partnerCave(), room = EXP_MAX - C.units.length;
   const st = CHALS.map((C, i) => { const active = G.foes.some(f => f.chal === C.id && !f.dead); return { active, ready: !active && G.chalCd[i] <= 0, early: G.wave < C.rec }; });
-  /* what decides the layout: who is ready or out on the yard, the expedition state. seconds and bars are not in here */
-  const sig = st.map(o => (o.active ? 'a' : o.ready ? 'r' : 'c') + (o.early ? 'e' : '')).join('|') + '|' + G.exp.floor + '|' + (r ? 'run' + r.floor + r.units.length : 'cave' + F.n + eready + hint);
+  /* what decides the layout: who is ready or out on the yard, who is in the 굴. seconds and bars are not in here */
+  const sig = st.map(o => (o.active ? 'a' : o.ready ? 'r' : 'c') + (o.early ? 'e' : '')).join('|') + '|' + C.floor + '|' + C.units.map(u => u.id + 'x' + u.c).join(',') + '|' + (P ? P.us.map(u => u.t + 'x' + u.c).join(',') : '-');
   if (force || (sig !== cache.csig && !uiHeld())) {
     cache.csig = sig;
-    let ex;
-    if (r) {
-      const lead = TYPES[r.units[0].t];
-      ex = `<div class="recipe exp is-run"><img class="mi" alt="" src="${portraitURL(lead.id, 52)}"><div><div class="nm">${destOf().label(r.floor)}에서 싸우는 중<small>${esc(lead.name)}${r.units.length > 1 ? ` 외 ${r.units.length - 1}명` : ''}</small></div><p class="exl">${esc(r.name)} 남은 체력 <span data-x="hp"></span>%</p><div class="pc exs"><div class="bar red" style="width:90px"><i data-x="hpb"></i></div><span data-x="t"></span>초 남음</div></div><span class="exn num" data-x="t2"></span></div>`;
-    } else {
-      ex = `<div class="recipe exp"><img class="mi" alt="" src="${foePortraitURL(F.key, 52)}"><div><div class="nm">${destOf().label(F.n)} · ${esc(F.name)}<small>체력 ${fmt(F.hp)} · ${CAVE_TIME}초</small></div><p class="exl">${esc(destOf().why)}. 싸우는 동안 보낸 칸은 비어요</p><div class="pc exr">${caveRewardText(F.n)}</div><div class="pc exs" data-x="es"></div></div><button class="btn-sm${eready ? ' is-go' : ''}" type="button" data-exp="1" ${eready ? '' : 'disabled'}>보내기</button></div>`;
-    }
+    const mine = C.units.map((u, k) => caveChip(u, k, true)).join('') + '<span class="cvb is-empty"></span>'.repeat(Math.max(0, room));
+    const ex = `<div class="recipe exp cave"><img class="mi" alt="" src="${foePortraitURL(F.key, 52)}"><div><div class="nm">${D.label(F.n)} · ${esc(F.name)}</div><div class="pc exs"><div class="bar red" style="width:96px"><i data-x="hpb"></i></div><span data-x="hp"></span></div><div class="pc exr">${caveRewardText(F.n)}</div></div><button class="btn-sm${room ? ' is-go' : ''}" type="button" data-exp="1" ${room ? '' : 'disabled'}>보내기</button><div class="cvrow">${mine}</div>${P ? `<div class="cvrow cvp"><small>${esc(P.nm)}</small>${P.us.map(u => caveChip(u, 0, false)).join('') || '<small>아직 아무도 없어요</small>'}</div>` : ''}<div class="pc exs cvl" data-x="loot"></div></div>`;
     const list = CHALS.map((C, i) => {
       const o = st[i];
       const rw = [`엽전 +${fmtC(C.coins)}`].concat(C.hon ? [`혼 +${C.hon}`] : [], C.silver ? [`은전 +${fmtC(C.silver)}`] : [], C.unit ? [`${TIERS[C.unit].name} 동료`] : []).join(' · ');
       return `<div class="recipe${o.early ? ' is-early' : ''}"><img class="mi" alt="" src="${chalPortraitURL(C.id, 52)}"><div><div class="nm">${esc(C.name)}<small>${C.level} · 체력 ${fmt(C.hp * STAGES[G.stage].hp)} · ${C.time}초</small></div><p style="margin:2px 0 0;font-size:12px;line-height:1.4">${esc(C.desc)}</p><div class="pc" style="font-size:12px;color:var(--dan-gold);margin-top:3px">${rw}</div><div class="pc" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--hanji-dim)"><div class="bar" style="width:70px"><i data-cbar="${i}"></i></div><span data-cst="${i}"></span></div></div><button class="btn-sm${o.ready ? ' is-go' : ''}" type="button" data-call="${i}" ${o.ready ? '' : 'disabled'}>부르기</button></div>`;
     }).join('');
-    el.clist.innerHTML = `<div class="csect">${destOf().place} 출정 <small>단계마다 세지고 보상도 커져요</small></div>${ex}<div class="csect">도전 귀신 <small>뒤로 갈수록 세고 보상도 커요</small></div>${list}`;
+    el.clist.innerHTML = `<div class="csect">${destOf().place} <small>넣어 두면 계속 싸워요. 누르면 불러와요</small></div>${ex}<div class="csect">도전 귀신 <small>뒤로 갈수록 세고 보상도 커요</small></div>${list}`;
   }
   /* the moving parts, changed in place so nothing under a finger is replaced */
   const put = (n, t) => { if (n && n.textContent !== t) n.textContent = t; }, q = s => el.clist.querySelector(s);
-  if (r) {
-    const hp = Math.max(0, r.hp / r.max * 100);
-    put(q('[data-x="hp"]'), String(Math.ceil(hp))); put(q('[data-x="t"]'), String(Math.ceil(r.t))); put(q('[data-x="t2"]'), String(Math.ceil(r.t)));
+  {
+    const hp = C.max ? Math.max(0, C.hp / C.max * 100) : 100, eta = caveEta(C.units, P ? P.dps : 0), lm = caveLootAll(C.units) * 60;
+    put(q('[data-x="hp"]'), `${Math.ceil(hp)}%${C.units.length || (P && P.us.length) ? ` · ${etaText(eta)}` : ''}`);
     const b = q('[data-x="hpb"]'); if (b) b.style.width = hp.toFixed(1) + '%';
-  } else put(q('[data-x="es"]'), eready ? hint : `${Math.ceil(G.exp.cd)}초 뒤 다시 보낼 수 있어요`);
+    put(q('[data-x="loot"]'), C.loot || lm >= 1 ? `굴에서 번 엽전 ${fmtC(C.loot)}${lm >= 1 ? ` · 1분에 +${fmtC(Math.round(lm))}` : ''}` : room ? `동료를 넣어 두세요. ${room}칸 남았어요` : '');
+  }
   CHALS.forEach((C, i) => {
     const o = st[i], cd = G.chalCd[i];
     put(q(`[data-cst="${i}"]`), o.active ? '마당에 있어요' : cd > 0 ? `${Math.ceil(cd)}초 뒤 부를 수 있어요` : o.early ? `제 ${C.rec} 마당쯤부터 추천` : '지금 부를 수 있어요');
@@ -8313,7 +8341,8 @@ function renderChal(force) {
 }
 el.clist.addEventListener('click', e => {
   const b = e.target.closest('[data-call]'); if (b && callChallenge(+b.dataset.call)) { closeChal(); return; }
-  const x = e.target.closest('[data-exp]'); if (x && expReady()) { closeChal(); G.sel = -1; R.pickExp = true; R.pickSel = []; R.expInfo = false; cache.infoKey = ''; refreshInfo(); sfx('click'); }
+  const k = e.target.closest('[data-cvb]'); if (k) { if (caveRecall(+k.dataset.cvb)) { sfx('tap'); renderChal(true); } return; }
+  const x = e.target.closest('[data-exp]'); if (x && G.cave.units.length < EXP_MAX) { closeChal(); G.sel = -1; R.pickExp = true; R.pickSel = []; cache.infoKey = ''; refreshInfo(); sfx('click'); }
 });
 function openChal() { closeSide(); closeRecipes(); el.gsheet.hidden = true; el.csheet.hidden = false; renderChal(true); sfx('click'); }
 function closeChal() { el.csheet.hidden = true; }
@@ -9110,7 +9139,7 @@ el.lobby.addEventListener('click', e => {
 onEnd = reason => {
   AI.on = false;
   if (netCoop() && COOP.onEnd) COOP.onEnd(reason);
-  closeRecipes(); closeChal(); closeSide(); drag = null; clearRun(); R.pickExp = false; R.expInfo = false;
+  closeRecipes(); closeChal(); closeSide(); drag = null; clearRun(); R.pickExp = false;
   const r = finishGame(), S = STAGES[G.stage];
   musicMode('off'); sfx(reason === 'win' ? 'win' : 'lose');
   const B = bossAt(G.wave);
@@ -9279,10 +9308,12 @@ function uiTick(dt) {
     setText(el.mythSub, 'ms', ready ? '' : near && near.st.have ? `${near.st.have}/${near.M.parts.length} ${TYPES[near.M.ix].name}` : '조합표');
     renderRecipes(false);
     renderDuoBar();
-    const live = G.foes.some(f => f.chal && !f.dead), nc = CHALS.filter((C, i) => chalReady(i) && G.wave >= C.rec).length + (expReady() && G.wave >= 3 ? 1 : 0), xr = G.exp.run;
+    const live = G.foes.some(f => f.chal && !f.dead), cv = G.cave, nc = CHALS.filter((C, i) => chalReady(i) && G.wave >= C.rec).length + (!cv.units.length && G.wave >= 3 ? 1 : 0);
     el.chalBadge.hidden = !nc; setText(el.chalBadge, 'cb', String(nc));
-    setClass(el.chalBtn, 'cr', 'is-ready', nc > 0 && !live && !xr);
-    setText(el.chalSub, 'cs', live ? '잡는 중' : xr ? `출정 ${Math.ceil(xr.t)}초` : nc ? '도전 · 출정' : `${Math.ceil(Math.min(...G.chalCd, G.exp.cd || 99))}초`);
+    setClass(el.chalBtn, 'cr', 'is-ready', nc > 0 && !live);
+    /* while someone is in the 굴, a thin bar on the 도전 button shows its 대장's health */
+    { const on = cv.units.length > 0, bar = $('caveBar'); if (bar && bar.hidden === on) bar.hidden = !on; if (on && bar) { const w = (cv.max ? Math.max(0, cv.hp / cv.max) * 100 : 100).toFixed(0) + '%'; if (bar.firstChild.style.width !== w) bar.firstChild.style.width = w; } }
+    setText(el.chalSub, 'cs', live ? '잡는 중' : cv.units.length ? `${destOf().label(cv.floor)} ${cv.max ? Math.ceil(Math.max(0, cv.hp / cv.max) * 100) : 100}%` : nc ? '도전 · 출정' : `${Math.ceil(Math.min(...G.chalCd))}초`);
     renderChal(false);
     const danger = p >= 0.6;
     if (!G.boss) musicMode(danger ? 'danger' : 'play');
@@ -9333,7 +9364,7 @@ function startGame() {
   UVIS.clear(); FX.length = 0; PART.length = 0; TEXT.length = 0; FLY.length = 0;
   const st = R.coopStage != null ? R.coopStage : stageUnlocked(SAVE.stageSel) ? SAVE.stageSel : 0;
   R.theme = STAGES[st].theme;
-  R.pickExp = false; R.pickSel = []; R.expInfo = false;
+  R.pickExp = false; R.pickSel = [];
   R.duo = !!COOP.on; PVIS.clear(); jointReset(); closeJoint();
   newGame(lvMulArr(), lvSpdArr(), st, relicBonuses()); cache.save = 0; cache.coinShow = null;
   /* this run's 절기: from the round with a friend, otherwise any of the 24 */
@@ -9534,7 +9565,6 @@ function restore(state) {
     for (const u of live.slice(NCELL)) state.coins = (state.coins || 0) + (TIERS[TYPES[u.t] ? TYPES[u.t].tier : 0].sell || 0) * (u.c || 1);
     state.units = keep.concat(Array(NCELL - keep.length).fill(null));
     state.spd = Array(NCELL).fill(1); state.dmgN = Array(NCELL).fill(1); state.rngB = Array(NCELL).fill(0); delete state.bossN;
-    if (state.exp && state.exp.run) state.exp.run = null;
   }
   const base = makeState('play', state.speed || 1);
   G = Object.assign(base, state, { paused: true, sel: -1, ev: [], shots: [], pend: [], auraDirty: true });
@@ -9543,11 +9573,18 @@ function restore(state) {
   if (!G.tierBuff) G.tierBuff = {};
   G.stats = Object.assign(makeState('play').stats, state.stats || {});
   G.chalCd = CHALS.map((C, i) => (Array.isArray(state.chalCd) && typeof state.chalCd[i] === 'number' ? state.chalCd[i] : C.cd * 0.3));
-  G.exp = Object.assign({ floor: 1, cd: 0, run: null, wins: 0 }, state.exp || {});
-  normExp();
+  /* old saves had the 30-second 출정: its floor and wins carry over, and whoever was out goes into the 굴 */
+  G.cave = Object.assign(newCave(), state.cave || {});
+  if (state.exp) {
+    if (!state.cave) { G.cave.floor = state.exp.floor || 1; G.cave.wins = state.exp.wins || 0; }
+    const r = state.exp.run, us = r ? (r.units || [r.unit]) : [];
+    for (const u of us) if (u && G.cave.units.length < EXP_MAX) G.cave.units.push(u);
+    delete G.exp;
+  }
+  if (!Array.isArray(G.cave.units)) G.cave.units = [];
   G.lvMul = lvMulArr(); G.lvSpd = lvSpdArr();
   if (!Array.isArray(G.rngB) || G.rngB.length !== NCELL) G.rngB = Array(NCELL).fill(0);
-  R.pickExp = false; R.pickSel = []; R.expInfo = false;
+  R.pickExp = false; R.pickSel = [];
   G.boss = G.foes.find(f => f.boss) || null;
   return true;
 }
@@ -9765,6 +9802,8 @@ function coopSnap() {
     o.hz = CO.hitLog; o.ha = CO.hitIn;
     o.bw = COOP.bossW; o.bd = Math.round(COOP.bossDmg); o.bh = G.boss && !G.boss.dead ? Math.round(G.boss.hp / G.boss.max * 100) : -1;
     o.gs = CO.giftSent;
+    /* the shared 굴: the floor, what you did to its 대장 on this floor, how hard your party hits, and who is in */
+    if (G.cave) { o.cv = [G.cave.floor, Math.round(G.cave.dealt), Math.round(partyDps(G.cave.units))]; o.cu = G.cave.units.map(u => u.t + (u.c > 1 ? 'x' + u.c : '')).join(','); }
     o.jg = [JOINT.n, JOINT.a]; if (CO.jr) o.jr = CO.jr;
     o.mo = STAGES[G.stage || 0].myths.filter(id => !MYTH_BY[id].secret && mythOpenSelf(id, G.stage || 0));
   }
@@ -9832,6 +9871,7 @@ COOP.sync = () => {
     const d = p.bd - COOP.pApplied; COOP.pApplied = p.bd; b.hp -= d;
     if (b.hp <= 0) { HIT_UID = 0; kill(b); }
   }
+  if (Array.isArray(p.cv)) caveShare(p.cv[0], p.cv[1]);
   if (NET.role === 'guest') {
     if (p.sp && G.speed !== p.sp) G.speed = p.sp;
     if (p.w === G.wave && typeof p.wt === 'number') { const diff = p.wt - G.waveT; if (Math.abs(diff) > 0.5 && Math.abs(diff) < 20) G.waveT += diff * 0.25; }
@@ -10378,7 +10418,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = '59936a3f79';
+const APP_BUILD = '6f0a3c01c5';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -10478,7 +10518,7 @@ if ('serviceWorker' in navigator && !window.claude && (location.protocol === 'ht
 window.claude?.hot?.snapshot?.(() => ({ state: serialize() }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 joinFromLink();
-window.__tal = { AU, popOf, popFull, lab: () => ({ computePose, newPose, drawPuppet, PUP, KEYS, R, TYPES, TYPE_IX, spriteReady }), grantRelics, moneyMul, destOf, JOINT, jointPut, COMBOS, SEASONS, seasonOf, storyN, unlockStory, comboTick, netFoes, partnerView, PVIS, AI, aiBegin, aiStep, aiSnap, aiSave, aiResume, aiStop, mmStart, mmStop, MM, mmId, APP, appInstall, openAppGuide, appHello, checkUpdate, keepAwake, mythOpen, mythOpenSelf, unlockMyth, MYTH_FREE, openMythCard, claimRoad, roadReward, COOP, NET, CO, coopBegin, coopEnter, netClose, coopInvite, joinURL, saveCode, readCode, importSave, mergeSaves, BAL, get G() { return G; }, grantRelics, relicLv, relicCopies, relicUp, relicNeed, migrate, needFor, canLevel, levelUp, newGame, newFoe, placeFoe, BOSS_DEF, FOES, spawnBoss, update, summon, gamble, upgrade, sell, drop, craft, recipeState, summonCost, upCost, TYPES, TIERS, TIER_POOL, MYTHS, setFx(v) { FX_ON = v; }, endGame, R, startGame, goLobby, get SAVE() { return SAVE; }, cellX, cellY, finishGame, AU, playStep, MODES, canMergeAt, mergeAt, hasRoom, capOf, TIER_MUL, STAGES, openPouch, buyPouch, claimAtt, tweenSilver, selectTab, FAM_KEYS, CHALS, chalReady, callChallenge, saveRun, savedRun, resumeRun, serialize, restore, startExp, expRatio, caveFloor, expReady, CAVE, endExp, chalPortraitURL, foePortraitURL, portraitURL, partyRatio, buildArt, PORTRAIT_CACHE, charm, GUTS, gutP, PITY_MAX, applyLevels, lvPerks, ROSTER, PARTS_OF, LIVE, openRecipes, openCodex, renderTab, unitLvHTML, lvOf, payInterest, addField, legNeed, poolOf, summonOdds, partyBuffs, partyDps, openGut, setPixel(v, o) { if (o) Object.assign(PIX, o); setPixel(v); }, PIX };
+window.__tal = { AU, popOf, popFull, startExp, caveRecall, expTick, caveFloor, partnerCave, lab: () => ({ computePose, newPose, drawPuppet, PUP, KEYS, R, TYPES, TYPE_IX, spriteReady }), grantRelics, moneyMul, destOf, JOINT, jointPut, COMBOS, SEASONS, seasonOf, storyN, unlockStory, comboTick, netFoes, partnerView, PVIS, AI, aiBegin, aiStep, aiSnap, aiSave, aiResume, aiStop, mmStart, mmStop, MM, mmId, APP, appInstall, openAppGuide, appHello, checkUpdate, keepAwake, mythOpen, mythOpenSelf, unlockMyth, MYTH_FREE, openMythCard, claimRoad, roadReward, COOP, NET, CO, coopBegin, coopEnter, netClose, coopInvite, joinURL, saveCode, readCode, importSave, mergeSaves, BAL, get G() { return G; }, grantRelics, relicLv, relicCopies, relicUp, relicNeed, migrate, needFor, canLevel, levelUp, newGame, newFoe, placeFoe, BOSS_DEF, FOES, spawnBoss, update, summon, gamble, upgrade, sell, drop, craft, recipeState, summonCost, upCost, TYPES, TIERS, TIER_POOL, MYTHS, setFx(v) { FX_ON = v; }, endGame, R, startGame, goLobby, get SAVE() { return SAVE; }, cellX, cellY, finishGame, AU, playStep, MODES, canMergeAt, mergeAt, hasRoom, capOf, TIER_MUL, STAGES, openPouch, buyPouch, claimAtt, tweenSilver, selectTab, FAM_KEYS, CHALS, chalReady, callChallenge, saveRun, savedRun, resumeRun, serialize, restore, caveEta, caveLootRate, CAVE, chalPortraitURL, foePortraitURL, portraitURL, buildArt, PORTRAIT_CACHE, charm, GUTS, gutP, PITY_MAX, applyLevels, lvPerks, ROSTER, PARTS_OF, LIVE, openRecipes, openCodex, renderTab, unitLvHTML, lvOf, payInterest, addField, legNeed, poolOf, summonOdds, partyBuffs, partyDps, openGut, setPixel(v, o) { if (o) Object.assign(PIX, o); setPixel(v); }, PIX };
 
 })();
 </script>

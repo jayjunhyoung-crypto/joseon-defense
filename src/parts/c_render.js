@@ -785,42 +785,15 @@ function drawCurse(g, x, y, s) {
   g.moveTo(-w * 0.25, -h * 0.35); g.lineTo(w * 0.25, -h * 0.35); g.moveTo(0, -h * 0.4); g.lineTo(0, h * 0.35); g.moveTo(-w * 0.28, -h * 0.05); g.quadraticCurveTo(0, h * 0.12, w * 0.28, -h * 0.05); g.moveTo(-w * 0.22, h * 0.25); g.lineTo(w * 0.22, h * 0.25);
   g.stroke(); g.restore();
 }
-/* 도깨비굴 출정: the empty cell left behind shows a cave mouth, the fight's progress and the time left */
-function drawExpCell(g, r) {
-  (r.cells || []).forEach((i, k) => {
-    const CS = R.CS, cx = wx(cellX(i)), cy = wy(cellY(i)), s = 0.9 * CS;
-    g.save();
-    g.setLineDash([CS * 0.09, CS * 0.07]); g.lineDashOffset = -R.time * CS * 0.25;
-    g.strokeStyle = 'rgba(242,193,74,.8)'; g.lineWidth = Math.max(1.5, CS * 0.035);
-    g.beginPath(); RR(g, cx - s / 2, cy - s / 2, s, s, 0.14 * CS); g.stroke(); g.setLineDash([]);
-    const aw = CS * 0.34, ah = CS * 0.38, ay = cy + CS * 0.2;
-    const mc = destOf().mouth;
-    g.fillStyle = mc[0]; g.beginPath(); g.moveTo(cx - aw - CS * 0.07, ay); g.ellipse(cx, ay, aw + CS * 0.07, ah + CS * 0.06, 0, PI, TAU); g.closePath(); g.fill();
-    g.fillStyle = mc[1]; g.beginPath(); g.moveTo(cx - aw, ay); g.ellipse(cx, ay, aw, ah, 0, PI, TAU); g.closePath(); g.fill();
-    if (Math.sin(R.time * 11 + k * 1.7) > 0.2) { for (let j = 0; j < 3; j++) { const a = R.time * 7 + j * 2.1 + k; g.fillStyle = j % 2 ? 'rgba(255,230,140,.9)' : 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(cx + Math.cos(a) * aw * 0.45, ay - ah * 0.45 + Math.sin(a * 1.3) * ah * 0.25, CS * 0.03, 0, TAU); g.fill(); } }
-    const fs = Math.max(9, CS * 0.19);
-    g.font = `${fs}px "Jua",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (k === 0) {
-      const tl = Math.max(0, Math.min(1, r.t / (r.tMax || expTime()))), rr = CS * 0.13, ry = cy - s / 2 + CS * 0.17;
-      g.fillStyle = 'rgba(22,19,31,.8)'; g.beginPath(); g.arc(cx, ry, rr, 0, TAU); g.fill();
-      g.strokeStyle = tl > 0.3 ? '#ffd36a' : '#ef5a3a'; g.lineWidth = Math.max(2, CS * 0.04); g.lineCap = 'round';
-      g.beginPath(); g.arc(cx, ry, rr * 0.8, -PI / 2, -PI / 2 + TAU * tl); g.stroke();
-    }
-    const bw = s * 0.8, bh = Math.max(3, CS * 0.07), bx = cx - bw / 2, by = cy + s / 2 - bh - CS * 0.05;
-    g.fillStyle = 'rgba(22,19,31,.8)'; g.beginPath(); RR(g, bx - 1, by - 1, bw + 2, bh + 2, bh); g.fill();
-    g.fillStyle = '#e2563c'; g.beginPath(); RR(g, bx, by, Math.max(0, bw * r.hp / r.max), bh, bh / 2); g.fill();
-    g.restore();
-  });
-}
-/* while choosing who to send, each companion shows how much of the floor boss it would cut down in time */
+/* while choosing who goes into the 굴, each companion shows how hard it would hit the 굴 대장 next to the strongest one here */
 function drawExpPick(g) {
-  const CS = R.CS, fs = Math.max(9, CS * 0.2), sel = R.pickSel, tot = partyRatio(sel), done = tot >= 1;
+  const CS = R.CS, fs = Math.max(9, CS * 0.2), sel = R.pickSel, done = false;
   g.font = `${fs}px "Jua",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const a = 0.55 + 0.45 * Math.sin(R.time * 6);
+  const a = 0.55 + 0.45 * Math.sin(R.time * 6), d = G.units.map(u => (u ? partyDps([u]) : 0)), top = Math.max(1e-6, ...d);
   for (let i = 0; i < NCELL; i++) {
     const u = G.units[i]; if (!u) continue;
-    const on = sel.includes(i), q = expRatio(i);
-    const x = wx(cellX(i)), y = wy(cellY(i) - 0.44), w = CS * 0.62, h = Math.max(5, CS * 0.09);
+    const on = sel.includes(i), q = d[i] / top;
+    const x = wx(cellX(i)), y = wy(cellY(i) - 0.92), w = CS * 0.62, h = Math.max(5, CS * 0.09);
     if (on) { g.strokeStyle = done ? `rgba(95,211,154,${0.6 + 0.4 * a})` : `rgba(242,193,74,${0.6 + 0.4 * a})`; g.lineWidth = Math.max(2, CS * 0.05); g.beginPath(); RR(g, wx(cellX(i) - 0.46), wy(cellY(i) - 0.46), 0.92 * CS, 0.92 * CS, 0.14 * CS); g.stroke(); }
     g.fillStyle = 'rgba(22,19,31,.82)'; g.beginPath(); RR(g, x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4, h); g.fill();
     g.fillStyle = q >= 1 ? '#5fd39a' : on ? (done ? '#3fae6a' : '#e0a53a') : '#f2c14a'; g.beginPath(); RR(g, x - w / 2, y - h / 2, w * Math.min(1, q), h, h / 2); g.fill();
@@ -1262,7 +1235,6 @@ function renderFrame(dt) {
   if (R.duo && G.phase === 'play') drawJointTable(g);
   drawHelpers(g);
   for (let i = 0; i < NCELL; i++) { const u = G.units[i]; if (u) { const v = UVIS.get(u.id); if (v && v.cell === i) drawUnitBase(g, v, TYPES[u.t]); } }
-  if (G.phase === 'play' && G.exp && G.exp.run) drawExpCell(g, G.exp.run);
   if (G.fields && G.fields.length) drawFields(g);
   foeSprites();
   DRAWLIST.length = 0;
@@ -1321,13 +1293,12 @@ function bindInput(onSelect) {
       if (i >= 0 && G.units[i]) {
         const k = R.pickSel.indexOf(i);
         if (k >= 0) R.pickSel.splice(k, 1);
-        else if (R.pickSel.length >= EXP_MAX) toast(`출정은 한 번에 ${EXP_MAX}칸까지 보낼 수 있어요`);
+        else if (R.pickSel.length >= EXP_MAX - G.cave.units.length) toast(`굴에는 ${EXP_MAX}칸까지 넣을 수 있어요`);
         else R.pickSel.push(i);
         sfx('tap');
       }
       G.sel = -1; onSelect(); return;
     }
-    R.expInfo = isAway(i);
     if (i >= 0 && G.units[i]) {
       R.foeSel = null;
       drag = { from: i, uid: G.units[i].id, sx: e.clientX, sy: e.clientY, moved: false, x: cellX(i), y: cellY(i), hover: i };

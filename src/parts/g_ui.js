@@ -45,8 +45,9 @@ const HINTS = [
   '선비 둘레 여덟 칸에 공격형 동료를 모으면 더 빨리 때려요',
   '소환 운을 올리면 높은 등급이 더 잘 나와요',
   '도전 버튼으로 귀신을 불러 잡으면 엽전과 혼을 더 받아요. 아래 귀신일수록 세고 보상도 커요',
-  '도전 창에서 동료를 출정 보낼 수 있어요. 하회마을은 도깨비굴, 저잣거리부터는 고을마다 출정지와 유리한 동료가 달라요',
-  '출정은 여러 칸을 같이 보낼 수 있어요. 숫자를 더해서 100%가 넘으면 이겨요',
+  '도전 창에서 동료를 굴에 넣어 둘 수 있어요. 넣어 둔 동료는 시간 제한 없이 굴 대장을 계속 치고, 그 칸은 비어요',
+  '양반이나 홍길동처럼 칠 때 엽전을 버는 동료는 굴에서도 벌어요. 둘이서 하면 같은 굴을 둘이 같이 패요',
+  '굴에 넣은 동료는 도전 창에서 누르면 마당으로 돌아와요',
   '무당이 부정을 씌우면 물귀신이 다시 일어나지 못하고 이무기도 체력이 안 차요',
   '사물놀이패는 마당의 일반·희귀 동료를, 팔도 의병은 영웅 동료를 세게 해 줘요',
   '신화 아래 파란 막대가 차면 궁극기가 저절로 터져요',
@@ -96,33 +97,27 @@ const uiHeld = () => PRESS.on || performance.now() - PRESS.up < 160;
 function refreshInfo() {
   if (G.phase === 'play' && R.pickExp) {
     if (el.info.hidden) el.info.hidden = false;
-    R.pickSel = R.pickSel.filter(c => G.units[c]);
-    const F = caveFloor(), sel = R.pickSel, q = partyRatio(sel), pct = Math.round(q * 100), key = 'pick' + F.n + ':' + sel.join(',') + ':' + pct;
+    const C = G.cave, room = EXP_MAX - C.units.length;
+    R.pickSel = R.pickSel.filter(c => G.units[c]).slice(0, Math.max(0, room));
+    const F = caveFloor(), sel = R.pickSel, us = C.units.concat(unitsAt(sel)), P = partnerCave();
+    const eta = caveEta(us, P ? P.dps : 0), loot = caveLootAll(us) * 60;
+    const key = 'pick' + F.n + ':' + sel.join(',') + ':' + etaText(eta) + ':' + Math.round(loot) + ':' + room;
     if (cache.infoKey === key || uiHeld()) return;
     cache.infoKey = key;
-    const verdict = !sel.length ? `동료를 눌러 고르세요. 최대 ${EXP_MAX}칸` : q >= 1.3 ? `합계 ${pct}% · 넉넉해요` : q >= 1 ? `합계 ${pct}% · 빠듯해요` : `합계 ${pct}% · 아직 모자라요`;
-    const B = partyBuffs(sel), bl = [];
+    const verdict = !sel.length ? `동료를 눌러 고르세요. 남은 자리 ${room}칸` : `이 대장까지 ${etaText(eta)}${loot >= 1 ? ` · 엽전 1분에 +${fmtC(Math.round(loot))}` : ''}`;
+    const B = partyBuffs(us), bl = [];
     if (B.spd) bl.push(`선비 공속 +${25 * Math.min(2, B.spd)}%`);
     if (B.dmg) bl.push(`무동 +${20 * Math.min(2, B.dmg)}%`);
     if (B.sot) bl.push(`솟대 +${10 * Math.min(2, B.sot)}%`);
     if (B.bo) bl.push(`돌하르방 +${15 * Math.min(2, B.bo)}%`);
     if (B.mark) bl.push(`${B.markBy} 받는 피해 +${Math.round(B.mark * 100)}%`);
     if (B.curse) bl.push(`${B.curseBy} 부정 +${Math.round(B.curse * 100)}%`);
-    const D = destOf(), P = destParty(sel);
-    if (D.id === 'gate' && sel.length) bl.push(P.n ? `묶는 동료 ${P.n} · 모두 +${Math.round((P.mul - 1) * 100)}%` : '묶는 동료가 없어요');
-    if (D.id === 'hell' && sel.length) bl.push(`패거리 ${P.f}가지 · 등급 ${P.g}가지 · +${Math.round((P.mul - 1) * 100)}%`);
-    el.info.innerHTML = `<img alt="" src="${foePortraitURL(F.key, 40)}"><div class="it"><span class="l1"><b>${D.label(F.n)} ${esc(F.name)}</b></span><small>${verdict}</small><small${bl.length ? ' style="color:#9fe8cf"' : ''}>${bl.length ? '같이 간 버프 ' + bl.join(' · ') : (D.id === 'cave' ? '숫자를 더해서 100%가 넘으면 이겨요' : esc(D.why))}</small></div><div class="ibtns"><button class="mergebtn" type="button" id="expGoBtn" ${sel.length ? '' : 'disabled'}>출발</button><button class="sell" type="button" id="expCancel">취소</button></div>`;
+    const D = destOf(), PP = destParty(us);
+    if (D.id === 'gate' && us.length) bl.push(PP.n ? `묶는 동료 ${PP.n} · 모두 +${Math.round((PP.mul - 1) * 100)}%` : '묶는 동료가 없어요');
+    if (D.id === 'hell' && us.length) bl.push(`패거리 ${PP.f}가지 · 등급 ${PP.g}가지 · +${Math.round((PP.mul - 1) * 100)}%`);
+    el.info.innerHTML = `<img alt="" src="${foePortraitURL(F.key, 40)}"><div class="it"><span class="l1"><b>${D.label(F.n)} ${esc(F.name)}</b></span><small>${verdict}</small><small${bl.length ? ' style="color:#9fe8cf"' : ''}>${bl.length ? '같이 간 버프 ' + bl.join(' · ') : esc(D.why)}</small></div><div class="ibtns"><button class="mergebtn" type="button" id="expGoBtn" ${sel.length ? '' : 'disabled'}>넣기</button><button class="sell" type="button" id="expCancel">취소</button></div>`;
     $('expCancel').addEventListener('click', () => { R.pickExp = false; R.pickSel = []; cache.infoKey = ''; refreshInfo(); });
     $('expGoBtn').addEventListener('click', () => { if (startExp(R.pickSel.slice())) { R.pickExp = false; R.pickSel = []; } cache.infoKey = ''; refreshInfo(); });
-    return;
-  }
-  const r = G.exp && G.exp.run;
-  if (G.phase === 'play' && R.expInfo && r && r.cells && G.sel < 0) {
-    const key = 'exp' + r.floor + ':' + Math.ceil(r.t) + ':' + Math.ceil(r.hp / r.max * 100);
-    if (cache.infoKey === key || uiHeld()) return;
-    cache.infoKey = key;
-    const T = TYPES[r.units[0].t], names = r.units.map(u => TYPES[u.t].name + (u.c > 1 ? '×' + u.c : ''));
-    el.info.innerHTML = `<img alt="" src="${portraitURL(T.id, 40)}"><div class="it"><span class="l1"><b>${r.units.length > 1 ? `${r.units.length}명 출정 중` : `${esc(names[0])} 출정 중`}</b></span><small>굴 ${r.floor}층 ${esc(r.name)} · 남은 체력 ${Math.max(0, Math.ceil(r.hp / r.max * 100))}% · ${Math.ceil(r.t)}초 남음</small><small>${r.units.length > 1 ? esc(names.join(', ')) : '이기든 지든 이 칸으로 돌아와요'}</small></div>`;
     return;
   }
   const u = G.sel >= 0 ? G.units[G.sel] : null;
@@ -247,37 +242,47 @@ function caveRewardText(n) {
   if (rw.luck) o.push('소환 운 +1');
   return o.join(' · ');
 }
+/* how long a 굴 대장 has left, said simply */
+const etaText = t => (!isFinite(t) ? '못 깎아요' : t < 60 ? `${Math.max(1, Math.ceil(t))}초` : t < 3600 ? `${Math.floor(t / 60)}분${t % 60 >= 5 ? ` ${Math.round(t % 60)}초` : ''}` : '한참');
+/* the friend's side of the shared 굴: who they put in and how hard they hit */
+function partnerCave() {
+  if (AI.on && !AI.out && AI.G && AI.G.cave) return { us: AI.G.cave.units, dps: withAI(() => partyDps(G.cave.units)) || 0, nm: AI.nm };
+  const p = CO.partner;
+  if (R.mode === 'net' && p && p.rd === CO.rd && p.ph === 'play' && Array.isArray(p.cv)) {
+    const us = String(p.cu || '').split(',').filter(Boolean).map(x => { const [t, c] = x.split('x'); return { t: +t, c: +(c || 1) }; }).filter(u => TYPES[u.t]);
+    return { us, dps: +p.cv[2] || 0, nm: pname() };
+  }
+  return null;
+}
+function caveChip(u, k, mine) {
+  const T = TYPES[u.t], c = u.c > 1 ? `<i class="num">${u.c}</i>` : '';
+  return mine ? `<button class="cvb" type="button" data-cvb="${k}" aria-label="${esc(T.name)} 마당으로 불러오기"><img alt="" src="${portraitURL(T.id, 40)}">${c}</button>` : `<span class="cvb is-p" title="${esc(T.name)}"><img alt="" src="${portraitURL(T.id, 32)}">${c}</span>`;
+}
 function renderChal(force) {
   if (el.csheet.hidden) return;
-  const r = G.exp.run, F = caveFloor(), eready = expReady();
-  const best = r ? 0 : G.units.reduce((m, u, i) => (u ? Math.max(m, expRatio(i)) : m), 0);
-  const hint = best >= 1.3 ? '혼자서도 넉넉히 이길 동료가 있어요' : best >= 1 ? '혼자서 빠듯하게 이길 동료가 있어요' : `여러 명을 함께 보내 보세요. 최대 ${EXP_MAX}칸`;
+  const C = G.cave, F = caveFloor(), D = destOf(), P = partnerCave(), room = EXP_MAX - C.units.length;
   const st = CHALS.map((C, i) => { const active = G.foes.some(f => f.chal === C.id && !f.dead); return { active, ready: !active && G.chalCd[i] <= 0, early: G.wave < C.rec }; });
-  /* what decides the layout: who is ready or out on the yard, the expedition state. seconds and bars are not in here */
-  const sig = st.map(o => (o.active ? 'a' : o.ready ? 'r' : 'c') + (o.early ? 'e' : '')).join('|') + '|' + G.exp.floor + '|' + (r ? 'run' + r.floor + r.units.length : 'cave' + F.n + eready + hint);
+  /* what decides the layout: who is ready or out on the yard, who is in the 굴. seconds and bars are not in here */
+  const sig = st.map(o => (o.active ? 'a' : o.ready ? 'r' : 'c') + (o.early ? 'e' : '')).join('|') + '|' + C.floor + '|' + C.units.map(u => u.id + 'x' + u.c).join(',') + '|' + (P ? P.us.map(u => u.t + 'x' + u.c).join(',') : '-');
   if (force || (sig !== cache.csig && !uiHeld())) {
     cache.csig = sig;
-    let ex;
-    if (r) {
-      const lead = TYPES[r.units[0].t];
-      ex = `<div class="recipe exp is-run"><img class="mi" alt="" src="${portraitURL(lead.id, 52)}"><div><div class="nm">${destOf().label(r.floor)}에서 싸우는 중<small>${esc(lead.name)}${r.units.length > 1 ? ` 외 ${r.units.length - 1}명` : ''}</small></div><p class="exl">${esc(r.name)} 남은 체력 <span data-x="hp"></span>%</p><div class="pc exs"><div class="bar red" style="width:90px"><i data-x="hpb"></i></div><span data-x="t"></span>초 남음</div></div><span class="exn num" data-x="t2"></span></div>`;
-    } else {
-      ex = `<div class="recipe exp"><img class="mi" alt="" src="${foePortraitURL(F.key, 52)}"><div><div class="nm">${destOf().label(F.n)} · ${esc(F.name)}<small>체력 ${fmt(F.hp)} · ${CAVE_TIME}초</small></div><p class="exl">${esc(destOf().why)}. 싸우는 동안 보낸 칸은 비어요</p><div class="pc exr">${caveRewardText(F.n)}</div><div class="pc exs" data-x="es"></div></div><button class="btn-sm${eready ? ' is-go' : ''}" type="button" data-exp="1" ${eready ? '' : 'disabled'}>보내기</button></div>`;
-    }
+    const mine = C.units.map((u, k) => caveChip(u, k, true)).join('') + '<span class="cvb is-empty"></span>'.repeat(Math.max(0, room));
+    const ex = `<div class="recipe exp cave"><img class="mi" alt="" src="${foePortraitURL(F.key, 52)}"><div><div class="nm">${D.label(F.n)} · ${esc(F.name)}</div><div class="pc exs"><div class="bar red" style="width:96px"><i data-x="hpb"></i></div><span data-x="hp"></span></div><div class="pc exr">${caveRewardText(F.n)}</div></div><button class="btn-sm${room ? ' is-go' : ''}" type="button" data-exp="1" ${room ? '' : 'disabled'}>보내기</button><div class="cvrow">${mine}</div>${P ? `<div class="cvrow cvp"><small>${esc(P.nm)}</small>${P.us.map(u => caveChip(u, 0, false)).join('') || '<small>아직 아무도 없어요</small>'}</div>` : ''}<div class="pc exs cvl" data-x="loot"></div></div>`;
     const list = CHALS.map((C, i) => {
       const o = st[i];
       const rw = [`엽전 +${fmtC(C.coins)}`].concat(C.hon ? [`혼 +${C.hon}`] : [], C.silver ? [`은전 +${fmtC(C.silver)}`] : [], C.unit ? [`${TIERS[C.unit].name} 동료`] : []).join(' · ');
       return `<div class="recipe${o.early ? ' is-early' : ''}"><img class="mi" alt="" src="${chalPortraitURL(C.id, 52)}"><div><div class="nm">${esc(C.name)}<small>${C.level} · 체력 ${fmt(C.hp * STAGES[G.stage].hp)} · ${C.time}초</small></div><p style="margin:2px 0 0;font-size:12px;line-height:1.4">${esc(C.desc)}</p><div class="pc" style="font-size:12px;color:var(--dan-gold);margin-top:3px">${rw}</div><div class="pc" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--hanji-dim)"><div class="bar" style="width:70px"><i data-cbar="${i}"></i></div><span data-cst="${i}"></span></div></div><button class="btn-sm${o.ready ? ' is-go' : ''}" type="button" data-call="${i}" ${o.ready ? '' : 'disabled'}>부르기</button></div>`;
     }).join('');
-    el.clist.innerHTML = `<div class="csect">${destOf().place} 출정 <small>단계마다 세지고 보상도 커져요</small></div>${ex}<div class="csect">도전 귀신 <small>뒤로 갈수록 세고 보상도 커요</small></div>${list}`;
+    el.clist.innerHTML = `<div class="csect">${destOf().place} <small>넣어 두면 계속 싸워요. 누르면 불러와요</small></div>${ex}<div class="csect">도전 귀신 <small>뒤로 갈수록 세고 보상도 커요</small></div>${list}`;
   }
   /* the moving parts, changed in place so nothing under a finger is replaced */
   const put = (n, t) => { if (n && n.textContent !== t) n.textContent = t; }, q = s => el.clist.querySelector(s);
-  if (r) {
-    const hp = Math.max(0, r.hp / r.max * 100);
-    put(q('[data-x="hp"]'), String(Math.ceil(hp))); put(q('[data-x="t"]'), String(Math.ceil(r.t))); put(q('[data-x="t2"]'), String(Math.ceil(r.t)));
+  {
+    const hp = C.max ? Math.max(0, C.hp / C.max * 100) : 100, eta = caveEta(C.units, P ? P.dps : 0), lm = caveLootAll(C.units) * 60;
+    put(q('[data-x="hp"]'), `${Math.ceil(hp)}%${C.units.length || (P && P.us.length) ? ` · ${etaText(eta)}` : ''}`);
     const b = q('[data-x="hpb"]'); if (b) b.style.width = hp.toFixed(1) + '%';
-  } else put(q('[data-x="es"]'), eready ? hint : `${Math.ceil(G.exp.cd)}초 뒤 다시 보낼 수 있어요`);
+    put(q('[data-x="loot"]'), C.loot || lm >= 1 ? `굴에서 번 엽전 ${fmtC(C.loot)}${lm >= 1 ? ` · 1분에 +${fmtC(Math.round(lm))}` : ''}` : room ? `동료를 넣어 두세요. ${room}칸 남았어요` : '');
+  }
   CHALS.forEach((C, i) => {
     const o = st[i], cd = G.chalCd[i];
     put(q(`[data-cst="${i}"]`), o.active ? '마당에 있어요' : cd > 0 ? `${Math.ceil(cd)}초 뒤 부를 수 있어요` : o.early ? `제 ${C.rec} 마당쯤부터 추천` : '지금 부를 수 있어요');
@@ -286,7 +291,8 @@ function renderChal(force) {
 }
 el.clist.addEventListener('click', e => {
   const b = e.target.closest('[data-call]'); if (b && callChallenge(+b.dataset.call)) { closeChal(); return; }
-  const x = e.target.closest('[data-exp]'); if (x && expReady()) { closeChal(); G.sel = -1; R.pickExp = true; R.pickSel = []; R.expInfo = false; cache.infoKey = ''; refreshInfo(); sfx('click'); }
+  const k = e.target.closest('[data-cvb]'); if (k) { if (caveRecall(+k.dataset.cvb)) { sfx('tap'); renderChal(true); } return; }
+  const x = e.target.closest('[data-exp]'); if (x && G.cave.units.length < EXP_MAX) { closeChal(); G.sel = -1; R.pickExp = true; R.pickSel = []; cache.infoKey = ''; refreshInfo(); sfx('click'); }
 });
 function openChal() { closeSide(); closeRecipes(); el.gsheet.hidden = true; el.csheet.hidden = false; renderChal(true); sfx('click'); }
 function closeChal() { el.csheet.hidden = true; }
@@ -1083,7 +1089,7 @@ el.lobby.addEventListener('click', e => {
 onEnd = reason => {
   AI.on = false;
   if (netCoop() && COOP.onEnd) COOP.onEnd(reason);
-  closeRecipes(); closeChal(); closeSide(); drag = null; clearRun(); R.pickExp = false; R.expInfo = false;
+  closeRecipes(); closeChal(); closeSide(); drag = null; clearRun(); R.pickExp = false;
   const r = finishGame(), S = STAGES[G.stage];
   musicMode('off'); sfx(reason === 'win' ? 'win' : 'lose');
   const B = bossAt(G.wave);
@@ -1252,10 +1258,12 @@ function uiTick(dt) {
     setText(el.mythSub, 'ms', ready ? '' : near && near.st.have ? `${near.st.have}/${near.M.parts.length} ${TYPES[near.M.ix].name}` : '조합표');
     renderRecipes(false);
     renderDuoBar();
-    const live = G.foes.some(f => f.chal && !f.dead), nc = CHALS.filter((C, i) => chalReady(i) && G.wave >= C.rec).length + (expReady() && G.wave >= 3 ? 1 : 0), xr = G.exp.run;
+    const live = G.foes.some(f => f.chal && !f.dead), cv = G.cave, nc = CHALS.filter((C, i) => chalReady(i) && G.wave >= C.rec).length + (!cv.units.length && G.wave >= 3 ? 1 : 0);
     el.chalBadge.hidden = !nc; setText(el.chalBadge, 'cb', String(nc));
-    setClass(el.chalBtn, 'cr', 'is-ready', nc > 0 && !live && !xr);
-    setText(el.chalSub, 'cs', live ? '잡는 중' : xr ? `출정 ${Math.ceil(xr.t)}초` : nc ? '도전 · 출정' : `${Math.ceil(Math.min(...G.chalCd, G.exp.cd || 99))}초`);
+    setClass(el.chalBtn, 'cr', 'is-ready', nc > 0 && !live);
+    /* while someone is in the 굴, a thin bar on the 도전 button shows its 대장's health */
+    { const on = cv.units.length > 0, bar = $('caveBar'); if (bar && bar.hidden === on) bar.hidden = !on; if (on && bar) { const w = (cv.max ? Math.max(0, cv.hp / cv.max) * 100 : 100).toFixed(0) + '%'; if (bar.firstChild.style.width !== w) bar.firstChild.style.width = w; } }
+    setText(el.chalSub, 'cs', live ? '잡는 중' : cv.units.length ? `${destOf().label(cv.floor)} ${cv.max ? Math.ceil(Math.max(0, cv.hp / cv.max) * 100) : 100}%` : nc ? '도전 · 출정' : `${Math.ceil(Math.min(...G.chalCd))}초`);
     renderChal(false);
     const danger = p >= 0.6;
     if (!G.boss) musicMode(danger ? 'danger' : 'play');
@@ -1306,7 +1314,7 @@ function startGame() {
   UVIS.clear(); FX.length = 0; PART.length = 0; TEXT.length = 0; FLY.length = 0;
   const st = R.coopStage != null ? R.coopStage : stageUnlocked(SAVE.stageSel) ? SAVE.stageSel : 0;
   R.theme = STAGES[st].theme;
-  R.pickExp = false; R.pickSel = []; R.expInfo = false;
+  R.pickExp = false; R.pickSel = [];
   R.duo = !!COOP.on; PVIS.clear(); jointReset(); closeJoint();
   newGame(lvMulArr(), lvSpdArr(), st, relicBonuses()); cache.save = 0; cache.coinShow = null;
   /* this run's 절기: from the round with a friend, otherwise any of the 24 */
@@ -1507,7 +1515,6 @@ function restore(state) {
     for (const u of live.slice(NCELL)) state.coins = (state.coins || 0) + (TIERS[TYPES[u.t] ? TYPES[u.t].tier : 0].sell || 0) * (u.c || 1);
     state.units = keep.concat(Array(NCELL - keep.length).fill(null));
     state.spd = Array(NCELL).fill(1); state.dmgN = Array(NCELL).fill(1); state.rngB = Array(NCELL).fill(0); delete state.bossN;
-    if (state.exp && state.exp.run) state.exp.run = null;
   }
   const base = makeState('play', state.speed || 1);
   G = Object.assign(base, state, { paused: true, sel: -1, ev: [], shots: [], pend: [], auraDirty: true });
@@ -1516,11 +1523,18 @@ function restore(state) {
   if (!G.tierBuff) G.tierBuff = {};
   G.stats = Object.assign(makeState('play').stats, state.stats || {});
   G.chalCd = CHALS.map((C, i) => (Array.isArray(state.chalCd) && typeof state.chalCd[i] === 'number' ? state.chalCd[i] : C.cd * 0.3));
-  G.exp = Object.assign({ floor: 1, cd: 0, run: null, wins: 0 }, state.exp || {});
-  normExp();
+  /* old saves had the 30-second 출정: its floor and wins carry over, and whoever was out goes into the 굴 */
+  G.cave = Object.assign(newCave(), state.cave || {});
+  if (state.exp) {
+    if (!state.cave) { G.cave.floor = state.exp.floor || 1; G.cave.wins = state.exp.wins || 0; }
+    const r = state.exp.run, us = r ? (r.units || [r.unit]) : [];
+    for (const u of us) if (u && G.cave.units.length < EXP_MAX) G.cave.units.push(u);
+    delete G.exp;
+  }
+  if (!Array.isArray(G.cave.units)) G.cave.units = [];
   G.lvMul = lvMulArr(); G.lvSpd = lvSpdArr();
   if (!Array.isArray(G.rngB) || G.rngB.length !== NCELL) G.rngB = Array(NCELL).fill(0);
-  R.pickExp = false; R.pickSel = []; R.expInfo = false;
+  R.pickExp = false; R.pickSel = [];
   G.boss = G.foes.find(f => f.boss) || null;
   return true;
 }

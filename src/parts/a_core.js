@@ -5,6 +5,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + ((c >= 0 && c % 28) ? a : b); };
+/* 으로/로: 받침이 없거나 ㄹ이면 로 */
+const euro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c % 28 && c % 28 !== 8 ? '으로' : '로'); };
 function fmtC(n) {
   n = Math.floor(n);
   if (n >= 1e8) return (n / 1e8).toFixed(n >= 1e9 ? 0 : 2) + '억';
@@ -341,7 +343,7 @@ STAGES.forEach(S => {
   S.units = ROSTER;
   S.pool = [0, 1, 2, 3].map(t => ROSTER.map(id => TYPE_IX[id]).filter(k => TYPES[k].tier === t));
 });
-const hasUnitT = k => G.units.some(u => u && u.t === k) || !!(G.exp && G.exp.run && G.exp.run.units && G.exp.run.units.some(u => u && u.t === k));
+const hasUnitT = k => G.units.some(u => u && u.t === k) || !!(G.cave && G.cave.units.some(u => u.t === k));
 /* legends named by a recipe you can make right now */
 function legNeed() {
   const out = new Set();
@@ -395,7 +397,7 @@ const CHALS = [
   { id: 'jine', name: '천년 지네', level: '아주 어려움', hp: 190000, time: 45, cd: 150, speed: 0.42, r: 0.5, coins: 2000, hon: 3, silver: 400, rec: 28, desc: '천 년을 묵어 사람을 홀리는 커다란 지네' },
   { id: 'yacha', name: '야차', level: '지옥', hp: 750000, time: 50, cd: 180, speed: 0.4, r: 0.55, coins: 4000, hon: 5, silver: 800, unit: 3, jade: 3, rec: 35, desc: '불꽃 머리를 휘날리는 사나운 야차. 잡으면 전설 동료가 합류해요' },
 ];
-/* 도깨비굴 출정: send one cell to the cave; it leaves the yard until the cave boss falls or time runs out */
+/* 도깨비굴 출정: the floor bosses. see the 출정 section further down for how the cave works */
 const CAVE = [
   { key: 'f0', name: '청도깨비 대장', hp: 2000, rw: { hon: 1, coins: 300 } },
   { key: 'f1', name: '홍도깨비 대장', hp: 6000, rw: { hon: 2, coins: 600 } },
@@ -406,9 +408,10 @@ const CAVE = [
   { key: 'b_geumdwaeji', name: '굴 속 금돼지', hp: 600000, rw: { hon: 5, coins: 5000, silver: 500 } },
   { key: 'b_daejeok', name: '굴 깊은 곳 지하국 대적', hp: 1500000, rw: { part: 1, unit: 3, silver: 1000 } },
 ];
-const CAVE_TIME = 30, CAVE_CD = 15, EXP_MAX = 5;
+/* 굴에는 다섯 칸까지 넣어 둬요. 시간 제한이 없어서 굴 대장은 예전 30초 출정 때보다 CAVE_HP배 단단해요 */
+const EXP_MAX = 5, CAVE_HP = 5;
 /* 출정지: 하회마을 has the 도깨비굴. from the second 고을 on, every 고을 sends you somewhere of its own,
-   and each place wants a different kind of companion. same floors, same 30 seconds, different sums */
+   and each place wants a different kind of companion. same floors, different sums */
 const DESTS = {
   cave: { id: 'cave', place: '도깨비굴', u: '층', label: n => `굴 ${n}층`, why: '대장 하나와 싸워요. 보스에게 센 동료가 유리해요', mouth: ['#6d6474', '#15111c'], hpMul: 1, floors: CAVE },
   market: { id: 'market', place: '장터 뒷골목', u: '판', label: n => `장터 ${n}판`, why: '떼로 몰려오는 소매치기예요. 여럿을 한꺼번에 치는 동료가 몇 배로 쳐요', mouth: ['#9a6a3a', '#3a2414'], hpMul: 1.9,
@@ -535,7 +538,7 @@ function makeState(phase, speed = 1) {
     speed, paused: false, sel: -1, time: 0, boss: null, nextId: 1, endReason: '',
     ev: [], spd: Array(NCELL).fill(1), dmgN: Array(NCELL).fill(1), rngB: Array(NCELL).fill(0), auraDirty: true, gradeMul: [1, 1, 1, 1], pity: 0, fields: [], ghosts: [], outHits: [], mb: [0, 0, 0, 0, 0],
     rel: noRelics(), bossTimeMax: BOSS_TIME,
-    lvMul: TYPES.map(() => 1), lvSpd: TYPES.map(() => 1), chalCd: CHALS.map(C => C.cd * 0.3), tierBuff: {}, killBy: {}, earnBy: {}, charmT: 0, lotusT: 0, sky: null, skyT: 0, exp: { floor: 1, cd: 0, run: null, wins: 0 },
+    lvMul: TYPES.map(() => 1), lvSpd: TYPES.map(() => 1), chalCd: CHALS.map(C => C.cd * 0.3), tierBuff: {}, killBy: {}, earnBy: {}, charmT: 0, lotusT: 0, sky: null, skyT: 0, cave: newCave(),
     stats: { kills: 0, merges: 0, guts: 0, bossKills: 0, crafts: 0, crafted: {}, seen: {}, foeSeen: {}, summons: 0, chalWins: 0, chalHard: 0, chalTop: 0, silverBonus: 0, caveTop: 0, missions: 0 },
     miss: null, missT: 0,
   };
@@ -575,6 +578,11 @@ function payInterest() {
     const u = G.units[i], T = u && TYPES[u.t]; if (!T || !T.interest) continue;
     const c = Math.min(Math.floor(G.coins * T.interest), 100 + 30 * G.wave);
     if (c > 0) { G.coins += c; earnFor(u.id, c); G.stats.income = (G.stats.income || 0) + c; emit({ k: 'coin', x: cellX(i), y: cellY(i) - 0.3, v: c, big: true }); }
+  }
+  if (G.cave) for (const u of G.cave.units) {
+    const T = TYPES[u.t]; if (!T.interest) continue;
+    const c = Math.min(Math.floor(G.coins * T.interest), 100 + 30 * G.wave);
+    if (c > 0) { G.coins += c; earnFor(u.id, c); G.stats.income = (G.stats.income || 0) + c; G.cave.loot += c; }
   }
 }
 function placeFoe(f) {
@@ -644,7 +652,7 @@ const MISSIONS = [
   { id: 'kill2000', g: 'fight', text: '도깨비 2,000마리 잡기', cur: () => G.stats.kills, goal: 2000, b: [0, 0, 0, 0, 0.05] },
   { id: 'boss3', g: 'fight', text: '보스 셋 잡기', cur: () => G.stats.bossKills, goal: 3, hon: 5 },
   { id: 'chal3', g: 'fight', text: '도전 귀신 셋 잡기', cur: () => G.stats.chalWins, goal: 3, coins: 1000 },
-  { id: 'cave3', g: 'fight', text: '출정 세 번 이기기', cur: () => (G.exp ? G.exp.wins : 0), goal: 3, hon: 3 },
+  { id: 'cave3', g: 'fight', text: '출정지 세 단계 깨기', cur: () => (G.cave ? G.cave.wins : 0), goal: 3, hon: 3 },
   { id: 'help50', g: 'duo', duo: true, text: '가운데 길에서 동료 쪽 도깨비 50마리 잡아 주기', cur: () => G.stats.assists || 0, goal: 50, coins: 500 },
   { id: 'gift', g: 'duo', duo: true, text: '동료에게 엽전 보내기', cur: () => G.stats.gifts || 0, goal: 1, hon: 2 },
   { id: 'joint', g: 'duo', duo: true, text: '합동 굿 벌이기', cur: () => G.stats.joint || 0, goal: 1, coins: 400, hon: 1 },
@@ -701,8 +709,7 @@ function missTick(dt) {
 }
 
 /* ================= actions ================= */
-function isAway(i) { const r = G.exp && G.exp.run; return !!r && !!r.cells && r.cells.includes(i); }
-function emptyCells() { const out = []; G.units.forEach((u, i) => { if (!u && !isAway(i)) out.push(i); }); return out; }
+function emptyCells() { const out = []; G.units.forEach((u, i) => { if (!u) out.push(i); }); return out; }
 function newUnit(t) { G.stats.seen[TYPES[t].id] = 1; return { id: G.nextId++, t, c: 1, cd: rand(0.1, 0.5), dir: 0, sil: 0, n: 0, busy: 0, cmd: 0 }; }
 /* same companions stack in one cell, up to 3 for 일반·희귀·영웅. a new one joins a stack with room, else takes an empty cell */
 function addUnit(t, prefer = -1, force = false) {
@@ -714,10 +721,10 @@ function addUnit(t, prefer = -1, force = false) {
   G.stats.seen[TYPES[t].id] = 1; G.auraDirty = true;
   return i;
 }
-/* 총 인원: like the original, at most 26 companions in all. a stack of three counts three, and the ones away on 출정 still count */
+/* 총 인원: like the original, at most 26 companions in all. a stack of three counts three, and the ones in the 굴 still count */
 function popOf() {
   let n = 0; for (const u of G.units) if (u) n += u.c || 1;
-  const r = G.exp && G.exp.run; if (r && r.units) for (const u of r.units) if (u) n += u.c || 1;
+  if (G.cave) for (const u of G.cave.units) n += u.c || 1;
   return n;
 }
 const popFull = () => popOf() >= BAL.unitCap;
@@ -904,7 +911,6 @@ function sell(i) {
 }
 function drop(from, to) {
   if (to < 0 || to === from || !G.units[from]) return false;
-  if (isAway(to)) { toast('출정 간 동료의 자리예요'); return false; }
   const a = G.units[from], b = G.units[to];
   if (b && a.t === b.t) {
     const room = capOf(a.t) - b.c;
@@ -935,11 +941,16 @@ function callChallenge(i) {
   toast(`${C.name} 등장! ${C.time}초 안에 잡으면 보상을 받아요`);
   return true;
 }
-/* 도깨비굴 출정 */
+/* ================= 출정: 굴에 넣어 두기 =================
+   운빨존많겜 던전처럼, 굴에 넣은 동료는 시간 제한 없이 굴 대장을 계속 쳐요. 대장이 쓰러지면 그 단계 보상을 받고
+   같은 동료가 다음 단계로 내려가요. 굴에 있는 동료는 마당 칸을 비워 주고(26명 수에는 들어가요), 양반이나 홍길동처럼
+   칠 때 엽전을 버는 동료는 굴에서도 벌어요. 둘이서 하면 원랜디나 나랜디처럼 같은 굴에 둘이 같이 넣어 패요.
+   같은 굴 대장을 둘이 나눠 갖는 건 보스처럼 해요: 서로 준 피해를 주고받아요 */
+function newCave() { return { floor: 1, hp: 0, max: 0, dealt: 0, pApplied: 0, units: [], wins: 0, loot: 0, acc: 0 }; }
 function caveFloor() {
-  const D = destOf(), L = D.floors, n = G.exp.floor, C = L[Math.min(n, L.length) - 1], extra = Math.max(0, n - L.length);
-  /* 1.4: the estimate counts every arrow and bolt, so the bosses got a little tougher to match */
-  return Object.assign({}, C, { n, hp: C.hp * 1.4 * D.hpMul * Math.pow(2.2, extra) * STAGES[G.stage].hp });
+  const D = destOf(), L = D.floors, n = G.cave.floor, C = L[Math.min(n, L.length) - 1], extra = Math.max(0, n - L.length);
+  /* 1.4: the estimate counts every arrow and bolt, so the bosses got a little tougher to match. two players share one, so it is tougher in 둘이서 */
+  return Object.assign({}, C, { n, hp: C.hp * 1.4 * CAVE_HP * D.hpMul * Math.pow(2.2, extra) * STAGES[G.stage].hp * (COOP.on ? COOP.hpMul : 1) });
 }
 /* against a crowd: how many of them one attack catches */
 function crowdHits(T) {
@@ -960,8 +971,9 @@ function crowdHits(T) {
 const reachMul = T => (T.range >= 3.8 ? 1.6 : T.range >= 3.2 ? 1 : 0.4);
 const isCtrl = T => !!(T.slow || T.stun || T.role === 'ctrl');
 /* what the place does to the whole party: 산성 wants holders, 저승 wants a mixed crowd */
-function destParty(cells) {
-  const D = destOf(), T = cells.filter(c => G.units[c]).map(c => TYPES[G.units[c].t]);
+const unitsAt = cells => cells.map(c => G.units[c]).filter(Boolean);
+function destParty(us) {
+  const D = destOf(), T = us.map(u => TYPES[u.t]);
   if (D.id === 'gate') { const n = Math.min(3, T.filter(isCtrl).length); return { mul: 1 + 0.6 * n, n }; }
   if (D.id === 'hell') { const f = new Set(T.map(t => t.fam)).size, g = new Set(T.map(t => Math.min(4, t.tier))).size; return { mul: 1 + 0.3 * Math.max(0, f - 1) + 0.15 * Math.max(0, g - 1), f, g }; }
   return { mul: 1 };
@@ -989,8 +1001,8 @@ function expDps(u) {
   }
 }
 /* buffs travel with the party. 선비 speeds up the others, 무동 and 솟대 add damage, 장승 말뚝이 무당 make the cave boss take more */
-function partyBuffs(cells) {
-  const T = cells.filter(c => G.units[c]).map(c => TYPES[G.units[c].t]), b = { spd: 0, dmg: 0, sot: 0, mark: 0, curse: 0, markBy: '', curseBy: '' };
+function partyBuffs(us) {
+  const T = us.map(u => TYPES[u.t]), b = { spd: 0, dmg: 0, sot: 0, mark: 0, curse: 0, markBy: '', curseBy: '' };
   for (const t of T) {
     if (t.aura) b.spd++; if (t.dmgAura) b.dmg++; if (t.rngAura) b.sot++; if (t.bossAura) b.bo = (b.bo || 0) + 1;
     if (t.mark && t.mark > b.mark) { b.mark = t.mark; b.markBy = t.name; }
@@ -998,35 +1010,52 @@ function partyBuffs(cells) {
   }
   return b;
 }
-function partyDps(cells) {
-  cells = cells.filter(c => G.units[c]);
-  const b = partyBuffs(cells);
+/* 자격루 makes the party hit harder in the 굴 */
+function partyDps(us) {
+  const b = partyBuffs(us);
   let sum = 0;
-  for (const c of cells) {
-    const t = TYPES[G.units[c].t], sp = b.spd - (t.aura ? 1 : 0), dm = b.dmg - (t.dmgAura ? 1 : 0), so = b.sot - (t.rngAura ? 1 : 0);
+  for (const u of us) {
+    const t = TYPES[u.t], sp = b.spd - (t.aura ? 1 : 0), dm = b.dmg - (t.dmgAura ? 1 : 0), so = b.sot - (t.rngAura ? 1 : 0);
     const bo = (b.bo || 0) - (t.bossAura ? 1 : 0);
-    sum += expDps(G.units[c]) * (1 + 0.25 * Math.min(2, sp)) * (1 + 0.2 * Math.min(2, dm) + 0.1 * Math.min(2, so)) * (1 + 0.15 * Math.min(2, Math.max(0, bo)));
+    sum += expDps(u) * (1 + 0.25 * Math.min(2, sp)) * (1 + 0.2 * Math.min(2, dm) + 0.1 * Math.min(2, so)) * (1 + 0.15 * Math.min(2, Math.max(0, bo)));
   }
-  return sum * (1 + b.mark) * (1 + b.curse) * destParty(cells).mul;
+  return sum * (1 + b.mark) * (1 + b.curse) * destParty(us).mul * (1 + (G.rel ? G.rel.exp || 0 : 0));
 }
-function expReady() { return !G.exp.run && G.exp.cd <= 0; }
-function expTime() { return CAVE_TIME + (G.rel ? G.rel.exp : 0); }
-/* how much of this floor's boss a cell (or a party) would cut down in time: 1 means just enough */
-function expRatio(cell) { return G.units[cell] ? partyDps([cell]) * expTime() / caveFloor().hp : 0; }
-function partyRatio(cells) { return partyDps(cells) * expTime() / caveFloor().hp; }
-/* old saves sent one cell; parties keep a list */
-function normExp() { const r = G.exp && G.exp.run; if (r && !r.cells) { r.cells = [r.cell]; r.units = [r.unit]; delete r.cell; delete r.unit; } }
+/* coins a money companion makes per second while it keeps hitting the 굴 대장: the same chances as on the yard */
+function caveLootRate(u) {
+  const T = TYPES[u.t]; if (!T.coinP && !T.steal) return 0;
+  const hits = (u.c || 1) * hitsOn1(T) / (T.cd * G.lvSpd[u.t]);
+  const amt = T.kind === 'coin' ? BAL.coinUnit * (1 + Math.floor(G.wave / 8)) : T.plates ? BAL.coinUnit * (1 + Math.floor(G.wave / 10)) : killCoins(G.wave);
+  return hits * ((T.coinP || 0) * amt + (T.steal || 0) * killCoins(G.wave) * 2);
+}
+const caveLootAll = us => us.reduce((a, u) => a + caveLootRate(u), 0);
+/* seconds the 굴 대장 has left with this party on it (and the friend's party, which the caller adds) */
+function caveEta(us, extra = 0) { const d = partyDps(us) + extra; return d > 0 ? Math.max(0, G.cave.hp) / d : Infinity; }
+function caveSetFloor() { const F = caveFloor(); G.cave.hp = G.cave.max = F.hp; G.cave.dealt = 0; G.cave.pApplied = 0; if (G.cave.units.length) G.stats.foeSeen[F.key] = 1; }
+/* 출정 보내기: up to five cells go into the 굴 and stay there. their cells are free at once */
 function startExp(cells) {
-  if (G.phase !== 'play' || !expReady()) return false;
+  if (G.phase !== 'play') return false;
   if (!Array.isArray(cells)) cells = [cells];
-  cells = [...new Set(cells)].filter(c => c >= 0 && c < NCELL && G.units[c]).slice(0, EXP_MAX);
-  if (!cells.length) return false;
-  const F = caveFloor(), dps = partyDps(cells);
-  G.exp.run = { cells, units: cells.map(c => G.units[c]), hp: F.hp, max: F.hp, t: expTime(), dps, floor: F.n, name: F.name, key: F.key };
-  cells.forEach(c => { G.units[c] = null; });
+  const C = G.cave, room = EXP_MAX - C.units.length;
+  cells = [...new Set(cells)].filter(c => c >= 0 && c < NCELL && G.units[c]).slice(0, Math.max(0, room));
+  if (!cells.length) { if (room <= 0) toast(`굴에는 ${EXP_MAX}칸까지 넣을 수 있어요`); return false; }
+  if (!C.max) caveSetFloor();
+  for (const c of cells) { C.units.push(G.units[c]); G.units[c] = null; }
+  G.stats.foeSeen[caveFloor().key] = 1;
   G.auraDirty = true; if (cells.includes(G.sel)) G.sel = -1;
-  G.stats.foeSeen[F.key] = 1;
-  emit({ k: 'expGo', cells, name: F.name, n: F.n });
+  emit({ k: 'expGo', cells, n: C.floor });
+  return true;
+}
+/* 불러오기: a companion in the 굴 comes back to an empty cell */
+function caveRecall(k) {
+  const C = G.cave, u = C.units[k]; if (!u || G.phase !== 'play') return false;
+  let cell = -1;
+  for (let i = 0; i < NCELL; i++) { const v = G.units[i]; if (v && v.t === u.t && v.c + (u.c || 1) <= capOf(u.t)) { cell = i; break; } }
+  if (cell < 0) { const e = emptyCells(); if (!e.length) { toast('마당에 빈 칸이 없어요'); return false; } cell = pick(e); }
+  C.units.splice(k, 1);
+  if (G.units[cell]) G.units[cell].c += u.c || 1; else G.units[cell] = u;
+  G.auraDirty = true;
+  emit({ k: 'caveBack', cell });
   return true;
 }
 function nearestMissingPart() {
@@ -1034,39 +1063,37 @@ function nearestMissingPart() {
   if (!sts.length) return -1;
   const o = sts[0]; const k = o.st.cells.findIndex(c => c < 0); return k >= 0 ? o.M.partIx[k] : -1;
 }
-function endExp(win) {
-  normExp();
-  const r = G.exp.run; if (!r) return;
-  G.exp.run = null; G.exp.cd = CAVE_CD;
-  const back = [];
-  r.cells.forEach((cell, k) => {
-    const u = r.units[k]; if (!u) return;
-    if (!G.units[cell]) { G.units[cell] = u; back.push(cell); }
-    else { const e = emptyCells(); if (e.length) { const c = pick(e); G.units[c] = u; back.push(c); } else G.coins += TIERS[TYPES[u.t].tier].sell * (u.c || 1); }
-  });
-  G.auraDirty = true;
-  const got = [];
-  if (win) {
-    const L = destOf().floors, F = L[Math.min(r.floor, L.length) - 1], scale = Math.pow(1.5, Math.max(0, r.floor - L.length)), rw = F.rw;
-    if (rw.coins) { const c = Math.round(rw.coins * scale); G.coins += c; got.push(`엽전 +${fmtC(c)}`); }
-    if (rw.hon) { G.hon += rw.hon; got.push(`혼 +${rw.hon}`); }
-    if (rw.silver) { G.stats.silverBonus += rw.silver; got.push(`은전 +${fmtC(rw.silver)}`); }
-    if (rw.unit) { const t = pick(poolOf(rw.unit)); if (addUnit(t) >= 0) got.push(`${TIERS[rw.unit].name} ${TYPES[t].name}`); else { G.coins += 1000; got.push('엽전 +1,000'); } }
-    if (rw.part) { const t = nearestMissingPart(); if (t >= 0 && addUnit(t) >= 0) got.push(`신화 재료 ${TYPES[t].name}`); else { G.hon += 3; got.push('혼 +3'); } }
-    if (rw.luck) { if (G.up[LUCK] < LUCK_MAX) { G.up[LUCK]++; got.push('소환 운 +1'); } else { G.coins += 800; got.push('엽전 +800'); } }
-    if (r.floor >= 6) { const j = Math.min(10, r.floor - 4); G.stats.jade = (G.stats.jade || 0) + j; got.push(`옥 +${j}`); }
-    G.exp.floor++; G.exp.wins++; G.stats.caveTop = Math.max(G.stats.caveTop, r.floor);
-  }
-  emit({ k: 'expEnd', win, cells: back, floor: r.floor, name: r.name, got });
-  const D = destOf();
-  toast(win ? `${D.label(r.floor)} ${r.name} 격파! ${got.join(' · ')}` : `${D.label(r.floor)}에서 물러났어요. 동료는 무사히 돌아왔어요`);
+/* 굴 대장이 쓰러졌어요: 보상을 받고 같은 동료가 다음 단계로 내려가요 */
+function caveClear() {
+  const C = G.cave, n = C.floor, L = destOf().floors, F = L[Math.min(n, L.length) - 1], scale = Math.pow(1.5, Math.max(0, n - L.length)), rw = F.rw, got = [];
+  if (rw.coins) { const c = Math.round(rw.coins * scale); G.coins += c; got.push(`엽전 +${fmtC(c)}`); }
+  if (rw.hon) { G.hon += rw.hon; got.push(`혼 +${rw.hon}`); }
+  if (rw.silver) { G.stats.silverBonus += rw.silver; got.push(`은전 +${fmtC(rw.silver)}`); }
+  if (rw.unit) { const t = pick(poolOf(rw.unit)); if (addUnit(t) >= 0) got.push(`${TIERS[rw.unit].name} ${TYPES[t].name}`); else { G.coins += 1000; got.push('엽전 +1,000'); } }
+  if (rw.part) { const t = nearestMissingPart(); if (t >= 0 && addUnit(t) >= 0) got.push(`신화 재료 ${TYPES[t].name}`); else { G.hon += 3; got.push('혼 +3'); } }
+  if (rw.luck) { if (G.up[LUCK] < LUCK_MAX) { G.up[LUCK]++; got.push('소환 운 +1'); } else { G.coins += 800; got.push('엽전 +800'); } }
+  if (n >= 6) { const j = Math.min(10, n - 4); G.stats.jade = (G.stats.jade || 0) + j; got.push(`옥 +${j}`); }
+  C.floor++; C.wins++; G.stats.caveTop = Math.max(G.stats.caveTop, n);
+  caveSetFloor();
+  emit({ k: 'caveWin', floor: n, name: F.name, got });
+  toast(`${destOf().label(n)} ${F.name} 격파! ${got.join(' · ')}`);
+}
+/* the friend hit the same 굴 대장: their damage this floor lands here too, and a floor they already broke is broken here as well */
+function caveShare(pf, pd) {
+  const C = G.cave; if (!C || typeof pf !== 'number' || typeof pd !== 'number') return;
+  if (!C.max) caveSetFloor();
+  for (let k = 0; k < 3 && pf > C.floor; k++) caveClear();
+  if (pf === C.floor && pd > C.pApplied) { C.hp -= pd - C.pApplied; C.pApplied = pd; }
 }
 function expTick(dt) {
-  if (G.exp.cd > 0) G.exp.cd = Math.max(0, G.exp.cd - dt);
-  normExp();
-  const r = G.exp.run; if (!r) return;
-  r.t -= dt; r.hp -= r.dps * dt;
-  if (r.hp <= 0) endExp(true); else if (r.t <= 0) endExp(false);
+  const C = G.cave; if (!C) return;
+  /* the floor is set from the start, so a friend's blows count even before you send anyone */
+  if (!C.max) caveSetFloor();
+  if (!C.units.length) { if (C.hp <= 0) caveClear(); return; }
+  const d = partyDps(C.units) * dt; C.hp -= d; C.dealt += d;
+  C.acc += caveLootAll(C.units) * dt;
+  if (C.acc >= 1) { const n = Math.floor(C.acc); C.acc -= n; G.coins += n; C.loot += n; G.stats.income = (G.stats.income || 0) + n; }
+  if (C.hp <= 0) caveClear();
 }
 /* recipe helpers */
 /* how much a unit is still wanted by this 고을's other recipes: 0 spare, 1 the only copy of a needed part (never taken by an any-slot) */
@@ -1949,6 +1976,8 @@ function aiSyncMe() {
     if (b.hp <= 0) { HIT_UID = 0; kill(b); if (G.phase !== 'play') return; }
   }
   if (AI.sent > AI.sentGot) { const d = AI.sent - AI.sentGot; AI.sentGot = AI.sent; G.coins += d; emit({ k: 'coin', x: 0, y: -HY - 0.2, v: d, big: true }); toast(`AI ${AI.nm}가 엽전 ${fmtC(d)}을 보냈어요`); }
+  /* the 굴 is shared: what the AI's party did to the 굴 대장 */
+  if (AI.G && AI.G.cave) caveShare(AI.G.cave.floor, AI.G.cave.dealt);
 }
 /* the AI's side: your damage on its boss, your clock, coins you sent it */
 function aiSyncAi() {
@@ -1959,10 +1988,11 @@ function aiSyncAi() {
   }
   if (m.wave === G.wave) { const diff = m.waveT - G.waveT; if (Math.abs(diff) > 0.5 && Math.abs(diff) < 20) G.waveT += diff * 0.25; }
   if (AI.gift > AI.giftGot) { G.coins += AI.gift - AI.giftGot; AI.giftGot = AI.gift; }
+  caveShare(m.cvf, m.cvd);
 }
 function aiStep(dt) {
   if (!AI.on || AI.out || !AI.G || AI.G.phase !== 'play') return;
-  AI.me = { bd: COOP.bossDmg, bw: COOP.bossW, wave: G.wave, waveT: G.waveT, coins: G.coins, myth: G.units.filter(u => u && TYPES[u.t].tier >= 4).length };
+  AI.me = { bd: COOP.bossDmg, bw: COOP.bossW, wave: G.wave, waveT: G.waveT, coins: G.coins, myth: G.units.filter(u => u && TYPES[u.t].tier >= 4).length, cvf: G.cave.floor, cvd: G.cave.dealt };
   const me = G, mine = { bossW: COOP.bossW, bossDmg: COOP.bossDmg, pApplied: COOP.pApplied, sync: COOP.sync }, t0 = toast, e0 = onEnd, fx = FX_ON;
   AI.meN = me.foes.length;
   let fell = false;
@@ -2012,6 +2042,11 @@ function aiThink() {
     const t = G.units[i].t;
     if (need.has(TYPES[t].id) && !G.units.some((u, j) => j !== i && u && u.t === t)) continue;
     mergeAt(i);
+  }
+  /* 굴: like you would, it parks a money companion or two there to earn while it hits the shared 굴 대장 */
+  if (G.wave >= 3 && G.cave.units.length < 2) {
+    const i = G.units.findIndex(u => u && TYPES[u.t].tier < 4 && (TYPES[u.t].coinP || TYPES[u.t].steal) && !need.has(TYPES[u.t].id));
+    if (i >= 0) startExp([i]);
   }
   /* 합동 굿: match what you put on the 굿상, a hon at a time, and now and then set one up itself */
   AI.jgT = (AI.jgT || 0) - AI_THINK;
