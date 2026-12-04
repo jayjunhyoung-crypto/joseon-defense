@@ -255,8 +255,8 @@ function drawPuppetHi(g, id, x, y, k, pose, face, alpha = 1, tint = 0) {
 let PIXEL = false;
 const PIX = { cache: new Map(), fit: new Map(), px: 1, snap: 1, ol: true, art: 32 };
 const PIX_MAXH = 128;
-/* companions drawn a little smaller than the pixel set, so a full yard still reads at a glance */
-const PIX_UNIT = 0.74, UNIT_S = 0.7, PIX_BOX = [-170, -240, 170, 30];
+/* companions are drawn big like LD so a glance tells who is who; a stack of three still fits its cell */
+const PIX_UNIT = 0.74, UNIT_S = 0.95, PIX_BOX = [-170, -240, 170, 30];
 function pixBake(key, sA, box, render, noOl) {
   const ck = key + '@' + Math.round(sA * 500);
   let e = PIX.cache.get(ck); if (e) return e;
@@ -772,8 +772,8 @@ function syncUnits(dt) {
   }
   for (const id of [...UVIS.keys()]) if (!seen.has(id)) UVIS.delete(id);
 }
-const STACK_POS = [null, [[0, 0]], [[-0.21, 0.03], [0.21, -0.02]], [[-0.22, 0.07], [0.22, 0.07], [0, -0.1]], [[-0.21, -0.1], [0.21, -0.1], [-0.21, 0.09], [0.21, 0.09]]];
-const STACK_SC = [1, 1, 0.74, 0.68, 0.6];
+const STACK_POS = [null, [[0, 0]], [[-0.21, 0.03], [0.21, -0.02]], [[-0.24, 0.07], [0.24, 0.07], [0, -0.12]], [[-0.21, -0.1], [0.21, -0.1], [-0.21, 0.09], [0.21, 0.09]]];
+const STACK_SC = [1, 1, 0.8, 0.76, 0.66];
 /* units that can stack draw at the 3-stack size even alone, like LD; feet sit FOOT below the cell centre */
 const FOOT = -0.08, stackK = (u, cnt) => capOf(u.t) > 1 ? STACK_SC[Math.min(4, Math.max(3, cnt))] : STACK_SC[Math.min(4, cnt)];
 /* 무당's curse: a yellow paper talisman flutters over a cursed foe */

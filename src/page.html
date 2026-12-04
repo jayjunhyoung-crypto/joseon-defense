@@ -128,7 +128,7 @@ button:disabled{cursor:default}
 @keyframes pulse{50%{filter:brightness(1.25)}}
 .is-short{filter:saturate(.35) brightness(.78)}
 .ups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.up{background:var(--panel);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-width:0;box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.up{background:var(--panel);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;min-width:0;box-shadow:inset 0 0 0 1px var(--line);position:relative}
 .up.is-main{box-shadow:inset 0 0 0 2px var(--dan-gold)}
 .up .ucount{position:absolute;top:3px;right:5px;font-size:10px;color:var(--hanji-dim)}
 .gutfam{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
@@ -148,6 +148,12 @@ button:disabled{cursor:default}
 .up .uc{display:flex;align-items:center;gap:3px;color:var(--hanji-dim);font-size:11px}
 .up .uc .coin-ico{width:10px;height:10px}
 .up .uc .coin-ico::after{width:3px;height:3px}
+.upw{position:relative;display:flex;min-width:0}
+.upw>.up{flex:1;padding-bottom:27px}
+.uhon{position:absolute;left:5px;right:5px;bottom:5px;height:21px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:11px;color:var(--hanji);background:rgba(90,150,255,.16);box-shadow:inset 0 0 0 1px rgba(120,175,255,.5)}
+.uhon .hon-ico{width:9px;height:9px}
+.uhon.is-short{opacity:.45}
+.uhon:active{transform:scale(.96)}
 
 /* overlays shared */
 .ov{position:fixed;inset:0;z-index:10}
@@ -913,7 +919,7 @@ body.wide .rsheet-in{max-height:min(74vh,680px)}
 
 <section class="rsheet" id="usheet" hidden>
   <div class="rsheet-in">
-    <div class="rhead"><div class="rh"><h2>강화</h2><small>등급마다 공격력을 올려요. 전설은 혼으로, 나머지는 엽전으로 올려요</small></div><button class="btn-sm" id="uClose" type="button">닫기</button></div>
+    <div class="rhead"><div class="rh"><h2>강화</h2><small>전설은 혼으로, 신화는 엽전이나 혼으로 올려요</small></div><button class="btn-sm" id="uClose" type="button">닫기</button></div>
     <div class="ups" id="ups"></div>
   </div>
 </section>

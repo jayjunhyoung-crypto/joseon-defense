@@ -55,8 +55,8 @@ function think(G, mode, memo) {
   }
   /* 4. coins: summon while there is room, keep upgrades moving */
   const pw = groupPower(G);
-  /* 전설 강화 is paid in 혼 */
-  if (pw[2] > 0) for (let n = 0; n < 4 && G.up[2] < C.UP_MAX && G.hon >= C.upCost(2); n++) C.upgrade(2);
+  /* 혼 buys 전설 강화, and 신화 강화 too (신화 also takes 엽전): the group that hits harder goes first */
+  for (const g of pw[3] >= pw[2] ? [3, 2] : [2, 3]) if (pw[g] > 0) for (let n = 0; n < 4 && G.up[g] < C.UP_MAX && G.hon >= C.honUpCost(g); n++) C.upgrade(g, true);
   let best = 0; for (let g = 1; g < 4; g++) if (g !== 2 && pw[g] > pw[best]) best = g;
   let guard = 0;
   /* saver: keeps a growing pile for 돈궤 and 엽전검, unless the yard is filling up */

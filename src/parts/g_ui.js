@@ -54,6 +54,8 @@ const HINTS = [
   '재수굿은 희귀 60%, 대동굿은 영웅 20%, 별신굿은 전설 10%예요. 꽝이 나도 정성이 쌓여요',
   '정성이 가득 차면 다음 굿은 꼭 돼요. 별신굿에 쓰면 전설이 나와요',
   '소환 운은 5단계까지 엽전, 6단계부터 10단계까지는 혼으로 올려요',
+  '신화 강화는 엽전으로도, 카드 아래 파란 칸을 눌러 혼으로도 올릴 수 있어요',
+  '재료가 어려운 신화일수록 세요. 신수는 더 세고, 신화 둘을 먹는 전래동화가 가장 세요',
   '아래 두루마리 단추가 임무 장부예요. 끝낼 때마다 엽전, 혼, 이번 판 공격력을 받고, 새로 끝낸 게 있으면 빨간 점이 떠요',
   '도깨비를 누르면 남은 체력을 볼 수 있어요',
   '돌하르방 둘레 여덟 칸 동료는 보스와 도전 귀신을 더 세게 때려요. 보스 잡을 동료 옆에 두세요',
@@ -161,8 +163,14 @@ const upBtns = UP_NAMES.map((name, g) => {
   const dots = g === LUCK ? '<i class="luck"></i>' : `<i style="background:${UP_COLOR[g]}"></i>`;
   b.innerHTML = `<span class="lv">${dots}<span class="num"></span><small class="upct"></small></span><span class="unm">${g === LUCK ? name : name}</span><span class="uc"><i class="coin-ico"></i><span class="num"></span></span><span class="ucount num"></span>`;
   b.addEventListener('click', () => { upgrade(g); cache.infoKey = ''; });
-  el.ups.appendChild(b);
-  return { b, lv: b.querySelector('.lv .num'), pct: b.querySelector('.upct'), cost: b.querySelector('.uc .num'), cnt: b.querySelector('.ucount'), ico: b.querySelector('.uc i') };
+  const o = { b, lv: b.querySelector('.lv .num'), pct: b.querySelector('.upct'), cost: b.querySelector('.uc .num'), cnt: b.querySelector('.ucount'), ico: b.querySelector('.uc i') };
+  if (g !== MYTH_UP) { el.ups.appendChild(b); return o; }
+  /* 신화 takes 엽전 (the card) or 혼 (the chip on its foot) */
+  const w = document.createElement('div'); w.className = 'upw';
+  const h = document.createElement('button'); h.type = 'button'; h.className = 'uhon'; h.innerHTML = '<i class="hon-ico"></i><span class="num"></span>';
+  h.addEventListener('click', () => { upgrade(g, true); cache.infoKey = ''; });
+  b.classList.add('has-hon'); w.append(b, h); el.ups.appendChild(w);
+  return Object.assign(o, { hon: h, honN: h.querySelector('.num') });
 });
 function refreshUps() {
   const famN = [0, 0, 0, 0]; G.units.forEach(u => { if (u) famN[upGroup(TYPES[u.t])] += u.c || 1; });
@@ -175,6 +183,7 @@ function refreshUps() {
     const byHon = upByHon(g) && !done;
     if (cache['lico' + g] !== byHon) { cache['lico' + g] = byHon; B.ico.className = byHon ? 'hon-ico' : 'coin-ico'; }
     setClass(B.b, 'ub' + g, 'is-short', done || (byHon ? G.hon < cost : G.coins < cost));
+    if (B.hon) { const hc = done ? 0 : honUpCost(g); setText(B.honN, 'uh' + g, done ? '끝' : String(hc)); setClass(B.hon, 'uhs' + g, 'is-short', done || G.hon < hc); if (cache['uha' + g] !== hc) { cache['uha' + g] = hc; B.hon.setAttribute('aria-label', `${UP_NAMES[g]} 강화를 혼 ${hc}개로 올리기`); } }
     const label = g === LUCK ? `소환 운 ${lv}단계, 높은 등급이 더 잘 나와요. 다음 비용 ${byHon ? '혼' : '엽전'} ${cost}` : `${UP_NAMES[g]} 동료 공격력 강화 ${lv}단계로 공격력 +${Math.round(BAL.upBonus * 100 * lv)}%, 지금 마당에 ${famN[g]}명, 다음 비용 ${byHon ? '혼' : '엽전'} ${cost}`;
     if (cache['ua' + g] !== label) { cache['ua' + g] = label; B.b.setAttribute('aria-label', label); }
   });
@@ -309,7 +318,7 @@ $('gClose').addEventListener('click', closeGut);
 /* ---------- unit card: everything about the tapped unit, on the side away from it ---------- */
 const killsOf = u => (G.killBy && G.killBy[u.id]) || 0;
 const earnOf = u => (G.earnBy && G.earnBy[u.id]) || 0;
-const baseDmg = T => T.dmg * TIER_MUL[T.tier];
+const baseDmg = T => T.dmg * TIER_MUL[T.tier] * mythPw(T);
 function upTag(cur, T) { const d = cur - baseDmg(T); return d >= 1 ? `<span class="upv">▲${fmt(d)}</span>` : ''; }
 function unitInterval(u, i) { const T = TYPES[u.t]; return T.cd / ((i >= 0 && G.spd[i]) || 1) / (G.charmT > 0 ? CHARM.spd : 1) / (G.lotusT > 0 ? 1.6 : 1) / (G.sea ? G.sea.as : 1) * G.lvSpd[u.t] / (T.kind === 'pounce' ? 1 : (u.c || 1)); }
 function hitNote(T) {

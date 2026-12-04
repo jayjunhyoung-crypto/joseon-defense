@@ -124,12 +124,12 @@ const TYPES = [
   { id: 'yisunsin', name: '이순신', tier: 3, fam: 'jang', origin: '삼도수군통제사', skill: '학익진', desc: '학이 날개를 펴듯 화살 일곱 발을 부채꼴로 쏘아 앞쪽 도깨비를 모두 꿰뚫어요', dmg: 40, cd: 1.35, range: 3.9, kind: 'volley', arrows: 7, spread: 0.95 },
   // 신화 (조합으로만)
   { id: 'samulpae', name: '사물놀이패', tier: 4, fam: 'samul', role: 'aoe', origin: '사물놀이', skill: '신명 장단', desc: '장단에 맞춰 둘레를 계속 울리고 네 번째 박마다 기절시켜요. 마당의 일반·희귀 동료 공격력이 20% 올라요', dmg: 70, cd: 0.55, range: 3.0, kind: 'beat', gAura: 0.2, gAuraT: [0, 1] },
-  { id: 'bari', name: '바리공주', tier: 4, fam: 'suho', role: 'aoe', origin: '무속 신화', skill: '저승길 인도', desc: '방울 소리가 여섯 마리까지 튕기고, 체력이 적게 남은 도깨비는 바로 저승으로 보내요', dmg: 260, cd: 1.0, range: 3.4, kind: 'chain', chain: 6, execute: 0.15 },
+  { id: 'bari', name: '바리공주', tier: 4, fam: 'suho', role: 'aoe', origin: '무속 신화', skill: '저승길 인도', desc: '방울 소리가 여섯 마리까지 튕기고, 체력이 적게 남은 도깨비는 바로 저승으로 보내요', dmg: 520, cd: 1.0, range: 3.4, kind: 'chain', chain: 6, execute: 0.15 },
   { id: 'kkokdusoe', name: '꼭두쇠', tier: 4, fam: 'samul', role: 'eco', origin: '남사당놀이', skill: '버나 돌리기', desc: '접시 셋을 부메랑처럼 던져 오가며 베어요. 가끔 엽전이 떨어져요', dmg: 85, cd: 1.4, range: 3.6, kind: 'boomerang', plates: 3, coinP: 0.08 },
-  { id: 'saja', name: '북청사자', tier: 4, fam: 'tal', role: 'ctrl', origin: '북청사자놀음', skill: '사자후', desc: '마당 어디든 뛰어들어 둘레를 크게 치고 기절시켜요', dmg: 520, cd: 2.0, range: 99, kind: 'pounce', aoe: 1.6, stunT: 0.7, global: true },
+  { id: 'saja', name: '북청사자', tier: 4, fam: 'tal', role: 'ctrl', origin: '북청사자놀음', skill: '사자후', desc: '마당 어디든 뛰어들어 둘레를 크게 치고 기절시켜요', dmg: 730, cd: 2.0, range: 99, kind: 'pounce', aoe: 1.6, stunT: 0.7, global: true },
   { id: 'daejanggun', name: '천하대장군', tier: 4, fam: 'suho', role: 'ctrl', origin: '마을 수호', skill: '마을 지킴', desc: '둘레 도깨비의 체력을 비율로 깎고 크게 늦춰요', dmg: 120, cd: 1.0, range: 2.8, kind: 'pulse', pct: 0.03, slow: 0.4, slowT: 1.2 },
   { id: 'cheoyong', name: '처용', tier: 4, fam: 'tal', role: 'boss', origin: '처용무', skill: '역신 쫓기', desc: '꿰뚫는 붉은 물결을 보내요. 보스에겐 세 배 피해', dmg: 300, cd: 1.2, range: 4.0, kind: 'wave', bossMul: 3 },
-  { id: 'bihyeong', name: '비형랑', tier: 4, fam: 'suho', role: 'ctrl', origin: '삼국유사', skill: '도깨비 호령', desc: '도깨비불 셋을 날리고, 여덟 초마다 호령해서 도깨비들을 뒤로 걷게 해요', dmg: 260, cd: 1.2, range: 4.0, kind: 'homing', orbs: 3, command: 8 },
+  { id: 'bihyeong', name: '비형랑', tier: 4, fam: 'suho', role: 'ctrl', origin: '삼국유사', skill: '도깨비 호령', desc: '도깨비불 셋을 날리고, 여덟 초마다 호령해서 도깨비들을 뒤로 걷게 해요', dmg: 520, cd: 1.2, range: 4.0, kind: 'homing', orbs: 3, command: 8 },
   { id: 'geobukseon', name: '거북선', tier: 4, fam: 'jang', role: 'aoe', origin: '조선 수군', skill: '용머리 화포', desc: '화포를 쏘아 맞은 자리 둘레를 크게 치고 기절시켜요. 세 번째마다 용머리가 불을 뿜어 태워요', dmg: 300, cd: 1.4, range: 3.9, kind: 'cannon', aoe: 1.1, stunT: 0.45, breath: 3, cone: 0.6, burn: 0.4 },
   { id: 'uibyeongdae', name: '팔도 의병', tier: 4, fam: 'jang', role: 'aoe', origin: '조선 의병', skill: '의병 봉기', desc: '네 의병이 함께 둘레를 휩쓸고 네 번째마다 기절시켜요. 마당의 영웅 동료 공격력이 20% 올라요', dmg: 80, cd: 0.6, range: 2.9, kind: 'beat', gAura: 0.2, gAuraT: [2] },
   { id: 'seolmundae', name: '설문대할망', tier: 4, fam: 'suho', role: 'ctrl', origin: '제주 창세 신화', skill: '흙치마', desc: '치마폭에 담은 바위를 마당 어디든 떨어뜨려 둘레를 크게 치고 한참 느리게 해요', dmg: 400, cd: 1.8, range: 99, kind: 'drop', aoe: 1.4, slow: 0.5, slowT: 2.2, global: true },
@@ -137,7 +137,7 @@ const TYPES = [
   { id: 'nongmin', name: '농민', tier: 0, old: 1, fam: 'samul', origin: '두레 농사', skill: '풍년 농사', desc: '공격은 약하지만 5초마다 엽전 10을 거둬요. 쌓인 만큼 더 거둬요', dmg: 6, cd: 1.1, range: 3.0, kind: 'shot', shot: 'stone', income: 10, incCd: 5 },
   { id: 'bobusang', name: '보부상', tier: 1, fam: 'tal', origin: '조선 장돌뱅이', skill: '장사 수완', desc: '공격은 약하지만 6초마다 엽전 30을 벌어요. 쌓인 만큼 더 벌어요', dmg: 12, cd: 1.0, range: 3.1, kind: 'shot', shot: 'coin', income: 30, incCd: 6 },
   { id: 'mudang', name: '무당', tier: 2, fam: 'suho', origin: '굿', skill: '부정 저주', desc: '도깨비 무리에 부정을 씌워요. 4초 동안 받는 피해가 20% 늘고 되살아나거나 갈라지거나 체력이 차오르지 못해요', dmg: 16, cd: 2.0, range: 3.4, kind: 'curse', aoe: 1.4, curse: 0.2, curseT: 4 },
-  { id: 'honggildong', name: '홍길동', tier: 4, fam: 'jang', role: 'eco', origin: '홍길동전', skill: '분신술', desc: '동에 번쩍 서에 번쩍하는 의적이에요. 분신 둘과 함께 세 번 베어요. 작은 도깨비에게선 가끔 엽전을, 보스를 벨 때는 일곱 번에 한 번꼴로 엽전 꾸러미를 훔쳐 와요', dmg: 130, cd: 1.0, range: 3.6, kind: 'clone', clones: 3, coinP: 0.12, steal: 0.15 },
+  { id: 'honggildong', name: '홍길동', tier: 4, fam: 'jang', role: 'eco', origin: '홍길동전', skill: '분신술', desc: '동에 번쩍 서에 번쩍하는 의적이에요. 분신 둘과 함께 세 번 베어요. 작은 도깨비에게선 가끔 엽전을, 보스를 벨 때는 일곱 번에 한 번꼴로 엽전 꾸러미를 훔쳐 와요', dmg: 240, cd: 1.0, range: 3.6, kind: 'clone', clones: 3, coinP: 0.12, steal: 0.15 },
   // 전래동화: 신화를 재료로 깨워요
   { id: 'haedal', name: '해님달님', tier: 4, grp: 'tale', fam: 'suho', role: 'aoe', origin: '해와 달이 된 오누이', skill: '해와 달', desc: '오누이가 해와 달이 되어 일곱 초씩 번갈아 떠요. 해가 뜨면 마당의 도깨비가 모두 타고, 달이 뜨면 모두 느려지고 받는 피해가 25% 늘어요. 햇살 다섯 줄기도 쏘아요', dmg: 208, cd: 1.0, range: 4.2, kind: 'homing', shot: 'sunray', orbs: 5, dayNight: 7 },
   { id: 'hokburi', name: '혹부리 영감', tier: 4, grp: 'tale', fam: 'tal', role: 'eco', origin: '혹부리 영감', skill: '도깨비 홀리는 노래', desc: '노랫가락이 일곱 마리까지 튕겨요. 열 초마다 노래를 불러 마당의 도깨비를 모두 춤추게 해 멈춰 세우고, 멈춘 도깨비마다 엽전을 받아요', dmg: 242, cd: 0.9, range: 3.8, kind: 'chain', chain: 7, song: 10 },
@@ -148,7 +148,7 @@ const TYPES = [
   { id: 'gimseondal', name: '김선달', tier: 4, fam: 'tal', role: 'eco', origin: '봉이 김선달', skill: '대동강 물 팔기', desc: '대동강 물도 팔아먹은 꾀보예요. 강물을 끼얹어 둘레를 치고, 김선달이 잡은 도깨비마다 엽전을 더 받아요. 마당이 바뀔 때마다 가진 엽전의 5%를 이자로 받아요', dmg: 170, cd: 1.1, range: 3.5, kind: 'thump', aoe: 1.0, killCoin: 8, interest: 0.05 },
   { id: 'euljimundeok', name: '을지문덕', tier: 3, fam: 'jang', origin: '살수대첩', skill: '살수대첩', desc: '막아 둔 강물을 터뜨려 일직선으로 쓸어버리고 한참 느리게 해요', dmg: 135, cd: 1.2, range: 4.0, kind: 'wave', shot: 'flood', slow: 0.35, slowT: 1.6 },
   { id: 'jangbogo', name: '장보고', tier: 4, fam: 'jang', role: 'eco', origin: '청해진 대사', skill: '청해진 화포', desc: '바다를 주름잡은 해상왕이에요. 배에서 화포를 쏘아 둘레를 크게 치고 잠깐 멈춰 세워요. 30초마다 무역선이 들어와 혼 1개와 엽전을 실어 와요', dmg: 210, cd: 1.3, range: 3.9, kind: 'cannon', aoe: 0.95, stunT: 0.3, trade: 30 },
-  { id: 'gangrim', name: '강림도령', tier: 4, fam: 'suho', role: 'boss', origin: '차사본풀이', skill: '저승 오랏줄', desc: '염라대왕도 붙잡아 온 저승차사예요. 오랏줄이 다섯 마리까지 튕기고 체력이 조금 남은 도깨비는 바로 저승으로 끌고 가요. 보스에겐 두 배를 주고, 묶인 보스는 명부에 올라 3초 동안 받는 피해가 25% 늘어요', dmg: 300, cd: 1.0, range: 3.7, kind: 'chain', chain: 5, execute: 0.15, book: 0.25, bossMul: 2 },
+  { id: 'gangrim', name: '강림도령', tier: 4, fam: 'suho', role: 'boss', origin: '차사본풀이', skill: '저승 오랏줄', desc: '염라대왕도 붙잡아 온 저승차사예요. 오랏줄이 다섯 마리까지 튕기고 체력이 조금 남은 도깨비는 바로 저승으로 끌고 가요. 보스에겐 두 배를 주고, 묶인 보스는 명부에 올라 3초 동안 받는 피해가 25% 늘어요', dmg: 480, cd: 1.0, range: 3.7, kind: 'chain', chain: 5, execute: 0.15, book: 0.25, bossMul: 2 },
   // 신수: 전설 둘을 모아 불러요
   { id: 'cheongryong', name: '청룡', tier: 4, grp: 'beast', fam: 'tal', role: 'aoe', origin: '동쪽을 지키는 신수', skill: '청룡의 숨결', desc: '푸른 숨결로 일직선을 꿰뚫어요. 네 초마다 번개가 떨어져 도깨비 여섯을 크게 쳐요', dmg: 450, cd: 1.1, range: 4.3, kind: 'wave', shot: 'dragon', storm: 4 },
   { id: 'jujak', name: '주작', tier: 4, grp: 'beast', fam: 'samul', role: 'aoe', origin: '남쪽을 지키는 신수', skill: '불새의 깃', desc: '마당 어디든 도깨비가 몰린 곳에 불을 떨어뜨려 둘레를 치고 오래 태워요', dmg: 300, cd: 1.6, range: 99, kind: 'fire', aoe: 1.3, burn: 0.4, global: true },
@@ -193,6 +193,21 @@ const MYTHS = [
   { id: 'simcheong', parts: ['yongwang', 'jangbogo', 'gaksi'], tale: true },
 ];
 const WILD = { '*3': 3 };
+/* 조합이 어려울수록 세요. 재료 값은 일반 1, 희귀 3, 영웅 9, 전설 27, 아무 전설 7이고, 신화가 재료면 그 신화의 재료 값을 더해요.
+   재료 값이 20 아래인 쉬운 신화는 1배, 20부터와 숨은 신화는 1.35배, 신수는 1.7배, 전래동화는 3.5배로 때려요.
+   전래동화는 신화 둘을 먹고 깨어나니까 먹은 둘을 합친 것보다 세야 해요 */
+const PART_VAL = [1, 3, 9, 27], RANK_MUL = { easy: 1, hard: 1.35, beast: 1.7, tale: 3.5 }, RANK_NAME = { easy: '', hard: '어려운 조합', beast: '신수', tale: '전래동화' };
+const MYTH_PW = new Array(TYPES.length).fill(1);
+(function rankMyths() {
+  const byId = {}; MYTHS.forEach(M => { byId[M.id] = M; });
+  const val = id => { if (WILD[id]) return 7; const T = TYPES[TYPE_IX[id]]; if (T.tier < 4) return PART_VAL[T.tier]; const M = byId[id]; return M ? M.parts.reduce((a, p) => a + val(p), 0) : 27; };
+  for (const M of MYTHS) {
+    M.val = M.parts.reduce((a, p) => a + val(p), 0);
+    M.rank = M.tale ? 'tale' : M.beast ? 'beast' : M.secret || M.val >= 20 ? 'hard' : 'easy';
+    MYTH_PW[TYPE_IX[M.id]] = RANK_MUL[M.rank];
+  }
+})();
+const mythPw = T => MYTH_PW[T.ix];
 /* 신화 해금: four mythics, one per role, are open from the start; the rest are opened for good with 신화 두루마리.
    hidden mythics open by being found. playing together, a mythic either player has opened works for both */
 const MYTH_FREE = ['samulpae', 'cheoyong', 'daejanggun', 'kkokdusoe'];
@@ -443,7 +458,7 @@ const DESTS = {
 const STAGE_DEST = ['cave', 'market', 'gate', 'sea', 'hell'];
 const destOf = st => DESTS[STAGE_DEST[st != null ? st : (G && G.stage) || 0] || 'cave'];
 const BAL = {
-  hpBase: 40, hpGrowth: 1.205, hpGrowth2: 1.10, bossMul: { 10: 16, 20: 18, 30: 13, 40: 7, 50: 7, 60: 6.5, 70: 6, 80: 5.5 },
+  hpBase: 40, hpGrowth: 1.205, hpGrowth2: 1.105, bossMul: { 10: 16, 20: 18, 30: 13, 40: 7, 50: 7, 60: 6.5, 70: 6, 80: 5.5 },
   startCoins: 400, summonBase: 100, summonStep: 20, coinsDiv: 8, coinsPer: 1, coinUnit: 10,
   upBonus: 0.2, upBase: [100, 200, 300, 400], upStep: [100, 150, 220, 300], luckCost: [600, 1200, 2000, 3200, 4800],
   perWave: 24, waveExtra: 0.5, cap: 100, unitCap: 26, spawnGap: 0.45, honPerWave: 1, lvBonus: 0.15, mythLvBonus: 0.12,
@@ -469,17 +484,20 @@ const UP_NAMES = ['일반·희귀', '영웅', '전설', '신화', '소환 운'],
 const UP_TIER = [0, 0, 1, 2, 3, 3, 3], upGroup = T => UP_TIER[T.tier];
 const UP_COLOR = [TIERS[1].color, TIERS[2].color, TIERS[3].color, TIERS[4].color];
 
-/* the first 40 마당 climb steeply; after that the curve eases so a grown yard can push on to 80 */
+/* the first 40 마당 climb steeply; after that the curve eases so a grown yard can push on to 80.
+   hpGrowth2 went from 1.10 to 1.105 when harder mythics got stronger, so the whole game did not turn easy */
 const hpAt = w => BAL.hpBase * Math.pow(BAL.hpGrowth, Math.min(w, BREAK_WAVE) - 1) * Math.pow(BAL.hpGrowth2, Math.max(0, w - BREAK_WAVE)) * STAGES[G.stage || 0].hp * (G && G.sea ? G.sea.hp : 1);
 const killCoins = w => BAL.coinUnit * (1 + BAL.coinsPer * Math.floor((w - 1) / BAL.coinsDiv)) * (G && G.rel ? 1 + G.rel.kill : 1);
 /* the first twenty calls are cheap so the yard grows fast early; from the fortieth on it is the old price again */
 const summonCost = () => { const n = G.summons, b = BAL.summonBase, st = BAL.summonStep, c = n < 20 ? b + st * 0.5 * n : n < 40 ? b + st * 10 + st * 1.5 * (n - 20) : b + st * n; return G.sea && G.sea.sum !== 1 ? Math.round(c * G.sea.sum / 10) * 10 : c; };
 const luckByHon = () => G.up[LUCK] >= LUCK_COIN;
-/* 전설 강화는 운빨존많겜처럼 혼으로만 올려요. 1혼부터, 네 단계마다 1혼씩 비싸져요.
-   굿을 못 벌이는 후반에 혼이 쌓이기만 하지 않게 하는 곳이기도 해요 */
-const LEG_UP = 2;
+/* 전설 강화는 운빨존많겜처럼 혼으로만 올려요. 신화 강화는 엽전으로도 혼으로도 올릴 수 있어요.
+   혼 값은 1혼부터 시작해서 HON_STEP 단계마다 1혼씩 비싸져요. 굿을 못 벌이는 후반에 혼이 쌓이기만 하지 않게 하는 곳이에요.
+   신화를 혼으로만 받으면 후반에 엽전 쓸 곳이 없어져서, 엽전 길도 남겨 뒀어요 */
+const LEG_UP = 2, MYTH_UP = 3, HON_STEP = { 2: 4, 3: 4 };
 const upByHon = g => g === LEG_UP || (g === LUCK && luckByHon());
-const upCost = g => g === LUCK ? (luckByHon() ? LUCK_HON[Math.min(G.up[LUCK] - LUCK_COIN, LUCK_HON.length - 1)] : BAL.luckCost[G.up[LUCK]]) : g === LEG_UP ? 1 + Math.floor(G.up[LEG_UP] / 4) : Math.round((BAL.upBase[g] + BAL.upStep[g] * G.up[g]) * (G.sea ? G.sea.up : 1) / 10) * 10;
+const honUpCost = g => 1 + Math.floor(G.up[g] / HON_STEP[g]);
+const upCost = g => g === LUCK ? (luckByHon() ? LUCK_HON[Math.min(G.up[LUCK] - LUCK_COIN, LUCK_HON.length - 1)] : BAL.luckCost[G.up[LUCK]]) : g === LEG_UP ? honUpCost(g) : Math.round((BAL.upBase[g] + BAL.upStep[g] * G.up[g]) * (G.sea ? G.sea.up : 1) / 10) * 10;
 function summonOdds() {
   const L1 = Math.min(G.up[LUCK], LUCK_COIN), L2 = Math.max(0, G.up[LUCK] - LUCK_COIN), o = SUMMON_BASE.map((p, i) => Math.max(0, p + SUMMON_LUCK[i] * L1 + SUMMON_LUCK2[i] * L2));
   const s = o.reduce((a, b) => a + b, 0); return o.map(p => p / s);
@@ -859,11 +877,12 @@ function charm() {
   toast(`신명 부적! ${CHARM.t}초 동안 모두 ${Math.round((CHARM.spd - 1) * 100)}% 빨리 때려요`);
   return true;
 }
-function upgrade(g) {
+/* withHon: pay a 신화 step with 혼 instead of 엽전 */
+function upgrade(g, withHon) {
   if (G.phase !== 'play') return false;
   if (g === LUCK ? G.up[LUCK] >= LUCK_MAX : G.up[g] >= UP_MAX) { toast(`${UP_NAMES[g]} 강화는 끝까지 했어요`); return false; }
-  const cost = upCost(g), byHon = upByHon(g);
-  if (byHon ? G.hon < cost : G.coins < cost) { toast(!byHon ? '엽전이 모자라요' : g === LEG_UP ? '전설 강화는 혼으로 올려요. 혼이 모자라요' : `소환 운 ${G.up[LUCK] + 1}단계부터는 혼으로 올려요. 혼이 모자라요`); return false; }
+  const viaHon = !!withHon && g === MYTH_UP, cost = viaHon ? honUpCost(g) : upCost(g), byHon = viaHon || upByHon(g);
+  if (byHon ? G.hon < cost : G.coins < cost) { toast(!byHon ? '엽전이 모자라요' : viaHon ? '혼이 모자라요' : g === LEG_UP ? '전설 강화는 혼으로 올려요. 혼이 모자라요' : `소환 운 ${G.up[LUCK] + 1}단계부터는 혼으로 올려요. 혼이 모자라요`); return false; }
   if (byHon) G.hon -= cost; else G.coins -= cost;
   G.up[g]++;
   emit({ k: 'upgrade', g });
@@ -1116,7 +1135,7 @@ function relMul(T) { const r = G.rel; if (!r) return 1; const g = upGroup(T); re
 const upOf = T => G.up[upGroup(T)];
 const gradeMulOf = T => (T.tier < 4 && G.gradeMul ? G.gradeMul[T.tier] : 1);
 const tierBuffOf = T => { const b = G.tierBuff && G.tierBuff[T.tier]; return b && b.t > 0 ? b.mul : 1; };
-function dmgOf(t, i) { const T = TYPES[t]; return (G.allMul || 1) * moneyMul() * (G.mb ? 1 + G.mb[UP_TIER[T.tier]] + G.mb[4] : 1) * (G.sea ? G.sea.dmg : 1) * (G.comboPowT > 0 ? 1.2 : 1) * T.dmg * TIER_MUL[T.tier] * (1 + BAL.upBonus * upOf(T)) * G.lvMul[t] * gradeMulOf(T) * ((i >= 0 && G.dmgN[i]) || 1) * tierBuffOf(T) * relMul(T); }
+function dmgOf(t, i) { const T = TYPES[t]; return (G.allMul || 1) * moneyMul() * (G.mb ? 1 + G.mb[UP_TIER[T.tier]] + G.mb[4] : 1) * (G.sea ? G.sea.dmg : 1) * (G.comboPowT > 0 ? 1.2 : 1) * T.dmg * TIER_MUL[T.tier] * mythPw(T) * (1 + BAL.upBonus * upOf(T)) * G.lvMul[t] * gradeMulOf(T) * ((i >= 0 && G.dmgN[i]) || 1) * tierBuffOf(T) * relMul(T); }
 function topClusters(rad, n) {
   const out = [], used = new Set(), r2 = rad * rad;
   for (let k = 0; k < n; k++) {
@@ -2004,7 +2023,8 @@ function aiThink() {
   }
   const pw = [0, 0, 0, 0];
   G.units.forEach((u, i) => { if (u) { const T = TYPES[u.t]; pw[upGroup(T)] += dmgOf(u.t, i) * (u.c || 1) / T.cd; } });
-  if (pw[LEG_UP] > 0) for (let n = 0; n < 4 && G.up[LEG_UP] < UP_MAX && G.hon - keep >= upCost(LEG_UP); n++) upgrade(LEG_UP);
+  /* 혼 goes to whichever of 신화 and 전설 hits harder on this yard */
+  for (const g of pw[MYTH_UP] >= pw[LEG_UP] ? [MYTH_UP, LEG_UP] : [LEG_UP, MYTH_UP]) if (pw[g] > 0) for (let n = 0; n < 4 && G.up[g] < UP_MAX && G.hon - keep >= honUpCost(g); n++) upgrade(g, true);
   let best = 0; for (let g = 1; g < 4; g++) if (g !== LEG_UP && pw[g] > pw[best]) best = g;
   for (let guard = 0; guard < 30; guard++) {
     const sc = summonCost(), uc = G.up[best] < UP_MAX ? upCost(best) : Infinity;
