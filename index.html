@@ -5623,6 +5623,8 @@ function syncUnits(dt) {
 }
 const STACK_POS = [null, [[0, 0]], [[-0.21, 0.03], [0.21, -0.02]], [[-0.22, 0.07], [0.22, 0.07], [0, -0.1]], [[-0.21, -0.1], [0.21, -0.1], [-0.21, 0.09], [0.21, 0.09]]];
 const STACK_SC = [1, 1, 0.74, 0.68, 0.6];
+/* units that can stack draw at the 3-stack size even alone, like LD; feet sit FOOT below the cell centre */
+const FOOT = 0.08, stackK = (u, cnt) => capOf(u.t) > 1 ? STACK_SC[Math.min(4, Math.max(3, cnt))] : STACK_SC[Math.min(4, cnt)];
 /* 무당's curse: a yellow paper talisman flutters over a cursed foe */
 function drawCurse(g, x, y, s) {
   const CS = R.CS, w = CS * 0.13 * s, h = CS * 0.24 * s;
@@ -5687,7 +5689,7 @@ function famBadge(g, fam, x, y, r) {
   g.restore();
 }
 function drawUnitBase(g, v, T) {
-  const x = wx(cellX(v.cell)), y = wy(cellY(v.cell) + 0.12), rx = R.CS * 0.38, ry = R.CS * 0.2, tr = TIERS[T.tier];
+  const x = wx(cellX(v.cell)), y = wy(cellY(v.cell) + FOOT - 0.18), rx = R.CS * 0.38, ry = R.CS * 0.2, tr = TIERS[T.tier];
   if (v.u && canMergeAt(v.cell)) {
     const a = 0.5 + 0.5 * Math.sin(R.time * 3), k = 1.18 + 0.06 * a;
     g.save(); g.shadowColor = `rgba(255,255,255,${0.5 * a})`; g.shadowBlur = R.CS * 0.12;
@@ -5710,12 +5712,12 @@ function drawUnit(g, v) {
   const u = v.u, T = TYPES[u.t], D = PUP[T.id];
   const dur = (KEYS[D.atk] && KEYS[D.atk].dur) || 0.36, ap = Math.min(1, (R.time - v.last) / dur);
   const sil = u.sil > 0;
-  let fx = v.x, fy = v.y + 0.3, lift = 0;
+  let fx = v.x, fy = v.y + FOOT, lift = 0;
   if (v.leap) {
     const L = v.leap; L.t += R.dtv;
     const p = Math.min(1, L.t / (L.back ? L.d2 : L.d1));
-    if (!L.back) { fx = lerp(L.x0, L.x1, p); fy = lerp(L.y0, L.y1, p) + 0.3; lift = Math.sin(p * PI) * 1.5; if (p >= 1) { L.back = true; L.t = 0; } }
-    else { fx = lerp(L.x1, L.x0, p); fy = lerp(L.y1, L.y0, p) + 0.3; lift = Math.sin(p * PI) * 1.0; if (p >= 1) v.leap = null; }
+    if (!L.back) { fx = lerp(L.x0, L.x1, p); fy = lerp(L.y0, L.y1, p) + FOOT; lift = Math.sin(p * PI) * 1.5; if (p >= 1) { L.back = true; L.t = 0; } }
+    else { fx = lerp(L.x1, L.x0, p); fy = lerp(L.y1, L.y0, p) + FOOT; lift = Math.sin(p * PI) * 1.0; if (p >= 1) v.leap = null; }
     v.face = (L.back ? L.x0 - L.x1 : L.x1 - L.x0) >= 0 ? 1 : -1;
   }
   const dragging = drag && drag.moved && drag.uid === u.id;
@@ -5733,7 +5735,7 @@ function drawUnit(g, v) {
   const cnt = u.c || 1;
   const grp = D.group && !(typeof spriteReady === 'function' && spriteReady(T.id));
   if (cnt > 1 && !grp) {
-    const pos = STACK_POS[Math.min(4, cnt)], ks = STACK_SC[Math.min(4, cnt)];
+    const pos = STACK_POS[Math.min(4, cnt)], ks = stackK(u, cnt);
     v.poses = v.poses || [];
     const order = pos.map((p, j) => j).sort((a, b) => pos[a][1] - pos[b][1]);
     for (const j of order) {
@@ -5747,7 +5749,7 @@ function drawUnit(g, v) {
       computePose(pp, SD, R.time, v.ph + ox * 3, Math.min(1, (R.time - v.last) / 0.36), sil);
       drawPuppet(g, sid, sx + ox * R.CS * 0.5, yy + oy * R.CS * 0.36, k * (D.groupK || 0.62), pp, ox < 0 ? 1 : -1);
     }
-  } else drawPuppet(g, T.id, sx, yy, k, pose, face, dragging ? 0.92 : 1);
+  } else drawPuppet(g, T.id, sx, yy, k * stackK(u, 1), pose, face, dragging ? 0.92 : 1);
   if (D.ribbon) drawRibbon(g, sx + v.face * k * 3, yy - k * 92, ap < 1 ? 1 : 0, v);
   if (T.tier >= 4 && ULTS[T.id] && G.phase === 'play') {
     const w = R.CS * 0.56, h = Math.max(3, R.CS * 0.065), bx = sx - w / 2, by = wy(cellY(v.cell)) + R.CS * 0.36, m = Math.min(1, (u.mana || 0) / 100);
@@ -6019,7 +6021,7 @@ function drawPartnerSide(g) {
       if (!v) { v = { id: u.id, ph: rand(0, 10), n: u.n, last: -9, face: cellX(i) < 0 ? -1 : 1, pose: newPose(), poses: [] }; PVIS.set(u.id, v); }
       if (u.n !== v.n) { v.n = u.n; v.last = R.time; v.lastK = ((u.n || 1) - 1) % (u.c || 1); if (u.dir) v.face = u.dir; }
       seen.add(u.id); v.u = u; v.cell = i;
-      PLIST.push({ y: cellY(i) + 0.3, k: 0, o: v });
+      PLIST.push({ y: cellY(i) + FOOT, k: 0, o: v });
     }
     for (const id of [...PVIS.keys()]) if (!seen.has(id)) PVIS.delete(id);
     for (const f of P.foes) if (!f.dead) PLIST.push({ y: f.y + (f.boss ? 0.2 : 0.06), k: 1, o: f });
@@ -6035,21 +6037,21 @@ function drawPartnerUnit(g, v) {
   const u = v.u, T = TYPES[u.t], D = PUP[T.id]; if (!T || !D) return;
   const dur = (KEYS[D.atk] && KEYS[D.atk].dur) || 0.36, ap = Math.min(1, (R.time - v.last) / dur);
   const mo = unitMotion(v, u, T, ap, cellX(v.cell), cellY(v.cell) + 0.3), face = mo.face;
-  const x = wx(cellX(v.cell)), y = wy(cellY(v.cell) - 0.12), tr = TIERS[T.tier];
+  const x = wx(cellX(v.cell)), y = wy(cellY(v.cell) + 0.06), tr = TIERS[T.tier];
   if (T.tier > 0) { g.fillStyle = rgba(tr.color, T.tier >= 4 ? 0.45 : 0.3); g.strokeStyle = rgba(tr.color, 0.8); g.lineWidth = Math.max(1.2, R.CS * 0.035); g.beginPath(); g.ellipse(x, y, R.CS * 0.36, R.CS * 0.18, 0, 0, TAU); g.fill(); g.stroke(); }
   else { g.fillStyle = 'rgba(40,25,10,.22)'; g.beginPath(); g.ellipse(x, y + R.CS * 0.1, R.CS * 0.26, R.CS * 0.09, 0, 0, TAU); g.fill(); }
-  const sx = wx(cellX(v.cell) + mo.dx), sy = wy(cellY(v.cell) - 0.3 + mo.dy) - mo.lift * R.CS;
+  const sx = wx(cellX(v.cell) + mo.dx), sy = wy(cellY(v.cell) - 0.12 + mo.dy) - mo.lift * R.CS;
   const k = R.CS * UNIT_S * D.size / 100 * unitFit(T.id) * 0.94;
   const cnt = u.c || 1;
   if (cnt > 1) {
-    const pos = STACK_POS[Math.min(4, cnt)], ks = STACK_SC[Math.min(4, cnt)];
+    const pos = STACK_POS[Math.min(4, cnt)], ks = stackK(u, cnt);
     const order = pos.map((p, j) => j).sort((a, b) => pos[a][1] - pos[b][1]);
     for (const j of order) {
       const pp = v.poses[j] || (v.poses[j] = newPose());
       computePose(pp, D, R.time, v.ph + j * 1.7, j === (v.lastK || 0) ? ap : 1, false);
       drawPuppet(g, T.id, sx + pos[j][0] * R.CS, sy + pos[j][1] * R.CS, k * ks, pp, j % 2 === 0 ? face : -face, 0.95);
     }
-  } else drawPuppet(g, T.id, sx, sy, k, computePose(v.pose, D, R.time, v.ph, ap, false), face, 0.95);
+  } else drawPuppet(g, T.id, sx, sy, k * stackK(u, 1), computePose(v.pose, D, R.time, v.ph, ap, false), face, 0.95);
 }
 /* the 합동 굿 table in the middle of the shared road: a red cloth, two candles, both piles of 혼 */
 function drawJointTable(g) {
@@ -6113,7 +6115,7 @@ function renderFrame(dt) {
   if (G.fields && G.fields.length) drawFields(g);
   foeSprites();
   DRAWLIST.length = 0;
-  for (const v of UVIS.values()) if (G.units[v.cell] && G.units[v.cell].id === v.id) DRAWLIST.push({ y: (v.leap ? 99 : v.y + 0.3), k: 0, o: v });
+  for (const v of UVIS.values()) if (G.units[v.cell] && G.units[v.cell].id === v.id) DRAWLIST.push({ y: (v.leap ? 99 : v.y + FOOT), k: 0, o: v });
   for (const f of G.foes) if (!f.dead) DRAWLIST.push({ y: f.y + (f.boss ? 0.2 : 0.06), k: 1, o: f });
   DRAWLIST.sort((a, b) => a.y - b.y);
   for (const d of DRAWLIST) { if (d.k) drawFoe(g, d.o); else drawUnit(g, d.o); }
@@ -6144,7 +6146,7 @@ function unitAtPoint(p, skipId) {
   let best = -1, by = -1e9;
   for (let i = 0; i < NCELL; i++) {
     const u = G.units[i]; if (!u || u.id === skipId) continue;
-    const D = PUP[TYPES[u.t].id], cx = cellX(i), fy = cellY(i) + 0.3, h = UNIT_S * 1.15 * D.size;
+    const D = PUP[TYPES[u.t].id], cx = cellX(i), fy = cellY(i) + FOOT, h = UNIT_S * 1.15 * D.size;
     if (p.x >= cx - 0.46 && p.x <= cx + 0.46 && p.y >= fy - h && p.y <= fy + 0.16 && fy > by) { best = i; by = fy; }
   }
   if (best >= 0) return best;
@@ -10335,7 +10337,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = '1f0e8f76f6';
+const APP_BUILD = 'ea256da035';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
