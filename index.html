@@ -5292,10 +5292,24 @@ function layout() {
   try { if (el.coopBox && !el.coopBox.hidden) placeCoopBox(); } catch (err) { /* not ready yet */ }
 }
 const YARD_M = 0.1;
+/* painted backgrounds, one per 고을 when there is one. the middle of the picture is left plain for the yard,
+   so it just covers the screen (houses top and bottom stay in view) and its middle sits on the yard */
+const BG_ART = { village: 'assets/bg/village.webp' }, BG_IMG = {};
+for (const k in BG_ART) { const im = new Image(); im.onload = () => { if (R.theme === k && R.W) buildBG(); }; im.src = BG_ART[k]; BG_IMG[k] = im; }
+function paintedBG(g, W, H, ty0, my1) {
+  const im = BG_IMG[R.theme];
+  if (!im || !im.complete || !im.naturalWidth) return false;
+  const iw = im.naturalWidth, ih = im.naturalHeight, yw = wx(HX + LANE / 2 + 0.3) - wx(-HX - LANE / 2 - 0.3), yh = my1 - ty0;
+  const k = Math.max(W / iw, H / ih) * (yh > H * 0.62 ? 1.04 : 1);
+  const dw = iw * k, dh = ih * k, cx = wx(0), cy = (ty0 + my1) / 2;
+  const x = Math.min(0, Math.max(W - dw, cx - dw / 2)), y = Math.min(0, Math.max(H - dh, cy - dh / 2));
+  g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, dw, dh);
+  return true;
+}
 function seeded(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
 const THEMES = {
-  village: { ground: '#7d9a55', g1: 'rgba(40,70,20,.28)', g2: 'rgba(190,220,120,.2)', walk: '#dcc497', edge: '#8f6f45', isle: '#b48d5c', lip: '#7f5f39', grass: true },
+  village: { ground: '#7d9a55', g1: 'rgba(40,70,20,.28)', g2: 'rgba(190,220,120,.2)', walk: '#ead8ad', edge: '#5e4126', isle: '#a37848', lip: '#6e4f2e', grass: true },
   market: { ground: '#a8916c', g1: 'rgba(90,60,30,.18)', g2: 'rgba(240,220,180,.16)', walk: '#e0cca4', edge: '#8a6c48', isle: '#b28f66', lip: '#7c5f3e' },
   fortress: { ground: '#617b4c', g1: 'rgba(30,50,20,.28)', g2: 'rgba(170,200,120,.16)', walk: '#d2c5a0', edge: '#6f6248', isle: '#9e8b67', lip: '#6c5e44', grass: true },
   sea: { ground: '#e0cb94', g1: 'rgba(150,120,70,.18)', g2: 'rgba(255,250,220,.24)', walk: '#e3cd98', edge: '#9a7e50', isle: '#bd9c66', lip: '#8a6f45' },
@@ -5309,6 +5323,8 @@ function buildBG() {
   const W = R.W, H = R.H;
   const mx0 = wx(-HX - LANE / 2 - 0.42), my0 = wy(-HY - LANE / 2 - 0.42), mx1 = wx(HX + LANE / 2 + 0.42), my1 = wy(HY + LANE / 2 + 0.42);
   const ty0 = R.duo && !R.lobby ? wy(-3 * HY - LANE / 2 - 0.42) : my0;
+  if (paintedBG(g, W, H, ty0, my1)) { /* the picture already has its houses, trees and walls */ }
+  else {
   g.fillStyle = TH.ground; g.fillRect(0, 0, W, H);
   if (R.theme === 'sea') seaBase(g, rnd, mx0, my0, mx1, my1);
   for (let i = 0; i < W * H / 420; i++) {
@@ -5318,6 +5334,7 @@ function buildBG() {
   }
   if (R.theme === 'underworld') for (let i = 0; i < 10; i++) { const x = rnd() * W, y = rnd() * H, r = 60 + rnd() * 120; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(160,150,200,.16)'); gr.addColorStop(1, 'rgba(160,150,200,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
   (DECOR[R.theme] || decorOutside)(g, rnd, mx0, ty0, mx1, my1);
+  }
   const yards = R.duo && !R.lobby ? [false, true] : [false];
   /* the road: a plain band just wider than where the 도깨비 walk, one dark line around it, no stones.
      one yard, or two stacked into an 8 that share the middle road */
@@ -10282,7 +10299,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = '5f754dbad1';
+const APP_BUILD = 'cdabf6fc16';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
