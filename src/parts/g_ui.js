@@ -1190,7 +1190,7 @@ function uiTick(dt) {
   coinFly(dt);
   setText(el.wave, 'wave', String(Math.max(1, G.wave)));
   {
-    const full = G.boss ? (G.bossTimeMax || BOSS_TIME) : WAVE_TIME, k = clamp(G.waveT / full, 0, 1), off = (106.8 * (1 - k)).toFixed(1);
+    const full = G.boss ? (G.bossTimeMax || BOSS_TIME) : (G.waveLen || WAVE_TIME), k = clamp(G.waveT / full, 0, 1), off = (106.8 * (1 - k)).toFixed(1);
     if (cache.wr !== off) { cache.wr = off; $('wring').style.strokeDashoffset = off; }
     setClass($('wbadge'), 'wb', 'is-boss', !!G.boss);
     const md = $('missDot'); if (md.hidden === !!R.missNew) md.hidden = !R.missNew;

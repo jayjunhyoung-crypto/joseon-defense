@@ -1193,20 +1193,21 @@ const TIER_POOL = TIERS.map(() => []); TYPES.forEach((T, i) => TIER_POOL[T.tier]
 /* every 고을 summons the same 19 companions, so every recipe works everywhere.
    recipes follow the old stories: 바리공주 is the first shaman, 처용 dances away the plague spirit from his wife, and so on */
 const MYTHS = [
-  { id: 'samulpae', parts: ['kkwaenggwari', 'janggu', 'mudang'] },
+  /* 운빨존많겜처럼 같은 동료가 둘 드는 조합도 있어요. 사물놀이패는 상쇠와 부쇠, 천하대장군은 남녀 장승 한 쌍, 장보고와 거북선은 수군 둘 */
+  { id: 'samulpae', parts: ['kkwaenggwari', 'kkwaenggwari', 'janggu', 'mudang'] },
   { id: 'uibyeongdae', parts: ['gwakjaewoo', 'seonbi', 'halmi', 'singijeon'] },
-  { id: 'geobukseon', parts: ['yisunsin', 'sugun', 'singijeon'] },
+  { id: 'geobukseon', parts: ['yisunsin', 'sugun', 'sugun', 'singijeon'] },
   { id: 'choimuseon', parts: ['yisunsin', 'singijeon', 'bobusang'] },
   { id: 'bari', parts: ['mudang', 'halmi', 'bangsangsi'] },
   { id: 'cheoyong', parts: ['yangban', 'gaksi', 'bangsangsi'] },
   { id: 'yeongno', parts: ['yangban', 'kkwaenggwari', 'haetae'] },
   { id: 'gangrim', parts: ['gaksi', 'mudang', 'haetae'] },
   { id: 'saja', parts: ['haetae', 'sapsal', 'janggu'] },
-  { id: 'daejanggun', parts: ['jangseung', 'dolhareubang', 'seonbi'] },
+  { id: 'daejanggun', parts: ['jangseung', 'jangseung', 'dolhareubang', 'seonbi'] },
   { id: 'yongwang', parts: ['mudang', 'kkwaenggwari', 'yisunsin'] },
   { id: 'kkokdusoe', parts: ['gaksi', 'kkwaenggwari', 'janggu'] },
   { id: 'gimseondal', parts: ['seonbi', 'yangban', 'sugun'] },
-  { id: 'jangbogo', parts: ['sugun', 'gwakjaewoo', 'bobusang'] },
+  { id: 'jangbogo', parts: ['sugun', 'sugun', 'gwakjaewoo', 'bobusang'] },
   { id: 'honggildong', parts: ['yangban', 'gwakjaewoo', 'euljimundeok'] },
   { id: 'seolmundae', parts: ['halmi', 'dolhareubang', 'euljimundeok'], secret: true },
   { id: 'bihyeong', parts: ['bangsangsi', 'sansin', 'dolhareubang'], secret: true },
@@ -1224,8 +1225,8 @@ const MYTHS = [
 ];
 const WILD = { '*3': 3 };
 /* 조합이 어려울수록 세요. 재료 값은 일반 1, 희귀 3, 영웅 9, 전설 27, 아무 전설 7이고, 신화가 재료면 그 신화의 재료 값을 더해요.
-   재료 값이 20 아래인 쉬운 신화는 1배, 20부터와 숨은 신화는 1.35배, 신수는 1.7배, 전래동화는 3.5배로 때려요.
-   전래동화는 신화 둘을 먹고 깨어나니까 먹은 둘을 합친 것보다 세야 해요 */
+   재료 값이 20 아래인 쉬운 신화는 1배, 20부터와 숨은 신화는 1.35배, 신수는 1.7배, 전래동화는 3.5배부터 때려요.
+   전래동화는 신화 둘을 먹고 깨어나니까 먹은 둘을 합친 것보다 세야 해요. 재료가 비쌀수록 더 세서, 신수를 먹는 해님달님이 제일 세요 */
 const PART_VAL = [1, 3, 9, 27], RANK_MUL = { easy: 1, hard: 1.35, beast: 1.7, tale: 3.5 }, RANK_NAME = { easy: '', hard: '어려운 조합', beast: '신수', tale: '전래동화' };
 const MYTH_PW = new Array(TYPES.length).fill(1);
 (function rankMyths() {
@@ -1234,7 +1235,7 @@ const MYTH_PW = new Array(TYPES.length).fill(1);
   for (const M of MYTHS) {
     M.val = M.parts.reduce((a, p) => a + val(p), 0);
     M.rank = M.tale ? 'tale' : M.beast ? 'beast' : M.secret || M.val >= 20 ? 'hard' : 'easy';
-    MYTH_PW[TYPE_IX[M.id]] = RANK_MUL[M.rank];
+    MYTH_PW[TYPE_IX[M.id]] = RANK_MUL[M.rank] + (M.rank === 'tale' ? Math.max(0, M.val - 51) / 30 : 0);
   }
 })();
 const mythPw = T => MYTH_PW[T.ix];
@@ -1255,7 +1256,7 @@ function mythOpen(id) {
 MYTHS.forEach(M => { M.ix = TYPE_IX[M.id]; M.partIx = M.parts.map(p => TYPE_IX[p]); });
 const MYTH_BY = {}; MYTHS.forEach(M => { MYTH_BY[M.id] = M; });
 /* which recipes each companion or mythic goes into */
-const PARTS_OF = {}; MYTHS.forEach(M => M.parts.forEach(p => { if (WILD[p]) return; (PARTS_OF[p] = PARTS_OF[p] || []).push(M.id); }));
+const PARTS_OF = {}; MYTHS.forEach(M => M.parts.forEach(p => { if (WILD[p]) return; const L = PARTS_OF[p] = PARTS_OF[p] || []; if (!L.includes(M.id)) L.push(M.id); }));
 MYTHS.forEach(M => { TYPES[M.ix].grp = M.beast ? 'beast' : M.tale ? 'tale' : TYPES[M.ix].grp; });
 
 /* ---------- 레벨 능력 ----------
@@ -1488,10 +1489,10 @@ const DESTS = {
 const STAGE_DEST = ['cave', 'market', 'gate', 'sea', 'hell'];
 const destOf = st => DESTS[STAGE_DEST[st != null ? st : (G && G.stage) || 0] || 'cave'];
 const BAL = {
-  hpBase: 40, hpGrowth: 1.205, hpGrowth2: 1.105, bossMul: { 10: 16, 20: 18, 30: 13, 40: 7, 50: 7, 60: 6.5, 70: 6, 80: 5.5 },
+  hpBase: 40, hpGrowth: 1.205, hpGrowth2: 1.10, bossMul: { 10: 16, 20: 18, 30: 13, 40: 7, 50: 7, 60: 6.5, 70: 6, 80: 5.5 },
   startCoins: 400, summonBase: 100, summonStep: 20, coinsDiv: 8, coinsPer: 1, coinUnit: 10,
   upBonus: 0.2, upBase: [100, 200, 300, 400], upStep: [100, 150, 220, 300], luckCost: [600, 1200, 2000, 3200, 4800],
-  perWave: 24, waveExtra: 0.5, cap: 100, unitCap: 26, spawnGap: 0.45, honPerWave: 1, lvBonus: 0.15, mythLvBonus: 0.12,
+  perWave: 24, waveExtra: 0.5, cap: 100, unitCap: 26, spawnGap: 0.45, deepWaveT: 18, honPerWave: 1, lvBonus: 0.15, mythLvBonus: 0.12,
 };
 const SUMMON_BASE = [0.87, 0.11, 0.02, 0];
 const SUMMON_LUCK = [-0.03, 0.02, 0.008, 0.002], SUMMON_LUCK2 = [-0.025, 0.015, 0.008, 0.002];
@@ -1514,8 +1515,7 @@ const UP_NAMES = ['일반·희귀', '영웅', '전설', '신화', '소환 운'],
 const UP_TIER = [0, 0, 1, 2, 3, 3, 3], upGroup = T => UP_TIER[T.tier];
 const UP_COLOR = [TIERS[1].color, TIERS[2].color, TIERS[3].color, TIERS[4].color];
 
-/* the first 40 마당 climb steeply; after that the curve eases so a grown yard can push on to 80.
-   hpGrowth2 went from 1.10 to 1.105 when harder mythics got stronger, so the whole game did not turn easy */
+/* the first 40 마당 climb steeply; after that the curve eases so a grown yard can push on to 80 */
 const hpAt = w => BAL.hpBase * Math.pow(BAL.hpGrowth, Math.min(w, BREAK_WAVE) - 1) * Math.pow(BAL.hpGrowth2, Math.max(0, w - BREAK_WAVE)) * STAGES[G.stage || 0].hp * (G && G.sea ? G.sea.hp : 1);
 const killCoins = w => BAL.coinUnit * (1 + BAL.coinsPer * Math.floor((w - 1) / BAL.coinsDiv)) * (G && G.rel ? 1 + G.rel.kill : 1);
 /* the first twenty calls are cheap so the yard grows fast early; from the fortieth on it is the old price again */
@@ -1588,10 +1588,14 @@ function nextWave() {
     spawnBoss(B);
     emit({ k: 'banner', main: `제 ${G.wave} 마당`, sub: `${B.name} 출현! ${B.note}`, boss: true });
   } else {
-    G.waveT = WAVE_TIME; G.spawnLeft = BAL.perWave + Math.floor(BAL.waveExtra * Math.max(0, G.wave - 10)); G.spawnT = 0;
+    /* 깊은 마당(41부터)은 다음 마당이 더 빨리 와요. 어려운 신화가 세진 만큼 체력 대신 빠르기로 맞췄어요.
+       짧아진 마당 안에 그 마당 도깨비가 다 나오도록 나오는 간격도 줄여요 */
+    G.waveLen = G.wave > BREAK_WAVE ? BAL.deepWaveT : WAVE_TIME; G.waveT = G.waveLen;
+    G.spawnLeft = BAL.perWave + Math.floor(BAL.waveExtra * Math.max(0, G.wave - 10)); G.spawnT = 0;
+    G.spawnGap = Math.min(BAL.spawnGap, (G.waveLen - 2) / G.spawnLeft);
     if (G.wave === 1) emit({ k: 'banner', main: `${S.name} · 제 1 마당`, sub: S.rule });
     else if (G.wave === 3 && S.special) emit({ k: 'banner', main: `${FOES[S.special].name} 출현`, sub: FOES[S.special].desc });
-    else if (G.wave === BREAK_WAVE + 1) emit({ k: 'banner', main: `제 ${G.wave} 마당`, sub: '여기부터 깊은 마당이에요. 온갖 도깨비가 섞여 와요' });
+    else if (G.wave === BREAK_WAVE + 1) emit({ k: 'banner', main: `제 ${G.wave} 마당`, sub: '여기부터 깊은 마당이에요. 온갖 도깨비가 섞여서 더 빨리 와요' });
     else if (G.wave % 10 === 1) emit({ k: 'banner', main: `제 ${G.wave} 마당`, sub: `${FOES[Math.min(3, Math.floor((G.wave - 1) / 10))].name} 무리가 몰려와요` });
   }
 }
@@ -2103,17 +2107,18 @@ function wildNeed(t) {
   return copies > 1 ? 0.5 : 1;
 }
 function recipeState(M) {
-  const used = new Set(), cells = M.parts.map(() => -1);
+  /* a cell gives as many copies as its stack holds, so 꽹과리 둘 can come from one stack of two */
+  const used = new Array(NCELL).fill(0), cells = M.parts.map(() => -1), left = i => (G.units[i] ? (G.units[i].c || 1) - used[i] : 0);
   M.partIx.forEach((pt, k) => {
     if (pt == null) return;
-    for (let i = 0; i < NCELL; i++) { const u = G.units[i]; if (u && u.t === pt && !used.has(i)) { cells[k] = i; used.add(i); break; } }
+    for (let i = 0; i < NCELL; i++) { const u = G.units[i]; if (u && u.t === pt && left(i) > 0) { cells[k] = i; used[i]++; break; } }
   });
   M.parts.forEach((p, k) => {
     if (!WILD[p]) return;
     /* spare legends first; the only copy of another recipe's part is used last, and the recipe card says so */
     let best = -1, bs = 2;
-    for (let i = 0; i < NCELL; i++) { const u = G.units[i]; if (!u || used.has(i) || TYPES[u.t].tier !== WILD[p]) continue; const sc = wildNeed(u.t); if (sc < bs) { bs = sc; best = i; } }
-    cells[k] = best; if (best >= 0) used.add(best);
+    for (let i = 0; i < NCELL; i++) { const u = G.units[i]; if (!u || left(i) <= 0 || TYPES[u.t].tier !== WILD[p]) continue; const sc = wildNeed(u.t); if (sc < bs) { bs = sc; best = i; } }
+    cells[k] = best; if (best >= 0) used[best]++;
   });
   return { cells, have: cells.filter(c => c >= 0).length, ready: cells.every(c => c >= 0) };
 }
@@ -2123,11 +2128,12 @@ function craft(mythId, prefer = -1) {
   if (!mythOpen(M.id)) { toast('아직 잠긴 신화예요. 마당 밖에서 신화 두루마리로 열 수 있어요'); return false; }
   const st = recipeState(M);
   if (!st.ready) { toast('재료가 아직 모자라요'); return false; }
-  const freed = st.cells.filter(c => G.units[c].c === 1);
+  const uses = {}; st.cells.forEach(c => { uses[c] = (uses[c] || 0) + 1; });
+  const freed = Object.keys(uses).map(Number).filter(c => (G.units[c].c || 1) <= uses[c]);
   let target = freed.includes(prefer) ? prefer : freed.length ? freed.reduce((best, c) => (TYPES[G.units[c].t].tier > TYPES[G.units[best].t].tier ? c : best), freed[0]) : -1;
   if (target < 0) { const e = emptyCells(); if (!e.length) { toast('신화를 놓을 빈 칸이 하나 필요해요'); return false; } target = pick(e); }
   const from = st.cells.map(c => ({ cell: c, t: G.units[c].t }));
-  for (const c of st.cells) { const u = G.units[c]; u.c--; if (u.c <= 0) G.units[c] = null; }
+  for (const c in uses) { const u = G.units[c]; u.c = (u.c || 1) - uses[c]; if (u.c <= 0) G.units[c] = null; }
   place(target, M.ix);
   G.stats.crafts++; G.stats.crafted[M.id] = (G.stats.crafted[M.id] || 0) + 1;
   emit({ k: 'craft', id: M.id, cell: target, from });
@@ -2883,7 +2889,7 @@ function update(dt) {
   if (G.auraDirty) computeAura();
   if (G.spawnLeft > 0) {
     G.spawnT -= dt;
-    while (G.spawnT <= 0 && G.spawnLeft > 0) { spawnFoe(); G.spawnLeft--; G.spawnT += BAL.spawnGap; }
+    while (G.spawnT <= 0 && G.spawnLeft > 0) { spawnFoe(); G.spawnLeft--; G.spawnT += G.spawnGap || BAL.spawnGap; }
   }
   bossTick(dt);
   missTick(dt);
@@ -9211,7 +9217,7 @@ function uiTick(dt) {
   coinFly(dt);
   setText(el.wave, 'wave', String(Math.max(1, G.wave)));
   {
-    const full = G.boss ? (G.bossTimeMax || BOSS_TIME) : WAVE_TIME, k = clamp(G.waveT / full, 0, 1), off = (106.8 * (1 - k)).toFixed(1);
+    const full = G.boss ? (G.bossTimeMax || BOSS_TIME) : (G.waveLen || WAVE_TIME), k = clamp(G.waveT / full, 0, 1), off = (106.8 * (1 - k)).toFixed(1);
     if (cache.wr !== off) { cache.wr = off; $('wring').style.strokeDashoffset = off; }
     setClass($('wbadge'), 'wb', 'is-boss', !!G.boss);
     const md = $('missDot'); if (md.hidden === !!R.missNew) md.hidden = !R.missNew;
@@ -10372,7 +10378,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = '21892cdbae';
+const APP_BUILD = '59936a3f79';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
