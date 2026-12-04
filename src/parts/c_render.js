@@ -447,6 +447,21 @@ const YARD_M = 0.1;
    so it just covers the screen (houses top and bottom stay in view) and its middle sits on the yard */
 const BG_ART = { village: 'assets/bg/village.webp' }, BG_IMG = {};
 for (const k in BG_ART) { const im = new Image(); im.onload = () => { if (R.theme === k && R.W) buildBG(); }; im.src = BG_ART[k]; BG_IMG[k] = im; }
+/* a picture with the road and ground already painted in, drawn on the layout guide (tools/bg_kit):
+   1080 wide, yard centered at (540, 1170), one tile = 122.5 px. one for 둘이서, one for 혼자.
+   put the files at assets/bg/<theme>_duo.webp and <theme>_solo.webp and list the theme here */
+const BG_YARD = {}, BG_YIMG = {};
+for (const k in BG_YARD) for (const m of ['duo', 'solo']) { const im = new Image(); im.onload = () => { if (R.theme === k && R.W) buildBG(); }; im.src = `assets/bg/${k}_${m}.webp`; BG_YIMG[k + m] = im; }
+function yardBG(g, W, H, TH) {
+  if (!BG_YARD[R.theme]) return false;
+  const duo = R.duo && !R.lobby, im = BG_YIMG[R.theme + (duo ? 'duo' : 'solo')];
+  if (!im || !im.complete || !im.naturalWidth) return false;
+  const iw = im.naturalWidth, ih = im.naturalHeight, k = R.CS / (122.5 * iw / 1080);
+  const dw = iw * k, dh = ih * k, x = wx(0) - dw / 2, y = wy(duo ? -HY : 0) - dh * (1170 / 2340);
+  g.fillStyle = TH.ground; g.fillRect(0, 0, W, H);
+  g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, dw, dh);
+  return true;
+}
 function paintedBG(g, W, H, ty0, my1) {
   const im = BG_IMG[R.theme];
   if (!im || !im.complete || !im.naturalWidth) return false;
@@ -474,6 +489,7 @@ function buildBG() {
   const W = R.W, H = R.H;
   const mx0 = wx(-HX - LANE / 2 - 0.42), my0 = wy(-HY - LANE / 2 - 0.42), mx1 = wx(HX + LANE / 2 + 0.42), my1 = wy(HY + LANE / 2 + 0.42);
   const ty0 = R.duo && !R.lobby ? wy(-3 * HY - LANE / 2 - 0.42) : my0;
+  if (yardBG(g, W, H, TH)) { R.flip = false; return; } /* road and ground are in the picture itself */
   const painted = paintedBG(g, W, H, ty0, my1);
   if (painted) { /* the picture already has its houses, trees and walls */ }
   else {
