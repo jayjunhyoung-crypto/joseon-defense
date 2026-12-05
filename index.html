@@ -6265,6 +6265,9 @@ function bindInput(onSelect) {
    피해 계산은 expTick이 하고, 여기는 같은 빠르기로 치는 모습만 그려요. 둘이서면 친구 동료가 뒷줄에 서요 */
 const CV = { cv: null, g: null, w: 0, h: 0, d: 1, st: new Map(), parts: [], shots: [], boss: { key: '', prev: '', die: 0, fade: 1, shake: 0, flash: 0, floor: 0 } };
 const CAVE_PROJ = { shot: 1, bolts: 1, volley: 1, homing: 1, cannon: 1, boomerang: 1, axes: 1, wave: 1 }, CAVE_BEAM = { chain: 1, beam: 1 };
+/* 지금 그림은 대부분 왼쪽을 보고 그려졌고, 이 동료들만 오른쪽을 봐요. 굴 보기에서 대장 쪽으로 돌려 세울 때 써요.
+   새 그림(오른쪽 보기)으로 바꾸면 여기도 같이 고쳐요 */
+const LOOKS_RIGHT = new Set(['sugun', 'gaksi', 'sapsal', 'gwakjaewoo', 'yeongno', 'bari', 'geobukseon', 'cheongryong', 'jujak', 'hyeonmu', 'hwangryong', 'choimuseon']);
 const CAVE_COL = { arrow: '#f3e6c8', coin: '#ffd36a', ink: '#3a2c44', yarn: '#f4efe6', rocket: '#ff8a3a', sunray: '#ffe27a', waterorb: '#6ec8ff', pearl: '#fff3c4', dragon: '#7ee3a8', flood: '#5aa8ff', bwave: '#5aa8ff' };
 function caveViewAttach(c) {
   CV.cv = c; if (!c) return;
@@ -6322,6 +6325,7 @@ function caveUnit(g, u, x, y, S, owner, spd, side, dir) {
   const dur = (KEYS[D.atk] && KEYS[D.atk].dur) || 0.36, ap = Math.min(1, (R.time - st.last) / dur);
   const k = S * UNIT_S * D.size / 100 * unitFit(T.id);
   g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y, S * 0.22, S * 0.06, 0, 0, TAU); g.fill();
+  const look = LOOKS_RIGHT.has(T.id) ? dir : -dir;
   const lunge = ap < 1 && !CAVE_PROJ[T.kind] && !CAVE_BEAM[T.kind] ? dir * Math.sin(ap * PI) * S * 0.18 : 0;
   if (cnt > 1) {
     const pos = STACK_POS[Math.min(4, cnt)], ks = stackK(u, cnt);
@@ -6329,12 +6333,12 @@ function caveUnit(g, u, x, y, S, owner, spd, side, dir) {
     for (const j of order) {
       const pp = st.poses[j] || (st.poses[j] = newPose());
       computePose(pp, D, R.time, st.ph + j * 1.7, j === st.k ? ap : 1, false);
-      drawPuppet(g, T.id, x + dir * pos[j][0] * S + (j === st.k ? lunge : 0), y + pos[j][1] * S, k * ks, pp, -dir);
+      drawPuppet(g, T.id, x + dir * pos[j][0] * S + (j === st.k ? lunge : 0), y + pos[j][1] * S, k * ks, pp, look);
     }
   } else {
     const pp = st.poses[0] || (st.poses[0] = newPose());
     computePose(pp, D, R.time, st.ph, ap, false);
-    drawPuppet(g, T.id, x + lunge, y, k * stackK(u, 1), pp, -dir);
+    drawPuppet(g, T.id, x + lunge, y, k * stackK(u, 1), pp, look);
   }
 }
 /* the look of one blow: something flies, a beam flashes, or a close hit lands. money companions sometimes knock a coin loose */
@@ -10571,7 +10575,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = '193b045433';
+const APP_BUILD = 'd7100df21c';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
