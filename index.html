@@ -6275,7 +6275,7 @@ function caveViewAttach(c) {
 }
 const caveSid = key => (key[0] === 'f' ? 'foe_' + key : key[0] === 'c' ? 'chal_' + key.slice(2) : 'boss_' + key.slice(2));
 /* where the 대장 stands and how big it is, for hits to aim at */
-function caveBossBox() { const W = CV.w, H = CV.h; return { x: W * 0.8, y: H * 0.9, w: W * 0.36, h: H * 0.74 }; }
+function caveBossBox() { const W = CV.w, H = CV.h; return { x: W * 0.5, y: H * 0.86, w: W * 0.3, h: H * 0.7 }; }
 function caveDrawBoss(g, key, alpha, dx) {
   const B = caveBossBox(), sid = caveSid(key), S = typeof FOE_SPRITES !== 'undefined' && FOE_SPRITES[sid];
   const bob = Math.abs(Math.sin(R.time * 2.2)) * CV.h * 0.012;
@@ -6294,7 +6294,7 @@ function caveDrawBoss(g, key, alpha, dx) {
 function caveBg(g, W, H) {
   let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0f0b13'); gr.addColorStop(0.5, '#251b28'); gr.addColorStop(1, '#3b2a20');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  for (const [tx, ty, ph] of [[0.12, 0.3, 0], [0.6, 0.24, 2.1]]) {
+  for (const [tx, ty, ph] of [[0.14, 0.28, 0], [0.86, 0.28, 2.1]]) {
     const f = 0.86 + 0.1 * Math.sin(R.time * 9 + ph) + 0.06 * Math.sin(R.time * 23 + ph), x = tx * W, y = ty * H, rr = H * 0.62 * f;
     const rg = g.createRadialGradient(x, y, 2, x, y, rr); rg.addColorStop(0, 'rgba(255,168,76,.32)'); rg.addColorStop(1, 'rgba(255,120,40,0)');
     g.fillStyle = rg; g.fillRect(0, 0, W, H);
@@ -6311,47 +6311,47 @@ function caveBg(g, W, H) {
   g.beginPath(); g.moveTo(W, 0); g.lineTo(W * 0.97, H * 0.45); g.lineTo(W, H * 0.8); g.closePath(); g.fill();
 }
 /* one companion (or a stack) standing in the 굴, hitting at its own speed */
-function caveUnit(g, u, x, y, S, owner, spd, side) {
+function caveUnit(g, u, x, y, S, owner, spd, side, dir) {
   const T = TYPES[u.t], D = PUP[T.id]; if (!D) return;
   const cnt = u.c || 1, per = T.cd / Math.max(0.2, spd || 1);
   let st = CV.st.get(side + u.id);
   if (!st) { st = { t: rand(0.1, per), last: -9, ph: rand(0, 6), k: 0, poses: [] }; CV.st.set(side + u.id, st); }
   st.seen = R.time;
   st.t -= R.dtv;
-  if (st.t <= 0) { st.t += per / cnt * rand(0.85, 1.15); st.last = R.time; st.k = (st.k + 1) % cnt; caveHit(T, x + S * 0.12, y - S * 0.42, owner); }
+  if (st.t <= 0) { st.t += per / cnt * rand(0.85, 1.15); st.last = R.time; st.k = (st.k + 1) % cnt; caveHit(T, x + dir * S * 0.12, y - S * 0.42, owner, dir); }
   const dur = (KEYS[D.atk] && KEYS[D.atk].dur) || 0.36, ap = Math.min(1, (R.time - st.last) / dur);
   const k = S * UNIT_S * D.size / 100 * unitFit(T.id);
   g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y, S * 0.22, S * 0.06, 0, 0, TAU); g.fill();
-  const lunge = ap < 1 && !CAVE_PROJ[T.kind] && !CAVE_BEAM[T.kind] ? Math.sin(ap * PI) * S * 0.18 : 0;
+  const lunge = ap < 1 && !CAVE_PROJ[T.kind] && !CAVE_BEAM[T.kind] ? dir * Math.sin(ap * PI) * S * 0.18 : 0;
   if (cnt > 1) {
     const pos = STACK_POS[Math.min(4, cnt)], ks = stackK(u, cnt);
     const order = pos.map((p, j) => j).sort((a, b) => pos[a][1] - pos[b][1]);
     for (const j of order) {
       const pp = st.poses[j] || (st.poses[j] = newPose());
       computePose(pp, D, R.time, st.ph + j * 1.7, j === st.k ? ap : 1, false);
-      drawPuppet(g, T.id, x + pos[j][0] * S + (j === st.k ? lunge : 0), y + pos[j][1] * S, k * ks, pp, 1);
+      drawPuppet(g, T.id, x + dir * pos[j][0] * S + (j === st.k ? lunge : 0), y + pos[j][1] * S, k * ks, pp, dir);
     }
   } else {
     const pp = st.poses[0] || (st.poses[0] = newPose());
     computePose(pp, D, R.time, st.ph, ap, false);
-    drawPuppet(g, T.id, x + lunge, y, k * stackK(u, 1), pp, 1);
+    drawPuppet(g, T.id, x + lunge, y, k * stackK(u, 1), pp, dir);
   }
 }
 /* the look of one blow: something flies, a beam flashes, or a close hit lands. money companions sometimes knock a coin loose */
-function caveHit(T, x, y, owner) {
-  const B = caveBossBox(), tx = B.x - B.w * 0.12 + rand(-6, 6), ty = B.y - B.h * rand(0.35, 0.7);
+function caveHit(T, x, y, owner, dir) {
+  const B = caveBossBox(), tx = B.x - dir * B.w * 0.14 + rand(-6, 6), ty = B.y - B.h * rand(0.35, 0.7);
   const col = CAVE_COL[T.shot] || (TIERS[T.tier] && TIERS[T.tier].color) || '#fff';
   const coin = owner && ((T.coinP && Math.random() < T.coinP) || (T.steal && Math.random() < T.steal));
-  if (CAVE_PROJ[T.kind]) CV.shots.push({ x0: x, y0: y, x1: tx, y1: ty, t: 0, d: 0.16 + Math.hypot(tx - x, ty - y) / CV.w * 0.3, c: col, coin, beam: 0, big: T.tier >= 4 });
-  else if (CAVE_BEAM[T.kind]) { CV.shots.push({ x0: x, y0: y, x1: tx, y1: ty, t: 0, d: 0.14, c: col, coin, beam: 1, big: T.tier >= 4 }); }
-  else CV.shots.push({ x0: tx - 8, y0: ty, x1: tx, y1: ty, t: 0, d: 0.12, c: col, coin, beam: 2, big: T.tier >= 4 });
+  if (CAVE_PROJ[T.kind]) CV.shots.push({ x0: x, y0: y, x1: tx, y1: ty, t: 0, d: 0.16 + Math.hypot(tx - x, ty - y) / CV.w * 0.3, c: col, coin, beam: 0, big: T.tier >= 4, dir });
+  else if (CAVE_BEAM[T.kind]) { CV.shots.push({ x0: x, y0: y, x1: tx, y1: ty, t: 0, d: 0.14, c: col, coin, beam: 1, big: T.tier >= 4, dir }); }
+  else CV.shots.push({ x0: tx - dir * 8, y0: ty, x1: tx, y1: ty, t: 0, d: 0.12, c: col, coin, beam: 2, big: T.tier >= 4, dir });
   if (CV.shots.length > 60) CV.shots.splice(0, CV.shots.length - 60);
 }
 function caveImpact(s) {
   CV.boss.shake = Math.min(1, CV.boss.shake + (s.big ? 0.7 : 0.35)); CV.boss.flash = Math.min(1, CV.boss.flash + (s.big ? 0.8 : 0.4));
   const n = s.big ? 9 : 5;
-  for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(30, s.big ? 120 : 80); CV.parts.push({ x: s.x1, y: s.y1, vx: Math.cos(a) * v - 30, vy: Math.sin(a) * v - 20, life: rand(0.25, 0.5), max: 0.5, c: Math.random() < 0.5 ? s.c : '#fff6d8', r: rand(1.2, s.big ? 3 : 2.2), kind: 'spark' }); }
-  if (s.coin) CV.parts.push({ x: s.x1, y: s.y1, vx: rand(-40, -10), vy: rand(-90, -60), life: 0.9, max: 0.9, c: '#ffd36a', r: 4.5, kind: 'coin' });
+  for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(30, s.big ? 120 : 80); CV.parts.push({ x: s.x1, y: s.y1, vx: Math.cos(a) * v - 30 * s.dir, vy: Math.sin(a) * v - 20, life: rand(0.25, 0.5), max: 0.5, c: Math.random() < 0.5 ? s.c : '#fff6d8', r: rand(1.2, s.big ? 3 : 2.2), kind: 'spark' }); }
+  if (s.coin) CV.parts.push({ x: s.x1, y: s.y1, vx: s.dir * rand(-40, -10), vy: rand(-90, -60), life: 0.9, max: 0.9, c: '#ffd36a', r: 4.5, kind: 'coin' });
   if (CV.parts.length > 160) CV.parts.splice(0, CV.parts.length - 160);
 }
 function drawCaveView() {
@@ -6371,20 +6371,28 @@ function drawCaveView() {
   { const B = caveBossBox(), w = W * 0.26, h = 5, bx = B.x - w / 2, by = B.y - B.h - 6, pct = C.max ? clamp(C.hp / C.max, 0, 1) : 1;
     g.fillStyle = 'rgba(10,6,12,.75)'; g.beginPath(); RR(g, bx - 1.5, by - 1.5, w + 3, h + 3, 3); g.fill();
     g.fillStyle = pct > 0.5 ? '#ef6a4a' : pct > 0.25 ? '#f2a03a' : '#ffd36a'; if (pct > 0) { g.beginPath(); RR(g, bx, by, w * pct, h, 2.5); g.fill(); } }
-  /* the friend's party at the back, yours in front. empty places show where the next ones stand */
-  const S = H * 0.38, P = typeof partnerCave === 'function' ? partnerCave() : null;
-  if (P) P.us.slice(0, EXP_MAX).forEach((u, i) => { g.save(); g.globalAlpha = 0.9; caveUnit(g, u, W * (0.5 - i * 0.1), H * 0.65, S * 0.8, false, AI.on && AI.G ? AI.G.lvSpd[u.t] : 1, 'p'); g.restore(); });
+  /* the 대장 stands in the middle and the party rings it, the same on both sides.
+     둘이서면 내 동료는 왼쪽, 친구 동료는 오른쪽. 혼자면 왼쪽 오른쪽 번갈아 서요. 빈 자리는 점선으로 보여요 */
+  const S = H * 0.38, P = typeof partnerCave === 'function' ? partnerCave() : null, spots = [];
+  const SIDE = [[0.2, 0.95], [0.3, 0.8], [0.36, 0.97], [0.42, 0.78], [0.24, 0.66]];
+  const put = (u, side, k, owner, spd, tag, ghost) => { const [dx, y] = SIDE[k]; spots.push({ u, x: W * (0.5 - side * dx), y: H * y, dir: side, owner, spd, tag, ghost }); };
   for (let i = 0; i < EXP_MAX; i++) {
-    const x = W * (0.57 - i * 0.12), y = H * 0.93, u = C.units[i];
-    if (u) caveUnit(g, u, x, y, S, true, G.lvSpd[u.t], 'm');
-    else { g.strokeStyle = 'rgba(255,240,220,.16)'; g.lineWidth = 1.5; g.setLineDash([3, 4]); g.beginPath(); g.ellipse(x, y, S * 0.2, S * 0.06, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
+    const u = C.units[i], side = P ? 1 : i % 2 ? -1 : 1, k = P ? i : i >> 1;
+    put(u, side, k, true, u && G.lvSpd[u.t], 'm', false);
+  }
+  if (P) for (let i = 0; i < EXP_MAX; i++) { const u = P.us[i]; put(u, -1, i, false, u && AI.on && AI.G ? AI.G.lvSpd[u.t] : 1, 'p', true); }
+  spots.sort((a, b) => a.y - b.y);
+  for (const o of spots) {
+    const sc = S * (0.78 + 0.22 * (o.y / H - 0.66) / 0.31);
+    if (o.u) { g.save(); if (o.ghost) g.globalAlpha = 0.92; caveUnit(g, o.u, o.x, o.y, sc, o.owner, o.spd, o.tag, o.dir); g.restore(); }
+    else if (o.owner) { g.strokeStyle = 'rgba(255,240,220,.16)'; g.lineWidth = 1.5; g.setLineDash([3, 4]); g.beginPath(); g.ellipse(o.x, o.y, sc * 0.2, sc * 0.06, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
   }
   for (const [k, st] of CV.st) if (R.time - st.seen > 2) CV.st.delete(k);
   /* blows in flight */
   for (let i = CV.shots.length - 1; i >= 0; i--) {
     const s = CV.shots[i]; s.t += R.dtv; const p = Math.min(1, s.t / s.d);
     if (s.beam === 1) { g.strokeStyle = s.c; g.globalAlpha = 1 - p; g.lineWidth = s.big ? 4 : 2.5; g.beginPath(); g.moveTo(s.x0, s.y0); const mx = (s.x0 + s.x1) / 2, my = (s.y0 + s.y1) / 2 + rand(-8, 8); g.quadraticCurveTo(mx, my, s.x1, s.y1); g.stroke(); g.globalAlpha = 1; }
-    else if (s.beam === 2) { g.strokeStyle = s.c; g.globalAlpha = 1 - p * 0.8; g.lineWidth = s.big ? 4 : 2.5; g.beginPath(); g.arc(s.x1 - 4, s.y1, (s.big ? 16 : 11) * (0.6 + p * 0.6), -1.2, 1.2); g.stroke(); g.globalAlpha = 1; }
+    else if (s.beam === 2) { g.strokeStyle = s.c; g.globalAlpha = 1 - p * 0.8; g.lineWidth = s.big ? 4 : 2.5; g.beginPath(); { const o = s.dir > 0 ? 0 : PI; g.arc(s.x1 - 4 * s.dir, s.y1, (s.big ? 16 : 11) * (0.6 + p * 0.6), o - 1.2, o + 1.2); } g.stroke(); g.globalAlpha = 1; }
     else { const x = lerp(s.x0, s.x1, p), y = lerp(s.y0, s.y1, p) - Math.sin(p * PI) * 10, bx = lerp(s.x0, s.x1, Math.max(0, p - 0.18)), by = lerp(s.y0, s.y1, Math.max(0, p - 0.18)) - Math.sin(Math.max(0, p - 0.18) * PI) * 10;
       g.strokeStyle = s.c; g.lineWidth = s.big ? 4 : 2.6; g.beginPath(); g.moveTo(bx, by); g.lineTo(x, y); g.stroke(); g.fillStyle = s.c; g.beginPath(); g.arc(x, y, s.big ? 3.4 : 2.2, 0, TAU); g.fill(); }
     if (p >= 1 && !s.hit) { s.hit = 1; caveImpact(s); }
@@ -10563,7 +10571,7 @@ function joinFromLink() {
 }
 
 /* ---------- 폰 앱: install to the home screen, play offline, keep the screen on ---------- */
-const APP_BUILD = 'f7f04afad4';
+const APP_BUILD = 'cc88344cad';
 const APP = (() => {
   const ua = navigator.userAgent || '', mq = q => { try { return matchMedia(q).matches; } catch (err) { return false; } };
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
