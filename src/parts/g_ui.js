@@ -267,13 +267,14 @@ function renderChal(force) {
   if (force || (sig !== cache.csig && !uiHeld())) {
     cache.csig = sig;
     const mine = C.units.map((u, k) => caveChip(u, k, true)).join('') + '<span class="cvb is-empty"></span>'.repeat(Math.max(0, room));
-    const ex = `<div class="recipe exp cave"><img class="mi" alt="" src="${foePortraitURL(F.key, 52)}"><div><div class="nm">${D.label(F.n)} · ${esc(F.name)}</div><div class="pc exs"><div class="bar red" style="width:96px"><i data-x="hpb"></i></div><span data-x="hp"></span></div><div class="pc exr">${caveRewardText(F.n)}</div></div><button class="btn-sm${room ? ' is-go' : ''}" type="button" data-exp="1" ${room ? '' : 'disabled'}>보내기</button><div class="cvrow">${mine}</div>${P ? `<div class="cvrow cvp"><small>${esc(P.nm)}</small>${P.us.map(u => caveChip(u, 0, false)).join('') || '<small>아직 아무도 없어요</small>'}</div>` : ''}<div class="pc exs cvl" data-x="loot"></div></div>`;
+    const ex = `<div class="recipe exp cave"><canvas class="cvview" aria-label="굴에서 싸우는 모습"></canvas><div class="cvhd"><div class="nm">${D.label(F.n)} · ${esc(F.name)}</div><span class="cvst" data-x="hp"></span></div><div class="pc exr">${caveRewardText(F.n)}</div><div class="cvrow">${mine}</div>${P ? `<div class="cvrow cvp"><small>${esc(P.nm)}</small>${P.us.map(u => caveChip(u, 0, false)).join('') || '<small>아직 아무도 없어요</small>'}</div>` : ''}<div class="cvbot"><div class="pc exs cvl" data-x="loot"></div><button class="btn-sm${room ? ' is-go' : ''}" type="button" data-exp="1" ${room ? '' : 'disabled'}>보내기</button></div></div>`;
     const list = CHALS.map((C, i) => {
       const o = st[i];
       const rw = [`엽전 +${fmtC(C.coins)}`].concat(C.hon ? [`혼 +${C.hon}`] : [], C.silver ? [`은전 +${fmtC(C.silver)}`] : [], C.unit ? [`${TIERS[C.unit].name} 동료`] : []).join(' · ');
       return `<div class="recipe${o.early ? ' is-early' : ''}"><img class="mi" alt="" src="${chalPortraitURL(C.id, 52)}"><div><div class="nm">${esc(C.name)}<small>${C.level} · 체력 ${fmt(C.hp * STAGES[G.stage].hp)} · ${C.time}초</small></div><p style="margin:2px 0 0;font-size:12px;line-height:1.4">${esc(C.desc)}</p><div class="pc" style="font-size:12px;color:var(--dan-gold);margin-top:3px">${rw}</div><div class="pc" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--hanji-dim)"><div class="bar" style="width:70px"><i data-cbar="${i}"></i></div><span data-cst="${i}"></span></div></div><button class="btn-sm${o.ready ? ' is-go' : ''}" type="button" data-call="${i}" ${o.ready ? '' : 'disabled'}>부르기</button></div>`;
     }).join('');
     el.clist.innerHTML = `<div class="csect">${destOf().place} <small>넣어 두면 계속 싸워요. 누르면 불러와요</small></div>${ex}<div class="csect">도전 귀신 <small>뒤로 갈수록 세고 보상도 커요</small></div>${list}`;
+    caveViewAttach(el.clist.querySelector('.cvview'));
   }
   /* the moving parts, changed in place so nothing under a finger is replaced */
   const put = (n, t) => { if (n && n.textContent !== t) n.textContent = t; }, q = s => el.clist.querySelector(s);
@@ -1495,6 +1496,7 @@ function frame(now) {
   if (R.slowmo > 0) R.slowmo -= dt;
   if (G.phase === 'win' && Math.random() < dt * 3) { const x = rand(-3, 3), y = rand(-3, 2); burst(x, y, rand(1.5, 2.5), 24, OBANG, 3.5, 0.06, 1.4, { g: 2 }); }
   renderFrame(dt);
+  if (!el.csheet.hidden) drawCaveView();
   uiTick(dt);
   fpsMonitor(dt);
   requestAnimationFrame(frame);
@@ -1550,7 +1552,7 @@ function boot(data) {
     R.theme = STAGES[G.stage].theme;
     R.lobby = false; document.body.classList.remove('in-lobby'); el.lobby.hidden = true; layout();
   } else { R.lobby = true; goLobby(); }
-  window.addEventListener('resize', () => layout());
+  window.addEventListener('resize', () => { layout(); if (!el.csheet.hidden) caveViewAttach(el.clist.querySelector('.cvview')); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => layout());
   $('loadOv').hidden = true;
   R.ok = true;

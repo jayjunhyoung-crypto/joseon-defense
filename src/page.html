@@ -245,14 +245,15 @@ button:disabled{cursor:default}
 .recipe .exr{font-size:12px;color:var(--dan-gold);margin-top:3px}
 .recipe .exs{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--hanji-dim)}
 .recipe .exn{font-size:22px;color:var(--dan-gold);min-width:34px;text-align:center}
-.recipe.cave{align-items:start}
+.recipe.cave{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px}
+.cvview{display:block;width:100%;height:150px;border-radius:10px;background:#1b141f}
+.cvhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px}
+.cvst{font-size:12px;color:var(--hanji-dim);white-space:nowrap}
+.cvbot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.recipe.cave .exr{margin:0 2px}
 .cvhp{position:absolute;left:16px;right:16px;bottom:-9px;height:4px;border-radius:2px;background:rgba(0,0,0,.4);overflow:hidden;pointer-events:none}
 .cvhp[hidden]{display:none}
 .cvhp b{display:block;height:100%;width:100%;background:#ef6a4a;border-radius:2px;transition:width .3s}
-.recipe.cave>.mi{align-self:start}
-.recipe.cave>.btn-sm{align-self:center}
-.recipe.cave>.cvrow,.recipe.cave>.cvl{grid-column:1/-1}
-.recipe.cave>.cvl{margin-top:0}
 .cvrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .cvrow>small{font-size:11px;color:var(--hanji-dim);margin-right:2px}
 .cvb{position:relative;flex:none;width:46px;height:46px;border-radius:10px;padding:0;border:0;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;overflow:hidden}

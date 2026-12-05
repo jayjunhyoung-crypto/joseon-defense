@@ -1325,3 +1325,145 @@ function bindInput(onSelect) {
   cv.addEventListener('pointercancel', () => { drag = null; });
 }
 
+
+/* ================= 굴 보기: the 굴 fight, live, inside the 도전 sheet =================
+   운빨존많겜 던전이나 원랜디 보스방처럼, 굴에 넣어 둔 동료가 굴 대장을 치는 게 보여요.
+   피해 계산은 expTick이 하고, 여기는 같은 빠르기로 치는 모습만 그려요. 둘이서면 친구 동료가 뒷줄에 서요 */
+const CV = { cv: null, g: null, w: 0, h: 0, d: 1, st: new Map(), parts: [], shots: [], boss: { key: '', prev: '', die: 0, fade: 1, shake: 0, flash: 0, floor: 0 } };
+const CAVE_PROJ = { shot: 1, bolts: 1, volley: 1, homing: 1, cannon: 1, boomerang: 1, axes: 1, wave: 1 }, CAVE_BEAM = { chain: 1, beam: 1 };
+const CAVE_COL = { arrow: '#f3e6c8', coin: '#ffd36a', ink: '#3a2c44', yarn: '#f4efe6', rocket: '#ff8a3a', sunray: '#ffe27a', waterorb: '#6ec8ff', pearl: '#fff3c4', dragon: '#7ee3a8', flood: '#5aa8ff', bwave: '#5aa8ff' };
+function caveViewAttach(c) {
+  CV.cv = c; if (!c) return;
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  CV.w = Math.max(1, c.clientWidth); CV.h = Math.max(1, c.clientHeight); CV.d = d;
+  c.width = Math.round(CV.w * d); c.height = Math.round(CV.h * d);
+  CV.g = c.getContext('2d');
+}
+const caveSid = key => (key[0] === 'f' ? 'foe_' + key : key[0] === 'c' ? 'chal_' + key.slice(2) : 'boss_' + key.slice(2));
+/* where the 대장 stands and how big it is, for hits to aim at */
+function caveBossBox() { const W = CV.w, H = CV.h; return { x: W * 0.8, y: H * 0.9, w: W * 0.36, h: H * 0.74 }; }
+function caveDrawBoss(g, key, alpha, dx) {
+  const B = caveBossBox(), sid = caveSid(key), S = typeof FOE_SPRITES !== 'undefined' && FOE_SPRITES[sid];
+  const bob = Math.abs(Math.sin(R.time * 2.2)) * CV.h * 0.012;
+  g.save(); g.globalAlpha = alpha;
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(B.x, B.y, B.w * 0.36, CV.h * 0.045, 0, 0, TAU); g.fill();
+  if (S && foeSpriteReady(sid)) {
+    const k = Math.min(B.w / S.naturalWidth, B.h / S.naturalHeight), w = S.naturalWidth * k, h = S.naturalHeight * k;
+    g.translate(B.x + dx, B.y - bob); g.scale(-1, 1); g.imageSmoothingQuality = 'high';
+    g.drawImage(S, -w / 2, -h, w, h);
+    if (CV.boss.flash > 0 && alpha >= 1) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = CV.boss.flash * 0.45; g.drawImage(S, -w / 2, -h, w, h); }
+  } else {
+    const css = Math.min(B.w, B.h) * 1.05; g.translate(B.x + dx + css / 2, B.y - bob - css); g.scale(-1, 1); drawFoePortraitOld(g, key, css);
+  }
+  g.restore();
+}
+function caveBg(g, W, H) {
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0f0b13'); gr.addColorStop(0.5, '#251b28'); gr.addColorStop(1, '#3b2a20');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (const [tx, ty, ph] of [[0.12, 0.3, 0], [0.6, 0.24, 2.1]]) {
+    const f = 0.86 + 0.1 * Math.sin(R.time * 9 + ph) + 0.06 * Math.sin(R.time * 23 + ph), x = tx * W, y = ty * H, rr = H * 0.62 * f;
+    const rg = g.createRadialGradient(x, y, 2, x, y, rr); rg.addColorStop(0, 'rgba(255,168,76,.32)'); rg.addColorStop(1, 'rgba(255,120,40,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#4b3424'; g.fillRect(x - 1.5, y, 3, H * 0.14);
+    g.fillStyle = '#ffb347'; g.beginPath(); g.ellipse(x, y - 2, 3.2 * f, 6 * f, 0, 0, TAU); g.fill();
+    g.fillStyle = '#fff0b0'; g.beginPath(); g.ellipse(x, y, 1.5, 3, 0, 0, TAU); g.fill();
+  }
+  g.fillStyle = '#4a3426'; g.beginPath(); g.ellipse(W * 0.5, H * 1.08, W * 0.7, H * 0.44, 0, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,220,170,.06)'; g.beginPath(); g.ellipse(W * 0.48, H * 0.82, W * 0.46, H * 0.1, 0, 0, TAU); g.fill();
+  g.fillStyle = '#0a070c'; g.beginPath(); g.moveTo(0, 0);
+  for (let i = 0; i <= 14; i++) g.lineTo(i / 14 * W, (i % 2 ? 0.07 : 0.17 + 0.05 * Math.sin(i * 1.9)) * H);
+  g.lineTo(W, 0); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(W * 0.04, H * 0.5); g.lineTo(0, H); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(W, 0); g.lineTo(W * 0.97, H * 0.45); g.lineTo(W, H * 0.8); g.closePath(); g.fill();
+}
+/* one companion (or a stack) standing in the 굴, hitting at its own speed */
+function caveUnit(g, u, x, y, S, owner, spd, side) {
+  const T = TYPES[u.t], D = PUP[T.id]; if (!D) return;
+  const cnt = u.c || 1, per = T.cd / Math.max(0.2, spd || 1);
+  let st = CV.st.get(side + u.id);
+  if (!st) { st = { t: rand(0.1, per), last: -9, ph: rand(0, 6), k: 0, poses: [] }; CV.st.set(side + u.id, st); }
+  st.seen = R.time;
+  st.t -= R.dtv;
+  if (st.t <= 0) { st.t += per / cnt * rand(0.85, 1.15); st.last = R.time; st.k = (st.k + 1) % cnt; caveHit(T, x + S * 0.12, y - S * 0.42, owner); }
+  const dur = (KEYS[D.atk] && KEYS[D.atk].dur) || 0.36, ap = Math.min(1, (R.time - st.last) / dur);
+  const k = S * UNIT_S * D.size / 100 * unitFit(T.id);
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y, S * 0.22, S * 0.06, 0, 0, TAU); g.fill();
+  const lunge = ap < 1 && !CAVE_PROJ[T.kind] && !CAVE_BEAM[T.kind] ? Math.sin(ap * PI) * S * 0.18 : 0;
+  if (cnt > 1) {
+    const pos = STACK_POS[Math.min(4, cnt)], ks = stackK(u, cnt);
+    const order = pos.map((p, j) => j).sort((a, b) => pos[a][1] - pos[b][1]);
+    for (const j of order) {
+      const pp = st.poses[j] || (st.poses[j] = newPose());
+      computePose(pp, D, R.time, st.ph + j * 1.7, j === st.k ? ap : 1, false);
+      drawPuppet(g, T.id, x + pos[j][0] * S + (j === st.k ? lunge : 0), y + pos[j][1] * S, k * ks, pp, 1);
+    }
+  } else {
+    const pp = st.poses[0] || (st.poses[0] = newPose());
+    computePose(pp, D, R.time, st.ph, ap, false);
+    drawPuppet(g, T.id, x + lunge, y, k * stackK(u, 1), pp, 1);
+  }
+}
+/* the look of one blow: something flies, a beam flashes, or a close hit lands. money companions sometimes knock a coin loose */
+function caveHit(T, x, y, owner) {
+  const B = caveBossBox(), tx = B.x - B.w * 0.12 + rand(-6, 6), ty = B.y - B.h * rand(0.35, 0.7);
+  const col = CAVE_COL[T.shot] || (TIERS[T.tier] && TIERS[T.tier].color) || '#fff';
+  const coin = owner && ((T.coinP && Math.random() < T.coinP) || (T.steal && Math.random() < T.steal));
+  if (CAVE_PROJ[T.kind]) CV.shots.push({ x0: x, y0: y, x1: tx, y1: ty, t: 0, d: 0.16 + Math.hypot(tx - x, ty - y) / CV.w * 0.3, c: col, coin, beam: 0, big: T.tier >= 4 });
+  else if (CAVE_BEAM[T.kind]) { CV.shots.push({ x0: x, y0: y, x1: tx, y1: ty, t: 0, d: 0.14, c: col, coin, beam: 1, big: T.tier >= 4 }); }
+  else CV.shots.push({ x0: tx - 8, y0: ty, x1: tx, y1: ty, t: 0, d: 0.12, c: col, coin, beam: 2, big: T.tier >= 4 });
+  if (CV.shots.length > 60) CV.shots.splice(0, CV.shots.length - 60);
+}
+function caveImpact(s) {
+  CV.boss.shake = Math.min(1, CV.boss.shake + (s.big ? 0.7 : 0.35)); CV.boss.flash = Math.min(1, CV.boss.flash + (s.big ? 0.8 : 0.4));
+  const n = s.big ? 9 : 5;
+  for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(30, s.big ? 120 : 80); CV.parts.push({ x: s.x1, y: s.y1, vx: Math.cos(a) * v - 30, vy: Math.sin(a) * v - 20, life: rand(0.25, 0.5), max: 0.5, c: Math.random() < 0.5 ? s.c : '#fff6d8', r: rand(1.2, s.big ? 3 : 2.2), kind: 'spark' }); }
+  if (s.coin) CV.parts.push({ x: s.x1, y: s.y1, vx: rand(-40, -10), vy: rand(-90, -60), life: 0.9, max: 0.9, c: '#ffd36a', r: 4.5, kind: 'coin' });
+  if (CV.parts.length > 160) CV.parts.splice(0, CV.parts.length - 160);
+}
+function drawCaveView() {
+  if (!CV.cv || !CV.g || !CV.cv.isConnected) return;
+  const g = CV.g, W = CV.w, H = CV.h, C = G.cave; if (!C) return;
+  g.setTransform(CV.d, 0, 0, CV.d, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
+  caveBg(g, W, H);
+  const F = caveFloor(), Bs = CV.boss;
+  if (Bs.floor && Bs.floor !== C.floor) { Bs.prev = Bs.key; Bs.die = 1; Bs.fade = 0; const B = caveBossBox(); for (let i = 0; i < 26; i++) { const a = rand(0, TAU), v = rand(40, 160); CV.parts.push({ x: B.x, y: B.y - B.h * 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: rand(0.5, 1), max: 1, c: pick(OBANG), r: rand(2, 3.5), kind: 'spark' }); } CV.parts.push({ x: B.x, y: B.y - B.h * 0.62, vx: 0, vy: -18, life: 1.2, max: 1.2, kind: 'word', txt: '격파!' }); }
+  Bs.floor = C.floor; Bs.key = F.key;
+  Bs.shake = Math.max(0, Bs.shake - R.dtv * 4); Bs.flash = Math.max(0, Bs.flash - R.dtv * 6);
+  Bs.die = Math.max(0, Bs.die - R.dtv * 1.6); Bs.fade = Math.min(1, Bs.fade + R.dtv * 1.4);
+  const dx = Math.sin(R.time * 70) * Bs.shake * 3.5;
+  if (Bs.die > 0 && Bs.prev) caveDrawBoss(g, Bs.prev, Bs.die * Bs.die, dx * 2);
+  caveDrawBoss(g, F.key, Bs.die > 0 ? Bs.fade * 0.5 : Bs.fade, dx);
+  /* the 대장's health over its head */
+  { const B = caveBossBox(), w = W * 0.26, h = 5, bx = B.x - w / 2, by = B.y - B.h - 6, pct = C.max ? clamp(C.hp / C.max, 0, 1) : 1;
+    g.fillStyle = 'rgba(10,6,12,.75)'; g.beginPath(); RR(g, bx - 1.5, by - 1.5, w + 3, h + 3, 3); g.fill();
+    g.fillStyle = pct > 0.5 ? '#ef6a4a' : pct > 0.25 ? '#f2a03a' : '#ffd36a'; if (pct > 0) { g.beginPath(); RR(g, bx, by, w * pct, h, 2.5); g.fill(); } }
+  /* the friend's party at the back, yours in front. empty places show where the next ones stand */
+  const S = H * 0.38, P = typeof partnerCave === 'function' ? partnerCave() : null;
+  if (P) P.us.slice(0, EXP_MAX).forEach((u, i) => { g.save(); g.globalAlpha = 0.9; caveUnit(g, u, W * (0.5 - i * 0.1), H * 0.65, S * 0.8, false, AI.on && AI.G ? AI.G.lvSpd[u.t] : 1, 'p'); g.restore(); });
+  for (let i = 0; i < EXP_MAX; i++) {
+    const x = W * (0.57 - i * 0.12), y = H * 0.93, u = C.units[i];
+    if (u) caveUnit(g, u, x, y, S, true, G.lvSpd[u.t], 'm');
+    else { g.strokeStyle = 'rgba(255,240,220,.16)'; g.lineWidth = 1.5; g.setLineDash([3, 4]); g.beginPath(); g.ellipse(x, y, S * 0.2, S * 0.06, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
+  }
+  for (const [k, st] of CV.st) if (R.time - st.seen > 2) CV.st.delete(k);
+  /* blows in flight */
+  for (let i = CV.shots.length - 1; i >= 0; i--) {
+    const s = CV.shots[i]; s.t += R.dtv; const p = Math.min(1, s.t / s.d);
+    if (s.beam === 1) { g.strokeStyle = s.c; g.globalAlpha = 1 - p; g.lineWidth = s.big ? 4 : 2.5; g.beginPath(); g.moveTo(s.x0, s.y0); const mx = (s.x0 + s.x1) / 2, my = (s.y0 + s.y1) / 2 + rand(-8, 8); g.quadraticCurveTo(mx, my, s.x1, s.y1); g.stroke(); g.globalAlpha = 1; }
+    else if (s.beam === 2) { g.strokeStyle = s.c; g.globalAlpha = 1 - p * 0.8; g.lineWidth = s.big ? 4 : 2.5; g.beginPath(); g.arc(s.x1 - 4, s.y1, (s.big ? 16 : 11) * (0.6 + p * 0.6), -1.2, 1.2); g.stroke(); g.globalAlpha = 1; }
+    else { const x = lerp(s.x0, s.x1, p), y = lerp(s.y0, s.y1, p) - Math.sin(p * PI) * 10, bx = lerp(s.x0, s.x1, Math.max(0, p - 0.18)), by = lerp(s.y0, s.y1, Math.max(0, p - 0.18)) - Math.sin(Math.max(0, p - 0.18) * PI) * 10;
+      g.strokeStyle = s.c; g.lineWidth = s.big ? 4 : 2.6; g.beginPath(); g.moveTo(bx, by); g.lineTo(x, y); g.stroke(); g.fillStyle = s.c; g.beginPath(); g.arc(x, y, s.big ? 3.4 : 2.2, 0, TAU); g.fill(); }
+    if (p >= 1 && !s.hit) { s.hit = 1; caveImpact(s); }
+    if (s.t > s.d + 0.12) CV.shots.splice(i, 1);
+  }
+  /* sparks, coins and the big word */
+  for (let i = CV.parts.length - 1; i >= 0; i--) {
+    const q = CV.parts[i]; q.life -= R.dtv; if (q.life <= 0) { CV.parts.splice(i, 1); continue; }
+    q.x += q.vx * R.dtv; q.y += q.vy * R.dtv; if (q.kind !== 'word') q.vy += (q.kind === 'coin' ? 120 : 160) * R.dtv;
+    const a = clamp(q.life / q.max, 0, 1);
+    if (q.kind === 'word') { g.globalAlpha = Math.min(1, a * 2); g.font = `${Math.round(H * 0.16)}px "Bagel Fat One","Jua",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#2a1508'; g.strokeText(q.txt, q.x, q.y); g.fillStyle = '#ffd36a'; g.fillText(q.txt, q.x, q.y); }
+    else if (q.kind === 'coin') { g.globalAlpha = a; g.fillStyle = '#ffd36a'; g.strokeStyle = '#8a5a10'; g.lineWidth = 1.4; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#8a5a10'; g.fillRect(q.x - 1.2, q.y - 1.2, 2.4, 2.4); }
+    else { g.globalAlpha = a; g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+  }
+}
