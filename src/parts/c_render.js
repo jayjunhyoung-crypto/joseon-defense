@@ -1395,12 +1395,12 @@ function caveUnit(g, u, x, y, S, owner, spd, side, dir) {
     for (const j of order) {
       const pp = st.poses[j] || (st.poses[j] = newPose());
       computePose(pp, D, R.time, st.ph + j * 1.7, j === st.k ? ap : 1, false);
-      drawPuppet(g, T.id, x + dir * pos[j][0] * S + (j === st.k ? lunge : 0), y + pos[j][1] * S, k * ks, pp, dir);
+      drawPuppet(g, T.id, x + dir * pos[j][0] * S + (j === st.k ? lunge : 0), y + pos[j][1] * S, k * ks, pp, -dir);
     }
   } else {
     const pp = st.poses[0] || (st.poses[0] = newPose());
     computePose(pp, D, R.time, st.ph, ap, false);
-    drawPuppet(g, T.id, x + lunge, y, k * stackK(u, 1), pp, dir);
+    drawPuppet(g, T.id, x + lunge, y, k * stackK(u, 1), pp, -dir);
   }
 }
 /* the look of one blow: something flies, a beam flashes, or a close hit lands. money companions sometimes knock a coin loose */
